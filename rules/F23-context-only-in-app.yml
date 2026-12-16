@@ -1,0 +1,10 @@
+id: F23-context-only-in-app
+message: "F23: createContext appears only in src/app/."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/app/**"]
+rule:
+  any:
+    - pattern: createContext($$$)
+    - pattern: $R.createContext($$$)

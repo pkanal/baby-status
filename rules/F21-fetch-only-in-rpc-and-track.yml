@@ -1,0 +1,8 @@
+id: F21-fetch-only-in-rpc-and-track
+message: "F21: only src/data/rpc.ts and src/lib/track.ts call fetch."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/data/rpc.ts", "src/lib/track.ts", "**/*.test.ts"]
+rule:
+  pattern: fetch($$$)

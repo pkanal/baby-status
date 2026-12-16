@@ -1,0 +1,13 @@
+id: F8-no-raw-colors-css
+message: "F8: raw colors live only in src/themes/. Use a token with var()."
+severity: error
+language: css
+files: ["src/**/*.css"]
+ignores: ["src/themes/**"]
+rule:
+  any:
+    - kind: color_value
+    - kind: call_expression
+      has:
+        kind: function_name
+        regex: ^(rgba?|hsla?|oklch|oklab|lab|lch|hwb)$

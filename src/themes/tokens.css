@@ -1,0 +1,48 @@
+/* Maps each theme token into Tailwind classes. A theme file sets every var() named here. */
+@theme inline {
+  --color-background: var(--background);
+  --color-secondary-background: var(--secondary-background);
+  --color-foreground: var(--foreground);
+  --color-main: var(--main);
+  --color-main-foreground: var(--main-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-celebrate: var(--celebrate);
+  --spacing-boxShadowX: var(--shadow-x);
+  --spacing-boxShadowY: var(--shadow-y);
+  --spacing-reverseBoxShadowX: calc(var(--shadow-x) * -1);
+  --spacing-reverseBoxShadowY: calc(var(--shadow-y) * -1);
+  --shadow-shadow: var(--shadow-x) var(--shadow-y) 0 0 var(--shadow-color);
+  --radius-base: var(--radius);
+  --font-weight-base: var(--font-weight-base);
+  --font-weight-heading: var(--font-weight-heading);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+}
+
+/* Sizes that parts use, so src/ui/ needs no arbitrary values (F9). */
+@theme {
+  --spacing-tap: 2.75rem;
+  --spacing-button: 3.5rem;
+  --spacing-icon-button: 3rem;
+  --container-phone: 26.875rem;
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-weight: var(--font-weight-base);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: var(--font-weight-heading);
+  }
+}

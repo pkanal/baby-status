@@ -1,0 +1,8 @@
+id: F16-no-dark-classes
+message: "F16: no dark: classes. A theme file sets the dark colors."
+severity: error
+language: tsx
+files: ["src/**"]
+rule:
+  kind: string_fragment
+  regex: '(^|\s)dark:'

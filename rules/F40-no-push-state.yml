@@ -1,0 +1,9 @@
+id: F40-no-push-state
+message: "F40: hash routes only. No history.pushState."
+severity: error
+language: tsx
+files: ["src/**"]
+rule:
+  any:
+    - pattern: $H.pushState($$$)
+    - pattern: $H.replaceState($$$)

@@ -1,0 +1,22 @@
+# Words that user-facing text never uses (H12). One word per line, lowercase.
+# scripts/check.mjs matches whole words, case ignored.
+actually
+basically
+crucial
+easily
+effortless
+effortlessly
+essentially
+just
+leverage
+obviously
+oops
+powerful
+really
+robust
+seamless
+seamlessly
+simply
+utilize
+very
+whoops

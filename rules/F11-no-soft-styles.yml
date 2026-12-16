@@ -1,0 +1,8 @@
+id: F11-no-soft-styles
+message: "F11: keep the neobrutalism look. No gradient, blur or soft shadow classes."
+severity: error
+language: tsx
+files: ["src/**"]
+rule:
+  kind: string_fragment
+  regex: (^|[\s:])(bg-linear-|bg-gradient-|bg-radial|bg-conic|blur-|blur(\s|$)|backdrop-blur|drop-shadow|shadow-(sm|md|lg|xl|2xl)(\s|$))

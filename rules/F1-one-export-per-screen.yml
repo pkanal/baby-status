@@ -1,0 +1,10 @@
+id: F1-one-export-per-screen
+message: "F1: a screen file exports one component. Move a shared component to src/ui/ or src/screens/shared/."
+severity: error
+language: tsx
+files: ["src/screens/**/*.tsx"]
+rule:
+  kind: export_statement
+  follows:
+    kind: export_statement
+    stopBy: end

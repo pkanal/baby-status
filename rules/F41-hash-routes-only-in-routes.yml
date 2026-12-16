@@ -1,0 +1,9 @@
+id: F41-hash-routes-only-in-routes
+message: "F41: strings that start with #/ appear only in src/app/routes.ts."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/app/routes.ts", "**/*.test.ts"]
+rule:
+  kind: string_fragment
+  regex: ^#/

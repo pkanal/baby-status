@@ -1,0 +1,11 @@
+id: S4-todo-names-issue
+message: "S4: a TODO comment names an issue, for example TODO(#12)."
+severity: error
+language: tsx
+files: ["src/**", "scripts/**", "e2e/**"]
+rule:
+  kind: comment
+  all:
+    - regex: TODO
+    - not:
+        regex: TODO\(#\d+\)

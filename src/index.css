@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./themes/tokens.css";
+@import "./themes/light.css";
+@import "./themes/dark.css";
+
+@font-face {
+  font-family: "Lexend";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/lexend-latin-wght.woff2") format("woff2");
+}

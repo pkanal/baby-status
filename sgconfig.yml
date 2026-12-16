@@ -1,0 +1,5 @@
+# ast-grep config. One rule per file in rules/, named by rule id, for example F5-no-style-prop.yml.
+ruleDirs:
+  - rules
+languageGlobs:
+  tsx: ["*.ts", "*.tsx"]

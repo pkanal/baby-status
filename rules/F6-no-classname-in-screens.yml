@@ -1,0 +1,10 @@
+id: F6-no-classname-in-screens
+message: "F6: no className in screens, features or app. Lay out with Page, Stack and Row."
+severity: error
+language: tsx
+files: ["src/screens/**", "src/features/**", "src/app/**"]
+rule:
+  kind: jsx_attribute
+  has:
+    kind: property_identifier
+    regex: ^className$
