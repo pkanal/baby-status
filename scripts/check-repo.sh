@@ -4,7 +4,7 @@
 #   check-repo.sh          repo facts (H1 H3 H7 H9 H10 H14 S2 F10 F19 F23 F40 F49-packages)
 #   check-repo.sh --dist   build output facts (F49-files), after vite build
 #   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11). Needs PR_BODY, PR_LABELS and BASE_REF.
-set -uo pipefail
+set -u
 cd "$(dirname "$0")/.."
 
 row() { printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${4:-}"; }
@@ -17,6 +17,8 @@ changed() { has_base && git diff --name-only "$BASE"...HEAD; git diff --name-onl
 files() { git ls-files -co --exclude-standard; }
 deps_of() { node -e 'const s=require("fs").readFileSync(0,"utf8");const p=s.trim()?JSON.parse(s):{};console.log(Object.keys({...p.dependencies,...p.devDependencies}).join("\n"))'; }
 deny() { deps_of < package.json | grep -xE "$1" || true; }
+# Prints an email as a***@domain, so a public CI log never shows the full address.
+mask() { sed -E 's/([A-Za-z0-9])[A-Za-z0-9._%+-]*@/\1***@/g'; }
 
 repo_checks() {
   # H1: a migration that is on main is never edited, renamed or deleted.
@@ -34,13 +36,14 @@ repo_checks() {
   # H9: emails only at example.com or the GitHub noreply domain. No phone numbers.
   verdict H9 "no personal emails or phones" "$(printf '%s\n' "$text" | xargs grep -nHoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\+?[0-9]{3}[ .-][0-9]{3}[ .-][0-9]{4}\b' 2>/dev/null \
     | grep -vE '@(example\.com|users\.noreply\.github\.com|anthropic\.com)$|noreply@anthropic\.com' \
-    | grep -vE ':[^:]*@(base-ui|supabase|vitejs|tailwindcss|types|vitest|size-limit|ast-grep)/' || true)"
+    | grep -vE ':[^:]*@(base-ui|supabase|vitejs|tailwindcss|types|vitest|size-limit|ast-grep)/' | mask || true)"
 
   # H10: no Supabase URL or key in the repo.
   verdict H10 "no Supabase URL or key" "$(printf '%s\n' "$text" | xargs grep -nHE 'https?://[a-z0-9]{8,}\.supabase\.co|sb_(publishable|secret)_[A-Za-z0-9_-]{8,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ' 2>/dev/null || true)"
 
   # H14: every commit on the branch, and the next one, uses the GitHub noreply email.
-  local emails; emails=$( { has_base && git log --format='%ae%n%ce' "$BASE"..HEAD; git config user.email; } | sort -u | grep -vE '@users\.noreply\.github\.com$|^noreply@github\.com$' || true)
+  # Merge commits are skipped: GitHub makes the PR's test merge commit with the account email.
+  local emails; emails=$( { has_base && git log --no-merges --format='%ae%n%ce' "$BASE"..HEAD; git config user.email; } | sort -u | grep -vE '^$|@users\.noreply\.github\.com$|^noreply@github\.com$' | mask || true)
   verdict H14 "commit emails are noreply" "$emails"
 
   # S2: a file has at most 200 lines. Generated files and base files are exempt.
