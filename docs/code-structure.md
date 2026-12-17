@@ -145,8 +145,9 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
 | `StageNote` | "Note from {by}" and the note in quotes | Card | Status |
-| `StageList` | "Stage 2 of 4", progress bar, the stage list with check marks | Progress | Status |
-| `StepBar` | "Setup step 2 of 4" and a progress bar | Progress | Setup |
+| `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
+| `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
+| `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
 | `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
