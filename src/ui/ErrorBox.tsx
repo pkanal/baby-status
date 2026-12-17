@@ -8,7 +8,7 @@ type ErrorBoxProps = {
 }
 
 /** An inline error with an optional "Try again". */
-export function ErrorBox({ text, onRetry, retryLabel = 'Try again' }: ErrorBoxProps) {
+export function ErrorBox({ text, onRetry, retryLabel = 'Try again now' }: ErrorBoxProps) {
   return (
     <Alert variant="destructive" data-part="error-box" className="flex flex-col gap-3 p-4">
       <AlertDescription className="text-lg">{text}</AlertDescription>
