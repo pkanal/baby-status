@@ -63,6 +63,7 @@ These are the steps another family follows, in order. This text also goes into t
 5. In the repo settings, set Pages to deploy from GitHub Actions.
 6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, builds the page and deploys it. After this, each merge to `main` runs it again.
 7. Open your Pages URL at once and sign in. You become the first parent. Do not share the URL before this step.
+   To test first, run the "Empty the database" workflow when you finish testing, then do this step again. The README section "Before you share the page" has the steps.
 8. Follow the setup screens: page name, due date, stages, admins. Copy the shared link and send it to your guests.
 
 ## Code rules
