@@ -150,6 +150,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `StepBar` | "Setup step 2 of 4" and a progress bar | Progress | Setup |
 | `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
+| `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
 | `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Card, Input, Button | DoneStep, People |
 | `Notice` | Full-page message, centered: an optional `emoji`, a title, text, an optional bold `note` and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
@@ -157,6 +158,8 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Callout` | Info box with a title and text, which can hold a `TextLink`. Not an error. | Alert | Join (tip), SignIn (app box), Status (page closed) |
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Card | People (only you) |
 | `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Card | Status, People |
+| `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
+| `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Card | People |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
 Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:
@@ -167,7 +170,7 @@ Mockup styles that no v1 part covers yet. Add each part with the feature that ne
 - Role picker tabs: a `RoleTabs` part, with helpers and roles.
 - The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
 
-Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
+Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
 
 ## The data module
 
