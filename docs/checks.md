@@ -96,7 +96,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | Rule | Check | Tool | Catches | Deterministic |
 |---|---|---|---|---|
 | P1 | PR body regex | `check-repo.sh --pr` | No `Closes #N` at the start | yes |
-| P2 | PR body sections | `check-repo.sh --pr` | A missing or empty "Done when", "How to test" or "New dependencies" | yes |
+| P2 | PR body sections and length | `check-repo.sh --pr` | A missing or empty "What changed", "Screenshots", "How to test", "Done when" or "New dependencies". Over 150 words above the Agent notes. | yes |
 | P3 | Branch protection on `main` | GitHub branch rules | A direct push or a merge without passing checks | yes |
 | P4 | None | reviewer | Work the issue did not ask for, "Done when" not met | no |
 | P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. | yes |

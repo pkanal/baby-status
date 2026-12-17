@@ -38,7 +38,14 @@ npm run db:types    # regenerate src/data/database.types.ts
 2. Each issue and each PR has exactly one type label: `tooling` or `feature`. `docs/code-structure.md` lists the paths of each type.
 3. If a ticket needs both types, split it. Open the `tooling` PR first, for example a new part or a new tool. After it merges, open the `feature` PR from the newest `main`.
 4. One branch per PR, named `<issue-number>-<short-slug>`, cut from the newest `main`.
-5. The PR body starts with `Closes #<issue-number>`. It has the sections "Done when", "How to test" and "New dependencies".
+5. The PR body follows `.github/pull_request_template.md`. The top part is for people. One collapsed "Agent notes" block at the end holds the detail:
+   - `Closes #<issue-number>`.
+   - "What changed": 1 to 3 plain sentences. Say what a person can see or do now, not which files changed.
+   - "Screenshots": before and after images, light and dark. Or "No visual change:" and a reason.
+   - "How to test": at most 3 steps.
+   - "Decisions for you": only if the maintainer must choose something. At most 3 numbered questions.
+   - The people part has at most 150 words, not counting image markup.
+   - `<details><summary>Agent notes</summary>`: "Done when", results, points for the reviewer, "New dependencies", follow-ups.
 6. Agents never merge a PR. Agents never push to `main`. A maintainer reviews and merges.
 7. If the issue is unclear or too big, ask in the issue. Do not widen the scope.
 
@@ -56,7 +63,7 @@ Each rule is pass or fail. `docs/checks.md` names the check for each one.
 - **H8.** Every table has row level security on and no policies. `anon` and `authenticated` have no table privileges.
 - **H9.** No secrets and no personal details in code, tests, fixtures, seeds, commits or issues. Emails use `example.com`. Names come from `e2e/fixtures/names.ts` and `supabase/seed.sql`, which hold made-up names only.
 - **H10.** No Supabase URL or key in the code. They come from `import.meta.env`, set from repository variables.
-- **H11.** A new dependency has one line in the PR's "New dependencies" section, with a reason.
+- **H11.** A new dependency has one line in the "New dependencies" section of the PR's Agent notes, with a reason.
 - **H12.** User-facing text: each sentence has at most 20 words, and no word from `scripts/banned-words.txt`. Use active voice and common words.
 - **H13.** Telemetry goes only through `track()` in `src/lib/track.ts` and `private.log_event` in SQL. Event fields are numbers, booleans or fixed string values. Events never hold emails, names, note text, ids, the link secret, codes or tokens.
 - **H14.** Commits use the GitHub noreply email.
@@ -65,11 +72,11 @@ Each rule is pass or fail. `docs/checks.md` names the check for each one.
 PR rules:
 
 - **P1.** The PR body starts with `Closes #<issue-number>`.
-- **P2.** The PR body has "Done when", "How to test" and "New dependencies", each filled in.
+- **P2.** The PR body has "What changed", "Screenshots" and "How to test" on top, each filled in, in at most 150 words. The Agent notes block has "Done when" and "New dependencies".
 - **P3.** Agents never merge and never push to `main`. Branch protection enforces it.
 - **P4.** The PR does what the issue asks, and nothing more.
 - **P5.** The PR has exactly one type label, and its files match that type. Otherwise CI fails with "Split this PR: tooling and feature changes go in separate PRs."
-- **P6.** A PR that changes `src/screens/`, `src/features/`, `src/ui/` or `src/themes/` changes at least one screenshot. If it has no visual change, the PR body says "No visual change:" and a reason. CI posts the before and after screenshots in one PR comment.
+- **P6.** A PR that changes `src/screens/`, `src/features/`, `src/ui/` or `src/themes/` changes at least one screenshot. If it has no visual change, the PR body says "No visual change:" and a reason. CI posts the before and after screenshots in one PR comment. Until the browser checks issue merges, the PR author takes the screenshots, pushes them to the `screenshots` branch and links them in "Screenshots".
 
 Front-end rules F1 to F51 in `docs/frontend.md` are hard rules too. The ones agents break most:
 

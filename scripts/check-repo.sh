@@ -68,8 +68,16 @@ dist_checks() {
   verdict F49 "no images in build output" "$(find dist -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.avif' -o -iname '*.svg' -o -iname '*.ico' \) | grep -v '^dist/icons/' || true)"
 }
 
-# The PR's section text: lines after "## <name>" up to the next "## ", with comments removed.
-section() { printf '%s\n' "${PR_BODY:-}" | tr -d '\r' | awk -v h="## $1" '$0==h{on=1;next} /^## /{on=0} on' | sed 's/<!--.*-->//g' | grep -vE '^\s*$' || true; }
+# The PR body without HTML comments, which can span lines.
+body_text() { printf '%s\n' "${PR_BODY:-}" | tr -d '\r' | perl -0pe 's/<!--.*?-->//gs'; }
+# The people part: the body above "<details>".
+people_part() { body_text | awk '/^[[:space:]]*<details>/{exit} {print}'; }
+# The text of one section: the lines after "## <name>" or "### <name>", up to the next heading or </details>.
+section() { body_text | awk -v h="$1" '$0 ~ "^###? " h "[[:space:]]*$" {on=1; next} /^###? |^[[:space:]]*<\/?details>/{on=0} on' | grep -vE '^\s*$' || true; }
+# The Agent notes: the body inside "<details>".
+agent_part() { body_text | awk '/^[[:space:]]*<details>/{on=1; next} /^[[:space:]]*<\/details>/{on=0} on'; }
+# Words in the people part, without image markup.
+people_words() { people_part | perl -pe 's/!\[[^\]]*\]\([^)]*\)//g; s/<img\b[^>]*>//gi' | wc -w | tr -d ' '; }
 
 # Work type of one path (docs/code-structure.md, Work types).
 type_of() {
@@ -88,9 +96,19 @@ pr_checks() {
   if printf '%s' "$body" | tr -d '\r' | sed '/^\s*$/d' | head -1 | grep -qE '^Closes #[0-9]+'; then row P1 "body starts with Closes #N" pass
   else row P1 "body starts with Closes #N" FAIL "the first line must be Closes #<issue-number>"; fi
 
-  local missing=""
-  for s in "Done when" "How to test" "New dependencies"; do [ -z "$(section "$s")" ] && missing="$missing \"$s\""; done
-  verdict P2 "Done when, How to test, New dependencies filled in" "${missing:+missing or empty:$missing}"
+  # P2: the people part has its 3 sections in at most 150 words. The Agent notes have the other 2.
+  local missing="" people; people=$(people_part)
+  for s in "What changed" "Screenshots" "How to test"; do
+    [ -z "$(PR_BODY="$people" section "$s")" ] && missing="$missing \"$s\""
+  done
+  local notes; notes=$(agent_part)
+  for s in "Done when" "New dependencies"; do
+    [ -z "$(PR_BODY="$notes" section "$s")" ] && missing="$missing \"$s\" in Agent notes"
+  done
+  local words; words=$(people_words)
+  local p2="${missing:+missing or empty:$missing}"
+  [ "$words" -gt 150 ] && p2="$p2 the part above Agent notes has $words words, over 150"
+  verdict P2 "PR body sections, 150 words for people" "$p2"
 
   local types=0 type=""
   for t in tooling feature; do case "$labels" in *",$t,"*) types=$((types+1)); type=$t ;; esac; done
@@ -111,9 +129,9 @@ pr_checks() {
     verdict F15 "theme PR touches only themes" "$extra$( [ "${lines:-0}" -gt 0 ] && echo ' index.css has more than @import lines')"
   else row F15 "theme PR touches only themes" skip "not a theme PR"; fi
 
-  # H11: each new package has a line in "New dependencies", with its name in backticks.
+  # H11: each new package has a line in "New dependencies" in the Agent notes, with its name in backticks.
   local before=""; has_base && before=$(git show "$BASE:package.json" 2>/dev/null | deps_of)
-  local deps; deps=$(section "New dependencies")
+  local deps; deps=$(PR_BODY="$(agent_part)" section "New dependencies")
   local undocumented; undocumented=$(comm -13 <(printf '%s\n' "$before" | sort -u) <(deps_of < package.json | sort -u) \
     | while read -r p; do [ -n "$p" ] && ! printf '%s\n' "$deps" | grep -qF "\`$p\`" && echo "$p"; done)
   verdict H11 "new packages listed" "${undocumented:+not in New dependencies: $(echo $undocumented)}"

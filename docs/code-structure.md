@@ -27,7 +27,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
 │   ├── ISSUE_TEMPLATE/ticket.md   type (tooling or feature), What, Done when, Out of scope
-│   └── pull_request_template.md   Closes #, Done when, How to test, New dependencies
+│   └── pull_request_template.md   people part (What changed, Screenshots, How to test), then Agent notes
 ├── docs/
 │   ├── architecture.md            data model, SQL functions, roles, sign-in, refresh rule
 │   ├── code-structure.md          this file
