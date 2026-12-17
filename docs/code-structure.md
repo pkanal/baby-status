@@ -144,7 +144,8 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line | Label, Textarea | Status (note with the next stage) |
 | `CodeField` | 6-digit code boxes | Input OTP | SignInSteps |
-| `StageCard` | The current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage uses `--celebrate`. | Card, Tag | Status |
+| `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
+| `StageNote` | "Note from {by}" and the note in quotes | Card | Status |
 | `StageList` | "Stage 2 of 4", progress bar, the stage list with check marks | Progress | Status |
 | `StepBar` | "Setup step 2 of 4" and a progress bar | Progress | Setup |
 | `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
@@ -155,7 +156,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `ErrorBox` | Inline error with an optional `title` and an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
 | `Callout` | Info box with a title and text, which can hold a `TextLink`. Not an error. | Alert | Join (tip), SignIn (app box), Status (page closed) |
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Card | People (only you) |
-| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. | Skeleton | Status, People |
+| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Card | Status, People |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
 Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:
