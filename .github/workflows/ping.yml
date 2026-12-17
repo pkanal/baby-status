@@ -1,6 +1,6 @@
 name: Ping
 
-# A free Supabase project pauses after 1 week of low use. One small call a day keeps it awake.
+# A free Supabase project pauses after 1 week of low use. One small call a day keeps each project awake.
 on:
   schedule:
     - cron: "17 9 * * *"
@@ -11,16 +11,24 @@ permissions:
 
 jobs:
   ping:
+    strategy:
+      fail-fast: false
+      matrix:
+        site: [test, production]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
+    environment: ${{ matrix.site }}
     env:
+      SITE: ${{ matrix.site }}
       SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
     steps:
       - name: Call ping()
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "::error::Add the repository variables SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY."; exit 1
+            # Before launch day the production project does not exist yet.
+            if [ "$SITE" = production ]; then echo "::notice::Production skipped: its values are not set yet."; exit 0; fi
+            echo "::error::Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY to the $SITE environment."; exit 1
           fi
           reply=$(curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \
             -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Content-Type: application/json" -d '{}')
