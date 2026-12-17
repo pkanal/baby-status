@@ -98,7 +98,7 @@ There are 3 sign-in screens:
 
 | Screen | Who uses it | What happens |
 |---|---|---|
-| `/#/setup` | The first person on a new copy | Email, code, name. Then `claim_setup(name)` makes them the first parent. The page shows this screen only while `setup_open()` is true. |
+| `/#/setup` | The first person on a new copy | Name and email, then code. Then `claim_setup(name)` makes them the first parent. The page shows this screen only while `setup_open()` is true. |
 | `/#/join/<secret>` | A new person with the shared link | Email, code, name. Then `join(secret, name)` adds them. |
 | `/#/signin` | A person already on the list: a pre-approved person, a restored person, or a member on a new phone | Email, code. Then `join(null, name)` links them to their row. A person not on the list gets "Ask for the link." |
 
