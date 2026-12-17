@@ -59,19 +59,21 @@ export function useSignIn() {
 
   const resend = useCallback(() => void send(email), [send, email])
 
+  /** The code step. True once the session starts. */
   const verify = useCallback(
-    async (code: string) => {
+    async (code: string): Promise<boolean> => {
       setPending(true)
       setError(null)
       const { error: err } = await auth.verifyOtp({ email, token: code, type: 'email' })
       setPending(false)
-      if (err === null) return
+      if (err === null) return true
       const at = Date.now()
       const failure = signInFailure(err, sentAt, at)
       const reason = failedReason(failure)
       if (reason !== null) track('signin_failed', { reason })
       setNow(at)
       setError(shown(failure))
+      return false
     },
     [email, sentAt],
   )

@@ -13,6 +13,9 @@ const codeFailed = { status: 403, body: { code: 403, error_code: 'otp_expired', 
 
 const codeSent: ScreenState['auth'] = { otp: { body: {} } }
 
+/** No one has set up the page yet. */
+const open: ScreenState['rpc'] = { setup_open: { body: true } }
+
 /** Just past the 1 hour that a code works. */
 const anHourLater = new Date(fixedTime.getTime() + 60 * 60 * 1000 + 1000).toISOString()
 
@@ -22,27 +25,29 @@ export const states = {
     hash: '#/',
     list: false,
     states: {
-      loading: { rpc: { ping: 'hang' } },
-      error: { rpc: { ping: 'offline' } },
-      filled: { rpc: { ping: { body: 'ok' } }, ready: 'connected' },
+      loading: { rpc: { setup_open: 'hang' } },
+      error: { rpc: { setup_open: 'offline' } },
+      filled: { rpc: { setup_open: { body: false } }, ready: 'connected' },
     },
   },
   setup: {
     hash: '#/setup',
     list: false,
-    loads: false,
     states: {
-      email: { rpc: {}, shows: 'filled', ready: 'Set up your page' },
-      'email-offline': { rpc: {}, auth: { otp: 'offline' }, steps: toCode, shows: 'error' },
-      code: { rpc: {}, auth: codeSent, steps: toCode, shows: 'filled', ready: 'Check your email' },
+      loading: { rpc: { setup_open: 'hang' } },
+      error: { rpc: { setup_open: 'offline' } },
+      closed: { rpc: { setup_open: { body: false } }, shows: 'filled', ready: 'This page is already set up' },
+      email: { rpc: open, shows: 'filled', ready: 'Set up your page' },
+      'email-offline': { rpc: open, auth: { otp: 'offline' }, steps: toCode, shows: 'error' },
+      code: { rpc: open, auth: codeSent, steps: toCode, shows: 'filled', ready: 'Check your email' },
       'code-wrong': {
-        rpc: {},
+        rpc: open,
         auth: { ...codeSent, verify: codeFailed },
         steps: [...toCode, { fill: 'Enter your code', value: '482931' }, { click: 'Start setup' }],
         shows: 'error',
       },
       'code-expired': {
-        rpc: {},
+        rpc: open,
         auth: { ...codeSent, verify: codeFailed },
         steps: [...toCode, { fill: 'Enter your code', value: '482913' }, { clock: anHourLater }, { click: 'Start setup' }],
         shows: 'error',

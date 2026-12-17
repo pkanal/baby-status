@@ -3,6 +3,7 @@ const messages = {
   network: 'You are offline. Check your connection and try again.',
   wrong_code: 'Make sure you’re using the code from our latest email, then try again.',
   code_expired: 'Codes expire after 1 hour. Tap “Resend code” to get a new one.',
+  setup_closed: 'A parent already set up this page.',
   unknown: 'Something went wrong. Try again.',
 } as const
 
