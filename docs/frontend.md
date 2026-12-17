@@ -81,6 +81,8 @@ Add a theme:
 
 Dark themes need extra care. Black borders and black shadows disappear on a dark page, so `--border` and `--shadow-color` are light in `dark.css`. `--main` with `--main-foreground`, `--danger` and `--celebrate` each need 4.5 to 1 contrast. `--overlay` stays darker than the page.
 
+`themes.test.ts` checks these pairs in every theme. Placeholder text in the base input and textarea needs 4.5 to 1 on `--secondary-background`. `--main` needs 3 to 1 on `--background` and on `--secondary-background`, because the progress bar and the current menu item are not text. `--main-foreground` needs 4.5 to 1 on `--main`. A part that sets `bg-main` behind text also sets `text-main-foreground`.
+
 ## State and data
 
 - **F21.** Only `src/data/rpc.ts` and `src/lib/track.ts` call `fetch`. `@supabase/supabase-js` is not a dependency.
