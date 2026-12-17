@@ -27,6 +27,14 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
+      # GitHub lets anyone with write access start a manual run. This step stops everyone but repo admins.
+      - name: Check that a repo admin started the run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .permission)
+          if [ "$role" != admin ]; then echo "::error::Stopped. Only a repo admin can empty the database. Nothing changed."; exit 1; fi
       - name: Check the confirmation and the secrets
         run: |
           if [ "$CONFIRM" != "delete all data" ]; then echo "::error::Stopped. Type exactly: delete all data. Nothing changed."; exit 1; fi
