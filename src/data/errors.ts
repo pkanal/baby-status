@@ -1,10 +1,18 @@
 /** Simple English text for each error code that a person can see. */
 const messages = {
   network: 'You are offline. Check your connection and try again.',
+  wrong_code: 'Make sure you’re using the code from our latest email, then try again.',
+  code_expired: 'Codes expire after 1 hour. Tap “Resend code” to get a new one.',
   unknown: 'Something went wrong. Try again.',
 } as const
 
 export type ErrorCode = keyof typeof messages
+
+/** A short title above the text, for the codes whose error box has one. */
+const titles: Partial<Record<ErrorCode, string>> = {
+  wrong_code: 'That code didn’t work',
+  code_expired: 'That code has expired',
+}
 
 export function isErrorCode(code: string): code is ErrorCode {
   return Object.hasOwn(messages, code)
@@ -13,4 +21,9 @@ export function isErrorCode(code: string): code is ErrorCode {
 /** The text to show for an error code. An unknown code gets the general text. */
 export function errorText(code: string): string {
   return isErrorCode(code) ? messages[code] : messages.unknown
+}
+
+/** The title to show above an error's text, or undefined for a code with no title. */
+export function errorTitle(code: string): string | undefined {
+  return isErrorCode(code) ? titles[code] : undefined
 }
