@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { codeLifeMs, signInFailure } from './signIn'
+import { codeLifeMs, failedReason, resendWait, signInFailure } from './signIn'
 
 const sent = 1_000_000
 
@@ -32,5 +32,28 @@ describe('signInFailure', () => {
     expect(signInFailure({ status: 500, code: 'unexpected_failure' }, sent, sent)).toBe('unknown')
     expect(signInFailure('boom', sent, sent)).toBe('unknown')
     expect(signInFailure(null, sent, sent)).toBe('unknown')
+  })
+})
+
+describe('failedReason', () => {
+  it('gives the telemetry reason, or null', () => {
+    expect(failedReason('wrong_code')).toBe('wrong_code')
+    expect(failedReason('code_expired')).toBe('expired')
+    expect(failedReason('rate_limited')).toBe('rate_limited')
+    expect(failedReason('network')).toBeNull()
+    expect(failedReason('unknown')).toBeNull()
+  })
+})
+
+describe('resendWait', () => {
+  it('counts down from 60 s in whole seconds', () => {
+    expect(resendWait(sent, sent)).toBe(60)
+    expect(resendWait(sent, sent + 15_000)).toBe(45)
+    expect(resendWait(sent, sent + 59_001)).toBe(1)
+  })
+
+  it('is 0 once 60 s pass', () => {
+    expect(resendWait(sent, sent + 60_000)).toBe(0)
+    expect(resendWait(sent, sent + codeLifeMs)).toBe(0)
   })
 })
