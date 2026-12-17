@@ -3,27 +3,31 @@
 //   node scripts/check.mjs          the fast checks: npm run check
 //   node scripts/check.mjs --sql    pgTAP tests (needs Docker and `npm run db:start`)
 //   node scripts/check.mjs --pr     PR checks (CI sets PR_BODY, PR_LABELS and BASE_REF)
-//   node scripts/check.mjs --all    the fast checks and pgTAP
+//   node scripts/check.mjs --e2e    Playwright on the built site, with time limits
+//   node scripts/check.mjs --all    the fast checks, pgTAP and Playwright
 import { spawn } from 'node:child_process'
 import { appendFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { e2e } from './check-e2e.mjs'
 
 const root = new URL('..', import.meta.url).pathname
 const bin = (name) => join(root, 'node_modules/.bin', name)
 const mode = process.argv[2] ?? '--fast'
 const started = Date.now()
 
-/** Runs a command and resolves with its exit code and output. It never rejects. */
-function run(cmd, args, env = {}) {
+/** Runs a command and resolves with its exit code and output. It never rejects. A timeout kills a stuck command. */
+function run(cmd, args, env = {}, timeoutMs = 0) {
   return new Promise((resolve) => {
     const child = spawn(cmd, args, { cwd: root, env: { ...process.env, FORCE_COLOR: '0', ...env } })
     let out = ''
+    let timedOut = false
+    const timer = timeoutMs > 0 ? setTimeout(() => ((timedOut = true), child.kill('SIGKILL')), timeoutMs) : undefined
     child.stdout.on('data', (d) => (out += d))
     child.stderr.on('data', (d) => (out += d))
-    child.on('error', (e) => resolve({ code: 1, out: String(e) }))
-    child.on('close', (code) => resolve({ code: code ?? 1, out }))
+    child.on('error', (e) => resolve({ code: 1, out: String(e), timedOut }))
+    child.on('close', (code) => (clearTimeout(timer), resolve({ code: code ?? 1, out, timedOut })))
   })
 }
 
@@ -160,9 +164,10 @@ async function sql() {
 }
 
 const fast = [tsc, oxlint, astGrep, () => checkRepo(), vitest, buildAndSize]
-const plan = { '--fast': fast, '--all': [...fast, sql], '--sql': [sql], '--pr': [() => checkRepo('--pr')] }[mode]
+const browser = () => e2e(run, row, root)
+const plan = { '--fast': fast, '--all': [...fast, sql, browser], '--sql': [sql], '--e2e': [browser], '--pr': [() => checkRepo('--pr')] }[mode]
 if (plan === undefined) {
-  console.error(`Unknown mode ${mode}. Use --fast, --all, --sql or --pr.`)
+  console.error(`Unknown mode ${mode}. Use --fast, --all, --sql, --e2e or --pr.`)
   process.exit(2)
 }
 
@@ -172,7 +177,7 @@ const lines = [`${'Rule'.padEnd(6)}${'Check'.padEnd(width + 2)}Result`]
 for (const r of rows) lines.push(`${r.rule.padEnd(6)}${r.check.padEnd(width + 2)}${r.result.padEnd(6)}${r.detail ? `${r.detail}` : ''}`)
 const count = (result) => rows.filter((r) => r.result === result).length
 const seconds = ((Date.now() - started) / 1000).toFixed(1)
-const ciOnly = mode === '--fast' ? ', CI only: pgTAP (H2 H4 H5 H6 H7 H8), PR checks (P1 P2 P5 F15 H11)' : ''
+const ciOnly = mode === '--fast' ? ', CI only: pgTAP (H2 H4 H5 H6 H7 H8), Playwright (npm run check:all), PR checks (P1 P2 P5 F15 H11)' : ''
 lines.push('', `${count('pass')} pass, ${count('FAIL')} fail, ${count('skip')} skip, in ${seconds} s${ciOnly}`)
 console.log(lines.join('\n'))
 

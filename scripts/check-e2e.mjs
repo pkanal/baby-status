@@ -1,0 +1,60 @@
+// The Playwright part of scripts/check.mjs: one row per rule, plus time rows that catch a slow or stuck run.
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const rules = ['F13', 'F18', 'F20', 'F31', 'F33', 'F34', 'F35', 'F36', 'F37', 'F47', 'F48', 'F51']
+
+/** Seconds the whole run may take. CI sets E2E_BUDGET_S, because its machine is slower. */
+const budget = Number(process.env.E2E_BUDGET_S ?? 60)
+/** Seconds one test may take. A test over this is slow or stuck on a wait. */
+const slowTest = 3
+
+/** Every test in the JSON report, with its title, time and error messages. */
+function testsOf(suite, out = []) {
+  for (const spec of suite.specs ?? []) {
+    for (const t of spec.tests) {
+      const results = t.results ?? []
+      out.push({
+        title: `[${t.projectName}] ${spec.title}`,
+        ms: results.reduce((n, r) => n + r.duration, 0),
+        status: t.status,
+        errors: results.flatMap((r) => r.errors ?? []).map((e) => e.message ?? ''),
+      })
+    }
+  }
+  for (const child of suite.suites ?? []) testsOf(child, out)
+  return out
+}
+
+/** The rule id at the start of an error message, for example 'F36: axe finds no violations'. */
+const ansi = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g')
+const ruleOf = (message) => /\b([FHP]\d+):/.exec(message.replace(ansi, ''))?.[1] ?? '-'
+
+export async function e2e(run, row, root) {
+  const out = join(mkdtempSync(join(tmpdir(), 'e2e-')), 'report.json')
+  const started = Date.now()
+  // A hard stop above Playwright's own globalTimeout, in case the browser or the server hangs.
+  const r = await run(join(root, 'node_modules/.bin/playwright'), ['test', '--reporter=json'], { PLAYWRIGHT_JSON_OUTPUT_NAME: out }, 150_000)
+  const seconds = (Date.now() - started) / 1000
+  let report
+  try {
+    report = JSON.parse(readFileSync(out, 'utf8'))
+  } catch {
+    return [row('-', 'playwright', false, r.timedOut ? 'stopped after 150 s: the run hung' : r.out.trim().split('\n').at(-1) ?? '')]
+  }
+  const tests = testsOf(report)
+  const errors = tests.flatMap((t) => t.errors.map((m) => ({ title: t.title, rule: ruleOf(m), line: m.split('\n')[0] })))
+  const rows = rules.map((id) => {
+    const hits = errors.filter((e) => e.rule === id)
+    return row(id, `playwright ${id}`, hits.length === 0, hits.slice(0, 2).map((e) => e.title).join(', '))
+  })
+  const other = errors.filter((e) => !rules.includes(e.rule))
+  rows.push(row('-', 'playwright other errors', other.length === 0, other.slice(0, 2).map((e) => `${e.title}: ${e.line}`).join(', ')))
+  const failed = tests.filter((t) => t.status === 'unexpected' || t.status === 'flaky')
+  rows.push(row('-', 'playwright tests pass', failed.length === 0 && tests.length > 0, tests.length ? `${tests.length - failed.length} of ${tests.length}` : 'no tests ran'))
+  const slow = tests.filter((t) => t.ms > slowTest * 1000).map((t) => `${t.title} ${(t.ms / 1000).toFixed(1)} s`)
+  rows.push(row('Speed', `each e2e test under ${slowTest} s`, slow.length === 0, slow.slice(0, 2).join(', ')))
+  rows.push(row('Speed', `e2e run under ${budget} s`, seconds <= budget, `${seconds.toFixed(1)} s`))
+  return rows
+}

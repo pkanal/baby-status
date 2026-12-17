@@ -37,6 +37,9 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── e2e/
 │   ├── states.ts                  every route with its states and fixture data (F31)
 │   ├── fixtures/                  fake RPC replies. names.ts holds the only person names.
+│   ├── harness.ts                 the state types, openState(), the fake Supabase
+│   ├── page-checks.ts             the page measures that screens.spec.ts uses: sizes, focus, requests
+│   ├── route-coverage.test.ts     Vitest: every route has states, fixture names come from names.ts
 │   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
 │   └── flows.spec.ts              refresh timer, writes, join secret, cache, requests
 ├── public/
@@ -46,7 +49,9 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── scripts/
 │   ├── check.mjs                  the one runner: runs checks, prints the table by rule id
 │   ├── check-repo.sh              git, file, package and PR facts (see docs/checks.md)
+│   ├── check-e2e.mjs              the Playwright rows of the table, and the time limits
 │   ├── screenshots.mjs            pixelmatch compare, push to the screenshots branch, PR comment
+│   ├── screenshots-lib.mjs        plain functions of screenshots.mjs, with screenshots-lib.test.mjs
 │   └── banned-words.txt           words that user-facing text never uses (H12)
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker

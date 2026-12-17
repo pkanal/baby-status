@@ -23,6 +23,7 @@ export function BigButton({ children, variant, type = 'button', onClick, disable
   return (
     <Button
       variant="noShadow"
+      data-part="big-button"
       type={type}
       onClick={onClick}
       disabled={disabled === true || pending === true}
