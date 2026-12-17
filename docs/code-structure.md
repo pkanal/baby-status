@@ -129,7 +129,9 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 
 | Part | What it is | Built on | Used by |
 |---|---|---|---|
-| `Page` | Page frame at phone width, with title and optional subtitle | layout only | all screens |
+| `Page` | Page frame at phone width. Optional `title`, `subtitle` and a `top` slot above the title. `variant`: `phone`, `center` (content centered top to bottom). | layout only | all screens |
+| `Panel` | A card that holds a form or a group. Its content is a column with a 16 px gap. `size`: `md`, `sm`. | Card | Setup, People, SignInSteps, Status (admin) |
+| `Emoji` | A big decorative emoji with `aria-hidden` | layout only | Join (welcome), SignIn (welcome back) |
 | `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
@@ -137,7 +139,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall | layout only | SignIn, Join, Status (install help) |
 | `BigButton` | Full-width 56 px button, `variant`: `main`, `neutral` | Button, `noShadow` | all screens |
 | `IconButton` | 48 px square icon button. `label` is required and becomes `aria-label`. | Button, `noShadow` | StagesStep (up, down, remove) |
-| `Tag` | Small label: a role, "New", "Not joined yet" | Badge | People, ParentsStep, StageCard |
+| `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, hint, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `CodeField` | 6-digit code boxes | Input OTP | SignInSteps |
 | `StageCard` | The current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage uses `--celebrate`. | Card, Tag | Status |
