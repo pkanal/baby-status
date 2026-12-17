@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type FocusEvent } from 'react'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { FieldFrame } from './FieldFrame'
 import { describedBy, fieldIds } from './fieldIds'
@@ -19,6 +19,11 @@ const slots = [0, 1, 2, 3, 4, 5]
 export function CodeField({ label, value, onChange, error, invalid, disabled }: CodeFieldProps) {
   const id = useId()
   const bad = invalid === true || error !== undefined ? true : undefined
+  // input-otp selects only the last box on focus, so a new code would replace just 1 digit.
+  // After a wrong code, select all 6, so typing or pasting a new code replaces the old one.
+  const selectAll = (e: FocusEvent<HTMLInputElement>) => {
+    if (bad === true && value.length === slots.length) e.currentTarget.setSelectionRange(0, value.length)
+  }
   return (
     <FieldFrame id={id} label={label} error={error}>
       <InputOTP
@@ -26,6 +31,7 @@ export function CodeField({ label, value, onChange, error, invalid, disabled }: 
         maxLength={6}
         value={value}
         onChange={onChange}
+        onFocus={selectAll}
         disabled={disabled}
         inputMode="numeric"
         autoComplete="one-time-code"

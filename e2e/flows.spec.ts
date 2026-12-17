@@ -1,3 +1,24 @@
 // Flow tests. Each feature issue adds its own here: the refresh timer (F24, F25, F26),
 // the join secret (F42) and the cache (F43, F44). Use openState() from ./harness.
-export {}
+import { expect, test } from '@playwright/test'
+import { openState } from './harness'
+import { states } from './states'
+
+test.describe('after a wrong code, a new code replaces the old one', () => {
+  for (const how of ['typed', 'pasted'] as const) {
+    test(how, async ({ page }, info) => {
+      test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+      await openState(page, states.setup.hash, states.setup.states['code-wrong'])
+      await expect(page.getByText('That code is not right')).toBeVisible()
+      const box = page.getByLabel('Type the code', { exact: true })
+      if (how === 'pasted') {
+        await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+        await page.evaluate(() => navigator.clipboard.writeText('123456'))
+      }
+      await box.click()
+      if (how === 'typed') await page.keyboard.type('123456')
+      else await page.keyboard.press('ControlOrMeta+V')
+      await expect(box, `a ${how} code replaces all 6 digits`).toHaveValue('123456')
+    })
+  }
+})
