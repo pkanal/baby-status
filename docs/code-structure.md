@@ -26,6 +26,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
+│   ├── workflows/empty-db.yml     run by hand: empties the database before the page is shared
 │   ├── ISSUE_TEMPLATE/ticket.md   people part (What and why, Screens, Done when, Out of scope), then Agent notes
 │   └── pull_request_template.md   people part (What changed, Screenshots, How to test), then Agent notes
 ├── docs/
@@ -52,6 +53,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── check-e2e.mjs              the Playwright rows of the table, and the time limits
 │   ├── screenshots.mjs            pixelmatch compare, push to the screenshots branch, PR comment
 │   ├── screenshots-lib.mjs        plain functions of screenshots.mjs, with screenshots-lib.test.mjs
+│   ├── empty-db.sql               the SQL that the empty-db workflow runs
 │   └── banned-words.txt           words that user-facing text never uses (H12)
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker
