@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Button } from './Button'
+import { Panel } from './Panel'
 
 type CopyLinkProps = {
   label: string
@@ -31,8 +31,7 @@ export function CopyLink({ label, url, hint, hintPlace = 'top', buttonLabel = 'C
     </p>
   )
   return (
-    <Card className="bg-secondary-background" size="sm">
-      <CardContent className="flex flex-col gap-3">
+    <Panel size="sm">
         <label htmlFor={id} className="text-lg font-heading">
           {label}
         </label>
@@ -41,7 +40,6 @@ export function CopyLink({ label, url, hint, hintPlace = 'top', buttonLabel = 'C
         <Button onClick={copy}>{buttonLabel}</Button>
         {second}
         {hintPlace === 'bottom' && hintLine}
-      </CardContent>
-    </Card>
+    </Panel>
   )
 }

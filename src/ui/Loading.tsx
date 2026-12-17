@@ -1,5 +1,5 @@
-import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Panel } from './Panel'
 
 type LoadingProps = {
   label?: string
@@ -16,13 +16,11 @@ export function Loading({ label = 'Loading', variant = 'rows', rows = 3 }: Loadi
   if (variant === 'status') {
     return (
       <output data-part="loading" aria-label={label} className="flex flex-col gap-5">
-        <Card className="bg-secondary-background">
-          <CardContent className="flex flex-col gap-4">
+        <Panel>
             <p className="text-lg">{label}…</p>
             <Skeleton className="h-14 w-4/5" />
             <Skeleton className="h-7 w-2/5" />
-          </CardContent>
-        </Card>
+        </Panel>
         <Skeleton className="h-4 w-full" />
         <div className="flex flex-col gap-3">
           {short.map((i) => (

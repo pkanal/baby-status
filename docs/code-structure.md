@@ -130,7 +130,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | Part | What it is | Built on | Used by |
 |---|---|---|---|
 | `Page` | Page frame at phone width. Optional `title`, `subtitle` and a `top` slot above the title. `variant`: `phone`, `center` (content centered top to bottom). | layout only | all screens |
-| `Panel` | A card that holds a form or a group. Its content is a column with a 16 px gap. `size`: `md`, `sm`. | Card | Setup, People, SignInSteps, Status (admin) |
+| `Panel` | The one card: a column of content on the card background. `size`: `md`, `sm`. `gap`: `md` (16 px), `sm` (8 px). `align`: `start`, `center`. `Notice`, `Empty`, `StageNote`, `PersonCard`, `CopyLink` and `Loading` are built on it. | Card | Setup, People, SignInSteps, Status (admin) |
 | `Emoji` | An emoji with `aria-hidden`. `size`: `inline` (in text or a button), `lg`, `xl` (on its own line). Every emoji in the parts goes through it. | layout only | Join (welcome), SignIn (welcome back), buttons, Notice, StageCard, StageList |
 | `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
@@ -144,7 +144,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
-| `StageNote` | "Note from {by}" and the note in quotes | Card | Status |
+| `StageNote` | "Note from {by}" and the note in quotes | Panel | Status |
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
 | `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
@@ -152,14 +152,14 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
-| `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Card, Input, Button | DoneStep, People |
-| `Notice` | Full-page message, centered: an optional `emoji`, a title, text, an optional bold `note` and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
+| `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Panel, Input, Button | DoneStep, People |
+| `Notice` | Full-page message, centered: an optional `emoji`, a title, text, an optional bold `note` and an optional action | Panel, Emoji | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
 | `ErrorBox` | Inline error with an optional `title` and an optional "Try again". It is a `danger` `Callout`, so it has `data-part="error-box"` and uses `--danger`. | Callout, Button | all forms, Status (offline) |
 | `Callout` | A box with an optional title, text (which can hold a `TextLink`) and an optional `action`. `variant`: `info` (a tip, `role="note"`), `danger` (an error, `--danger` tokens, `role="alert"`, `data-part="error-box"`). | Alert | Join (tip), SignIn (app box), Status (page closed), ErrorBox |
-| `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Card | People (only you) |
-| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Card | Status, People |
+| `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Panel | People (only you) |
+| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Panel | Status, People |
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
-| `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Card | People |
+| `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
 Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:

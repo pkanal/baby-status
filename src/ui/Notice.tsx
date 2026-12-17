@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
 import { Emoji } from './Emoji'
 import { Heading } from './Heading'
+import { Panel } from './Panel'
 import { Text } from './Text'
 
 type NoticeProps = {
@@ -17,14 +17,12 @@ type NoticeProps = {
 /** A full-page message, centered, with an emoji, a title, text, a note and an action. */
 export function Notice({ emoji, title, text, note, action }: NoticeProps) {
   return (
-    <Card className="bg-secondary-background">
-      <CardContent className="flex flex-col items-center gap-4 text-center">
+    <Panel align="center">
         {emoji !== undefined && <Emoji size="xl">{emoji}</Emoji>}
         <Heading level="page">{title}</Heading>
         <Text variant="lead">{text}</Text>
         {note !== undefined && <div className="text-lg font-heading">{note}</div>}
         {action}
-      </CardContent>
-    </Card>
+    </Panel>
   )
 }
