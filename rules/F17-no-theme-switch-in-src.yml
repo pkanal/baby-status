@@ -1,0 +1,9 @@
+id: F17-no-theme-switch-in-src
+message: "F17: only the script in index.html reads prefers-color-scheme or sets data-theme."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/themes/themes.test.ts"]
+rule:
+  kind: string_fragment
+  regex: (prefers-color-scheme|data-theme)

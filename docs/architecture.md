@@ -1,0 +1,441 @@
+# Baby tracker architecture
+
+## Decisions
+
+1. Stack: GitHub Pages + Supabase free plan.
+2. One family per copy. Each family copies the public repo and makes its own free Supabase project. One database holds one page. No table knows about other families.
+3. Setup happens in the app, with no SQL step. The first person to sign in on a new copy becomes the first parent. Then setup closes for good.
+4. Roles: Parent, Helper and Guest. Any number of parents. Each person types their own name. No "owner" and no "Mom".
+5. Powers: helpers and parents have equal powers, except for people. Helpers can remove only guests. Only a parent can remove or demote a helper or a parent. Only a parent can make a parent. No one can remove or demote the last parent.
+6. Access: one shared link for everyone. An admin can make a new shared link, and the old link stops working.
+7. Sign-in: everyone signs in with a 6-digit email code, guests and admins. No PINs.
+8. Removal: an admin can remove a person and restore them later. The app keeps a log of each removal and each restore. A restored person comes back as a guest. This is a default, and the owner can change it.
+9. A removed person's notes stay as they are. Admins can still hide them. This is a default, and the owner can change it.
+10. Notes: every member sees them. Admins can hide a note and show it again. The status page shows the newest 3. The full log shows 50 a page.
+11. Public and generic: the repo is public. The code holds no personal details. Each family's details live only in its own Supabase.
+12. PWA in the first version: people can add the page to the home screen.
+13. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Later: push".
+14. Telemetry and alerts: later. The code is ready for telemetry from the start. See "Telemetry hooks" and "Later: alerts".
+15. Photos: later. They come after the first version is live.
+
+Terms used in this doc:
+
+- **Admin**: a parent or a helper.
+- **Member**: a person on the list who joined and is not removed.
+- **Shared link**: the one link that admins send to guests. It holds a long random secret after the `#`.
+- **Copy**: one family's own GitHub repo, made from the public repo, with its own Supabase project.
+
+## The plan
+
+| Part | Choice | Cost |
+|---|---|---|
+| App type | A website that people can add to the home screen (PWA) | $0 |
+| Front end | Vite + React + TypeScript + Tailwind v4, with neobrutalism.dev components (MIT license). No Next.js. | $0 |
+| Hosting | GitHub Pages on a public repo. A GitHub Actions workflow builds the page. Hash routes, so page links work on GitHub Pages. Vite `base` is the repo subpath. | $0 |
+| Build variables | The Supabase URL and public key come from GitHub repository variables at build time. The code holds no URL, no key and no personal details. | $0 |
+| Data and checks | Supabase Postgres. Row level security is on, and the browser cannot read any table directly. All reads and writes go through SQL functions. | $0 |
+| Sign-in | Supabase email sign-in with a 6-digit code. Free Gmail SMTP sends the codes. | $0 |
+| Access | One shared link. A person opens it, signs in with their email, and types their name. | $0 |
+| Status | An ordered list of stages. One "Next stage" button, one "Back" button, and an optional short note. | $0 |
+| Freshness | The open page checks about every 30 seconds with a small call. When something changed, it loads the full status. A hidden tab does not check. See "Refresh rule". | $0 |
+| Notes | Members write notes, and every member sees them. The status page shows the newest 3. A full log shows 50 a page. | $0 |
+| PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
+| Telemetry | A `track()` module and a server hook, both off until a Honeycomb key is set. | $0 |
+| Photos | Later. | $0 |
+| Push | Right after the first version. See "Later: push". | $0 |
+
+Accounts each family needs, all on a personal email:
+
+1. A GitHub account.
+2. A free Supabase account. Watch for a card prompt at signup.
+3. A new Gmail account for the page, with 2-Step Verification and an app password.
+
+Keep-awake: a free GitHub Actions job calls `ping()` once a day, so the project does not pause after 1 week of low use. The job stays in the first version.
+
+## Set up your own copy
+
+These are the steps another family follows, in order. This text also goes into the repo README.
+
+1. On GitHub, open the public repo and click "Use this template". Make a new public repo. A template copy is not a fork, so its scheduled jobs run.
+2. Make a free Supabase project.
+3. In the new repo, add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`.
+4. Do the "Email setup" steps in Gmail and the Supabase dashboard.
+5. In the repo settings, set Pages to deploy from GitHub Actions.
+6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, builds the page and deploys it. After this, each merge to `main` runs it again.
+7. Open your Pages URL at once and sign in. You become the first parent. Do not share the URL before this step.
+8. Follow the setup screens: page name, due date, stages, admins. Copy the shared link and send it to your guests.
+
+## Code rules
+
+- No personal details in the repo: no names, emails, dates, places or photos. Examples in code use `example.com` and made-up names.
+- No hard-coded Supabase URL or key. The build reads them from `import.meta.env`, and the Deploy workflow sets them from repository variables.
+- Commits use the GitHub noreply email.
+- A check runs before each push and looks for emails, keys and Supabase URLs in the code.
+
+## Roles
+
+| Role | Can do |
+|---|---|
+| Parent | Everything a helper can do. Also: make a person a parent, and remove or demote a helper or a parent. |
+| Helper | Move the stage. Change the page name, due date and stages. Close the page. Hide, show and download notes. Add people, remove guests and restore people. Make a new shared link. |
+| Guest | See the status. Read and write notes. |
+
+Role rules:
+
+1. Only a parent can make a person a parent.
+2. Only a parent can demote a helper or a parent. Demote means any change from Parent or Helper to a lower role.
+3. A helper can add a person as Helper or Guest, and can change a Guest to Helper.
+4. Helpers can remove only guests. Only a parent can remove a helper or a parent.
+5. No one can remove or demote the last parent.
+6. A person with no pre-approval joins as Guest.
+
+## Sign-in and joining
+
+Everyone signs in the same way. The page calls `signInWithOtp` with the email, then `verifyOtp` with `type: 'email'` and the 6-digit code. The code flow has no redirect, so the hash routes and the iPhone home-screen app both work.
+
+There are 3 sign-in screens:
+
+| Screen | Who uses it | What happens |
+|---|---|---|
+| `/#/setup` | The first person on a new copy | Email, code, name. Then `claim_setup(name)` makes them the first parent. The page shows this screen only while `setup_open()` is true. |
+| `/#/join/<secret>` | A new person with the shared link | Email, code, name. Then `join(secret, name)` adds them. |
+| `/#/signin` | A person already on the list: a pre-approved person, a restored person, or a member on a new phone | Email, code. Then `join(null, name)` links them to their row. A person not on the list gets "Ask for the link." |
+
+The `/#/signin` screen also helps the iPhone home-screen app, which has its own storage and has to sign in again. Research did not check that iOS keeps the `#secret` in the home-screen start address.
+
+### First parent
+
+When the page opens, it calls `setup_open()`. This function needs no sign-in. If no parent exists, it returns true. Then the page shows `/#/setup`.
+
+The first person to finish the email code and call `claim_setup(name)` becomes the first parent. `claim_setup` does 2 things in one transaction:
+
+```sql
+insert into public.page (id) values (1) on conflict (id) do nothing;
+-- if no row was inserted, raise 'setup_closed'
+insert into public.people (email, user_id, name, role, joined_at)
+values (auth.jwt() ->> 'email', auth.uid(), name, 'parent', now());
+```
+
+The primary key on `page.id` is the guard. If 2 people call it at the same time, Postgres lets only one insert win. The other caller gets "setup_closed". Because `claim_setup` makes the `page` row and the first parent together, "no `page` row" and "no parent" mean the same thing. After the first claim, the `page` row exists, so setup is closed for good. The last-parent rule keeps a parent on the list after that.
+
+Then the first parent:
+
+1. Types the page name, due date and stages.
+2. Adds other parents and helpers with a name (optional), an email and a role.
+3. Taps "Finish". `finish_setup()` makes the first shared link and the page shows it to copy.
+
+### Pre-approval
+
+An admin adds a person with a name (optional), an email and a role, in setup and on the People screen. This makes a `people` row with no `user_id` yet. People shows the row as "Not joined yet" until `joined_at` is set. When that person signs in, through the shared link or `/#/signin`, `join` finds the row by email and links it. They get the role the admin chose.
+
+### Removal and restore
+
+An admin removes a person. `remove_person` sets `removed_at` on their row and adds a `removed` row to `people_events`. The `people` row stays, so the email stays blocked. Every function checks the caller's row on every call. So the next call from a removed person fails, and the page shows "You no longer have access" within one refresh.
+
+If a removed person still has the shared link, they can sign up again with a different email. So the remove dialog offers "Remove and make a new link" as one button.
+
+An admin restores a person. `restore_person` clears `removed_at`, sets the role to Guest and adds a `restored` row to `people_events`. The person signs in again on `/#/signin`. An admin can then give them a higher role, within the role rules. Coming back as a guest is a default, and the owner can change it.
+
+A removed person's notes stay as they are. Admins can still hide them. This is a default, and the owner can change it.
+
+The email step checks for a removed email before any code goes out. The sign-in screens call `check_email(email)` first. If the email is removed, the page shows "You no longer have access" and does not call `signInWithOtp`. So a removed person cannot use up the email limit from the page.
+
+The removed list shows each removed person, who removed them and when. If the person was restored, it also shows who restored them and when.
+
+## Data model
+
+All tables live in the `public` schema. Row level security is on for each table, with no policies. The browser cannot read or write any table directly. No table holds a family id, because one database holds one page.
+
+### `page`
+
+One row only. The settings for the page, and the shared link. `claim_setup` makes the row. No row means setup is open.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `int` primary key, check `id = 1` | Keeps the table to one row. Guards the first-parent claim. |
+| `name` | `text`, null | The page name, for example "Baby R" |
+| `due_date` | `date`, null | Shown on the status page |
+| `join_secret` | `text`, null | The shared link secret, so admins can copy the link again. Only `get_share_link()` returns it, to admins. Null until setup finishes. |
+| `link_made_at` | `timestamptz`, null | When the current shared link was made |
+| `setup_done_at` | `timestamptz`, null | Null until the first parent finishes setup. Guests cannot join before it. |
+| `closed_at` | `timestamptz`, null | Set when an admin closes the page |
+| `notes_changed_at` | `timestamptz` | Set when a note is posted, hidden or shown. The refresh check reads it. |
+
+The shared link is 2 columns here, not its own table. Only one link works at a time, and nothing needs the old links.
+
+### `people`
+
+One row per email. Pre-approvals and members share this table.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `uuid` primary key | Person id, used by notes and status changes |
+| `email` | `text` unique, lowercase | The sign-in email. Admins see it. Blocks a removed email from joining again. |
+| `user_id` | `uuid` unique, references `auth.users`, null | Null for a pre-approval. Set when the person signs in the first time. |
+| `name` | `text`, null | The name an admin typed at pre-approval, or null. When the person joins, the name they type replaces it. |
+| `role` | `text`, check in `parent`, `helper`, `guest` | What they can do |
+| `added_by` | `uuid` references `people`, null | The admin who pre-approved them. Null for the first parent and for guests who joined by link. |
+| `joined_at` | `timestamptz`, null | When they first signed in. Null means pre-approved, not joined. People shows it as "Not joined yet". |
+| `removed_at` | `timestamptz`, null | Not null means no access now. `restore_person` sets it back to null. |
+| `people_seen_at` | `timestamptz`, null | Admins only. The last time this admin opened the People list. Drives the "new" mark and the "N new since you last looked" banner. |
+
+Pre-approvals live in `people`, not in their own table, for 3 reasons:
+
+1. One email has one row, so a role change, a join and a removal all touch the same row.
+2. A removed email stays blocked, because its row stays.
+3. `join` makes one lookup by email, not two.
+
+### `people_events`
+
+The log of removals and restores. Functions only add rows. No function changes or deletes a row.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `bigint` identity primary key | Order of events |
+| `person_id` | `uuid` references `people` | The person who was removed or restored |
+| `kind` | `text`, check in `removed`, `restored` | What happened |
+| `done_by` | `uuid` references `people` | The admin who did it |
+| `done_at` | `timestamptz`, default `now()` | When it happened |
+
+Why a table, not columns on `people`: one person can be removed, restored and removed again. Columns such as `removed_by` and `restored_by` keep only the last time, so the log loses history. `people.removed_at` stays as the current state, because every function checks it on every call. `remove_person` and `restore_person` write both in one transaction.
+
+### `stages`
+
+The ordered list of stages.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `int` primary key | Stage id |
+| `position` | `int` unique | Order on the page, from 1 |
+| `label` | `text` | What people see, for example "At the hospital" |
+
+### `status_changes`
+
+The history of stage moves. The newest row is the current stage.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `bigint` identity primary key | Order of changes. The refresh check reads the newest id. |
+| `stage_id` | `int` references `stages`, on delete set null | The stage after this move |
+| `label` | `text` | A copy of the stage label, so the history still reads right after a stage is renamed or removed |
+| `note` | `text`, null, max 200 characters | The optional short note with the move |
+| `changed_by` | `uuid` references `people` | The admin who moved it |
+| `changed_at` | `timestamptz` | Shown as "updated 5 min ago" |
+
+### `notes`
+
+Notes from members.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `bigint` identity primary key | Order, and the cursor for paging |
+| `person_id` | `uuid` references `people` | Who wrote it. The page shows their name. |
+| `body` | `text`, max 500 characters | The note |
+| `created_at` | `timestamptz` | Shown with the note, and used for the rate limit |
+| `hidden_at` | `timestamptz`, null | Set when an admin hides the note |
+| `hidden_by` | `uuid` references `people`, null | The admin who hid it |
+
+### `push_subscriptions` (push-ready, not in the first version)
+
+The first version does not make this table. Push adds it as one new migration. No other table changes. See "Later: push".
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `bigint` identity primary key | Row id |
+| `person_id` | `uuid` references `people`, on delete cascade | Whose phone it is. One person can have several rows. |
+| `endpoint` | `text` unique | The push service address |
+| `p256dh` | `text` | Push encryption key |
+| `auth` | `text` | Push auth secret |
+| `created_at` | `timestamptz` | When the person turned on alerts |
+
+Removing a person also deletes their push subscriptions. When push ships, `remove_person` deletes that person's `push_subscriptions` rows in the same transaction. A restored person turns on alerts again.
+
+## How the server part works
+
+There is no server of our own. Supabase is the server.
+
+1. Supabase gives every SQL function a web address. The page calls a function by name, for example `get_status`. Supabase sends the caller's sign-in token with each call.
+2. Each function is `security definer` with `search_path = ''`. It runs with the table owner's rights.
+3. Each function except `ping`, `setup_open`, `check_email`, `claim_setup` and `join` starts with one check. It finds the `people` row where `user_id = auth.uid()`. If there is no row, or `removed_at` is not null, it raises an error.
+4. Admin functions then check the role. Parent-only steps check for `parent`.
+5. Only the `authenticated` role can run the functions. `ping`, `setup_open` and `check_email` are the only functions that `anon` can run.
+6. The shared link secret is 32 random bytes from `pgcrypto`. The database stores the secret itself in `page.join_secret`, so admins can copy the link again. No table is readable from the browser, and only `get_share_link()` returns the secret, to admins. A new link replaces it. This reverses the hash-only plan.
+
+Functions:
+
+| Function | Who can call it | What it does |
+|---|---|---|
+| `ping()` | Anyone, no sign-in | Keeps the project awake. Called by the daily GitHub Actions job. |
+| `setup_open()` | Anyone, no sign-in | If no parent exists, returns true |
+| `check_email(email)` | Anyone, no sign-in | If the email belongs to a removed person, returns "removed". Otherwise returns "ok". The page calls it before it sends a code. |
+| `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step. If the `page` row exists, it refuses with "setup_closed". |
+| `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone. |
+| `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
+| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 notes, and the caller's name and role |
+| `list_notes(before_id)` | Member | Returns 50 notes older than `before_id`, newest first. Guests get visible notes only. Admins also get hidden notes, marked as hidden. |
+| `post_note(body)` | Member | Saves a note. Refuses more than 10 an hour from one person, and more than 500 characters. |
+| `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
+| `hide_note(note_id)`, `show_note(note_id)` | Admin | Hides a note, or shows it again |
+| `export_notes()` | Admin | Returns all notes, hidden ones included. The page turns them into a download. |
+| `list_people()` | Admin | Returns each member and pre-approval with name, email, role and join time. A null join time shows as "Not joined yet". People who joined after the caller's `people_seen_at` get a "new" mark, and the reply holds their count for the banner. Then it sets the caller's `people_seen_at` to now. |
+| `list_removed()` | Admin | Returns each removed or restored person with their `people_events` history: removed by whom and when, restored by whom and when |
+| `add_person(name, email, role)` | Admin, within the role rules | Pre-approves an email with a role. `name` is optional. Only a parent can add a parent. Refuses a removed email. |
+| `set_role(person_id, role)` | Admin, within the role rules | Changes a person's role. A helper can only change Guest to Helper. Only a parent can demote a helper or a parent. Refuses to demote the last parent. |
+| `remove_person(person_id)` | Admin, within the role rules | Sets `removed_at` and adds a `removed` event. A helper can remove only guests. Only a parent can remove a helper or a parent. Refuses to remove the last parent. |
+| `restore_person(person_id)` | Admin | Clears `removed_at`, sets the role to Guest and adds a `restored` event |
+| `get_share_link()` | Admin | Returns the current shared link secret, so the People screen can show and copy the link |
+| `make_new_link()` | Admin | Makes a new secret, stores it in place of the old one and returns it. The old link stops working. People who already joined keep access. |
+| `save_settings(name, due_date)` | Admin | Saves the page name and due date. Used by setup and settings. |
+| `save_stages(stages)` | Admin | Saves the ordered stage list. Refuses to remove the current stage. |
+| `finish_setup()` | Parent | Needs a page name and at least 2 stages. Sets `setup_done_at`, adds the first `status_changes` row at stage 1, and returns the first shared link. |
+| `close_page()` | Admin | Sets `closed_at`. All member functions then return "closed". |
+| `log_event(name, fields)` | Internal only. The browser cannot call it. | The telemetry spot. Does nothing until a Honeycomb key is in Vault. See "Telemetry hooks". |
+
+The secret sits after the `#` in the shared link, for example `/#/join/<secret>`. Browsers do not send that part to GitHub.
+
+## Refresh rule
+
+This rule protects the 5 GB a month egress limit. Research found that a refresh with the full note list goes over it.
+
+1. On load, the page calls `get_status()` once.
+2. Every 30 seconds, while the tab is visible, the page calls `check_status()`. The reply is a few dozen bytes.
+3. If the newest `status_changes.id` or `notes_changed_at` changed, the page calls `get_status()` again.
+4. When a person opens the full log or scrolls it, the page calls `list_notes`. The 30-second check never calls it.
+
+`notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check.
+
+## PWA
+
+The first version is an installable PWA.
+
+1. `vite-plugin-pwa` with `strategies: 'injectManifest'`. We write our own service worker, `src/sw.ts`. The default mode makes a worker with no place for push code.
+2. The manifest has `name`, `short_name`, `description`, `start_url`, `display: 'standalone'`, and `scope` from Vite `base`. The family's page name is not in the manifest, because the manifest is built from the repo.
+3. Icons: PNG at 192x192 and 512x512, plus a `maskable` icon. The page head has an `apple-touch-icon` and `theme-color`.
+4. The service worker caches only the app files. It never caches Supabase calls, so the status is always fresh.
+5. The service worker registers on the first load, for every visitor.
+6. A home-screen help screen shows the iPhone and Android steps. The installed app signs in on `/#/signin`.
+
+### Push-ready parts
+
+These parts are in the first version, so push needs no rebuild:
+
+1. The service worker is our own file and registers from the start. Push adds a `push` handler and a `notificationclick` handler to `src/sw.ts`. Nobody has to install the app again.
+2. The manifest meets the iPhone home-screen rules: `display: 'standalone'`, icons and `apple-touch-icon`. iPhone sends web push only to an app on the home screen.
+3. Sign-in works inside the installed app, through `/#/signin`.
+4. The data model names the `push_subscriptions` table and its delete rule. See "`push_subscriptions`" above.
+
+## Telemetry hooks
+
+Telemetry comes later, but the code is ready now. No personal data goes into any event.
+
+Front end: one small module, `src/lib/track.ts`, with `track(event, fields)`.
+
+- If `VITE_HONEYCOMB_WEB_KEY` is empty, `track` returns at once and sends nothing. The key comes from a repository variable, the same way as the Supabase settings.
+- If the key is set, it sends one `fetch` with `keepalive` to the `web` dataset.
+- The event name is a TypeScript type with the 4 web events below, so a typo does not compile.
+- The page never calls `track` on a refresh check.
+
+Server: one internal SQL function, `log_event(name, fields)`.
+
+- It reads a Honeycomb key from Supabase Vault. If there is no key, it returns at once. So it is off by default.
+- If the key is set, it calls `net.http_post` from `pg_net` to the `server` dataset. `pg_net` is async, so the function does not wait.
+- `join`, `next_stage`, `previous_stage`, `post_note` and `remove_person` call it from the start.
+
+Event names:
+
+| Event | Dataset | Extra fields |
+|---|---|---|
+| `page_load` | web | `route` without the secret (`/join`, not `/join/<secret>`) |
+| `signin_code_requested` | web | none |
+| `signin_failed` | web | `reason` (`wrong_code`, `expired`, `rate_limited`) |
+| `rpc_error` | web | `rpc` (function name), `error_code`, `duration_ms` |
+| `joined` | server | `pre_approved` (true or false) |
+| `stage_changed` | server | `stage_index` |
+| `note_posted` | server | `note_length` |
+| `person_removed` | server | `new_link` (true or false) |
+
+Common fields on every event: `name`, `role`, `app_version`, `installed`. Never sent: emails, names, note text, the link secret, user ids, person ids, codes, tokens, the page name, the due date, stage names and IP addresses.
+
+## Email setup
+
+1. Make a new Gmail account for the page. Turn on 2-Step Verification and make an app password.
+2. In Supabase, set custom SMTP to `smtp.gmail.com`, port 587, with the app password.
+3. In both the "Magic link or OTP" and "Confirm sign up" templates, show only `{{ .Token }}`. Remove the link. If a link stays, people can still click it.
+4. Set the Site URL to the exact GitHub Pages URL.
+5. Set **Authentication > Rate Limits > "Rate limit for sending emails"** to 60 an hour.
+
+Email limits:
+
+- Gmail sends up to 500 emails a day.
+- Supabase has its own limit on emails an hour, for the whole project. You can change it only after custom SMTP is on. Research did not check its starting value. We set it to 60 an hour.
+- One email can ask for a new code once every 60 seconds.
+- A code expires after 1 hour by default.
+
+## Defenses
+
+- Every function checks the caller's `people` row on every call. A removed person loses access on their next call.
+- A removed email cannot join again. `check_email`, `join` and `add_person` all refuse it. Only `restore_person` lets it back.
+- `check_email` runs in the page. A person who calls the Supabase sign-in API directly skips it. The 60 emails an hour limit still caps that.
+- No one can remove or demote the last parent. `set_role` and `remove_person` both check it.
+- Helpers can remove only guests. Only a parent can make a parent, or remove or demote a helper or a parent. A restored person comes back as a guest, so a restore never gives admin access.
+- Setup claim: the primary key on `page.id` lets only one person become the first parent. After that, `claim_setup` always refuses. The risk is a stranger who opens a new copy's URL before the family does. The owner accepts this risk, because the app is unknown for now. So there is no GitHub secret and no first-parent email check. The family signs in right after the first deploy (step 7 of "Set up your own copy").
+- Sign-up rate limit: each new person needs a new email code. So the Supabase email limit (60 an hour) and the Gmail limit (500 a day) cap new sign-ups. `join` adds at most one row for each signed-in user.
+- Note rate limit: each person can post 10 notes an hour, up to 500 characters each.
+- Egress: the "Refresh rule" keeps each 30-second check to a few dozen bytes.
+- Only admins can read the shared link secret, through `get_share_link()`. An admin can make a new link at any time, and the old one stops working.
+- Admins see each person's name and email, with a "new" mark, so they spot people they do not know.
+- Search engines are told not to list the page. The page can use a neutral name.
+
+## Later: push
+
+Push comes right after the first version. The first version holds the "Push-ready parts".
+
+1. Add the `push_subscriptions` table from the data model.
+2. Add 2 functions: `save_push_subscription(endpoint, p256dh, auth)` and `remove_push_subscription(endpoint)`. Both are for members.
+3. Add a "Turn on alerts" button. The permission request follows the tap.
+4. A Postgres trigger on `status_changes` calls one Supabase Edge Function through `pg_net`. The function holds the private VAPID key as a secret. It sends the pushes to people who are not removed, and deletes rows that get a 404 or 410.
+5. `remove_person` deletes that person's `push_subscriptions` rows in the same transaction.
+
+iPhone guests must add the page to the home screen and sign in there first.
+
+## Later: alerts
+
+The plan comes after the first version.
+
+- One hourly GitHub Actions job replaces the daily `ping`. It calls `check_alerts(check_secret)` and emails the admins through the same Gmail account.
+- Alerts: stranger joined, signup burst, close to a free limit, health check failed, notes flood.
+- A "stranger" is a member with `added_by` null who is not the first parent. No new table is needed for this.
+- An `alerts_sent` table stops repeats for 6 hours.
+- The admin page shows the same alerts as a banner.
+- Egress is the one free limit we can get near. The "Refresh rule" is in the first version for this reason.
+- Honeycomb triggers are an add-on for RPC errors and failed codes.
+
+## Ruled out
+
+- Native app: guests will not install one.
+- Firebase: server code, storage and SMS need the paid plan.
+- SMS codes and Twilio: not free.
+- babystatus.com itself: it costs $29 and has no free tier.
+- Cloudflare Pages + Workers + D1: an earlier pick. The owner chose GitHub Pages + Supabase instead.
+- One link per person: admins have to make and send about 100 links. Rejected.
+- PINs: the email code proves who the admin is and works on any device. A PIN adds a hash, a lockout and a reset flow for no gain.
+- Anonymous guest sign-in: a guest has no email. So admins cannot tell who joined, and a removed guest joins again with a new anonymous id.
+- Supabase's built-in email sender: it sends only to project team members, 2 an hour.
+- Seed SQL for the first parent: it needs a SQL step, and other families must do everything in the app. Replaced by `claim_setup`.
+- Many families in one database: each family makes its own copy, so no table needs a family id.
+
+## First backlog items, after approval
+
+1. **Skeleton and configuration.** Done when: a person follows steps 1 to 6 of "Set up your own copy", opens their Pages URL, and sees "connected". The URL and key come from repository variables, and the daily `ping` job runs.
+2. **Locked tables.** Done when: a person runs the security test with the public key and every direct table read fails. Every function call without sign-in fails, except `ping`, `setup_open` and `check_email`.
+3. **Email sign-in.** Done when: a person types their email, gets a 6-digit code from the page's Gmail, and signs in.
+4. **First-parent setup.** Done when: on a new copy, the first person to sign in becomes the parent. A second person who tries at the same time gets "setup is closed".
+5. **Setup screens.** Done when: the first parent sets the page name, due date and stages, adds admins with a name, email and role, and copies the first shared link.
+6. **Join.** Done when: a guest opens the shared link, signs in, types a name and sees the status. A pre-approved person gets their role.
+7. **Status and refresh.** Done when: an admin taps "Next stage" on a phone, and an open page on another phone shows the new stage within 30 seconds. The 30-second check uses `check_status()` only.
+8. **Notes.** Done when: a member writes a note. The status page shows the newest 3, and the full log shows 50 a page.
+9. **People and roles.** Done when: an admin adds people with a name, email and role, sees "Not joined yet" and the "N new" banner, changes roles within the rules and makes a new link. Only a parent can demote an admin. No one can remove or demote the last parent.
+10. **Remove and restore.** Done when: an admin removes a person within the role rules, sees them in the removed list with who and when, and restores them. The removed email gets "You no longer have access" with no code sent. The restored person signs in again as a guest.
+11. **Note tools.** Done when: an admin hides a note, guests stop seeing it within 30 seconds, and the admin shows it again or downloads all notes.
+12. **PWA, push-ready.** Done when: a guest adds the page to the home screen on iPhone and Android, opens it, and signs in inside it. The push-ready parts are in place: our own service worker registers on first load, and the manifest meets the iPhone home-screen rules.
+13. **Telemetry hooks.** Done when: with no Honeycomb key, the page and the database send no events. The 8 event calls are in the code.

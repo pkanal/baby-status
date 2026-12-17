@@ -1,0 +1,12 @@
+id: F8-no-raw-colors
+message: "F8: raw colors live only in src/themes/, and Tailwind palette colors live nowhere. Use a token class such as bg-main."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/themes/**"]
+rule:
+  any:
+    - kind: string_fragment
+      regex: (#[0-9a-fA-F]{3,8}\b|\b(rgba?|hsla?|oklch|oklab|lab|lch|hwb)\()
+    - kind: string_fragment
+      regex: \b(bg|text|border|ring|ring-offset|fill|stroke|from|via|to|outline|shadow|decoration|divide|placeholder|caret|accent)-(black|white|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)\b

@@ -1,0 +1,7 @@
+id: F29-no-error-message
+message: "F29: screens and hooks never show error.message. Show errorText(code) from src/data/errors.ts."
+severity: error
+language: tsx
+files: ["src/screens/**", "src/features/**"]
+rule:
+  pattern: $E.message

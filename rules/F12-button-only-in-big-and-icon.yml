@@ -1,0 +1,11 @@
+id: F12-button-only-in-big-and-icon
+message: "F12: only BigButton and IconButton import the base Button."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/ui/BigButton.tsx", "src/ui/IconButton.tsx", "src/components/ui/**"]
+rule:
+  kind: import_statement
+  has:
+    kind: string
+    regex: components/ui/button

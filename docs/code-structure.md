@@ -1,0 +1,281 @@
+# Code structure
+
+How the code is laid out, which way imports go, and which files belong to which work type. Rules with an id come from `CLAUDE.md` (H, P, S) and `docs/frontend.md` (F). `docs/checks.md` names the check for each rule.
+
+## Repo tree for v1
+
+Every folder below has at least one v1 file. Add a folder only for a file that needs it.
+
+```text
+.
+├── CLAUDE.md                      rules for coding agents
+├── README.md                      what the app is, and "Set up your own copy"
+├── LICENSE                        MIT
+├── index.html                     app shell: font preload, manifest link, 2 theme-color tags, theme script, noindex
+├── package.json                   scripts and dependencies (npm, with package-lock.json)
+├── vite.config.ts                 React, Tailwind, PWA plugin, base path, Vitest config
+├── tsconfig.json                  strict TypeScript, the @/ path alias
+├── .oxlintrc.json                 lint rules, layer import rules
+├── sgconfig.yml                   ast-grep config
+├── .size-limit.json               bundle budgets (F46)
+├── playwright.config.ts           390 x 844 viewport, light and dark runs, built site
+├── components.json                shadcn CLI config for the neobrutalism files
+├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY (empty)
+├── .github/
+│   ├── workflows/pr.yml           jobs changes, rules, sql, e2e, pr (see docs/checks.md)
+│   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
+│   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
+│   ├── workflows/ping.yml         daily ping() so the free project does not pause
+│   ├── ISSUE_TEMPLATE/ticket.md   people part (What and why, Screens, Done when, Out of scope), then Agent notes
+│   └── pull_request_template.md   people part (What changed, Screenshots, How to test), then Agent notes
+├── docs/
+│   ├── architecture.md            data model, SQL functions, roles, sign-in, refresh rule
+│   ├── code-structure.md          this file
+│   ├── frontend.md                front-end rules F1 to F51, themes, page load
+│   └── checks.md                  the check for every rule, CI jobs, auto-approval
+├── rules/                         one ast-grep rule per file, named by rule id: F5-no-style-prop.yml
+├── e2e/
+│   ├── states.ts                  every route with its states and fixture data (F31)
+│   ├── fixtures/                  fake RPC replies. names.ts holds the only person names.
+│   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
+│   └── flows.spec.ts              refresh timer, writes, join secret, cache, requests
+├── public/
+│   ├── icons/                     icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
+│   ├── fonts/                     lexend-latin-wght.woff2 and its OFL license
+│   └── robots.txt                 tells search engines not to list the page
+├── scripts/
+│   ├── check.mjs                  the one runner: runs checks, prints the table by rule id
+│   ├── check-repo.sh              git, file, package and PR facts (see docs/checks.md)
+│   ├── screenshots.mjs            pixelmatch compare, push to the screenshots branch, PR comment
+│   └── banned-words.txt           words that user-facing text never uses (H12)
+├── src/
+│   ├── main.tsx                   mounts the app, registers the service worker
+│   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
+│   ├── sw.ts                      service worker: precache the app shell. Push handlers go here later.
+│   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
+│   ├── app/
+│   │   ├── App.tsx                session context, Toaster, current route, page_load event
+│   │   ├── routes.ts              the one route table, lazy imports for Setup, People, Install
+│   │   └── useHashRoute.ts        a small hash router (about 30 lines)
+│   ├── screens/
+│   │   ├── Status.tsx             #/ the stage for everyone, Next stage and Back for parents
+│   │   ├── Join.tsx               #/join/<secret> a guest joins with the shared link
+│   │   ├── SignIn.tsx             #/signin a person on the list signs in again
+│   │   ├── People.tsx             #/people list, add a parent, remove, copy link (lazy)
+│   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
+│   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
+│   │   └── setup/                 #/setup (lazy): Setup.tsx, PageStep, StagesStep, ParentsStep, DoneStep
+│   ├── features/
+│   │   ├── useSession.ts          signed in or not, my name and role
+│   │   ├── useSignIn.ts           send code, verify code, then claim_setup or join
+│   │   ├── useStatus.ts           the refresh rule (F24)
+│   │   ├── refresh.ts             plain functions for the refresh rule, with refresh.test.ts
+│   │   ├── savedStatus.ts         last known status in local storage, with savedStatus.test.ts
+│   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
+│   │   ├── useSetup.ts            setup steps and finish_setup
+│   │   ├── usePeople.ts           list_people, add_person, remove_person, get_share_link
+│   │   └── useAction.ts           runs one write: pending flag and error
+│   ├── data/
+│   │   ├── auth.ts                @supabase/auth-js client: send code, verify code, session, sign out
+│   │   ├── rpc.ts                 the one fetch to /rest/v1/rpc/<name>, the one error path
+│   │   ├── api.ts                 one typed function per SQL function
+│   │   ├── errors.ts              error code to simple English text, with errors.test.ts
+│   │   └── database.types.ts      generated by npm run db:types. Never edit by hand.
+│   ├── ui/                        shared parts (see the parts table), index.ts exports them all
+│   ├── components/ui/             base files from the neobrutalism CLI
+│   └── lib/
+│       ├── utils.ts               cn(), which the base files import
+│       └── track.ts               telemetry, off until a key is set
+└── supabase/
+    ├── config.jsonc               local Supabase config: 6-digit code, email limits, exposed schemas
+    ├── migrations/                one file per change, never edited after merge
+    ├── tests/                     pgTAP tests (see SQL layout)
+    └── seed.sql                   made-up local test data, example.com only
+```
+
+There is no top-level `tests/` folder. A Vitest test sits next to the file it tests, as `<name>.test.ts`. SQL tests sit in `supabase/tests/`. Browser tests sit in `e2e/`.
+
+## Layers
+
+Imports go one way only:
+
+```text
+app  ->  screens  ->  features  ->  data  ->  @supabase/auth-js, fetch
+             |                        |
+             v                        v
+            ui  ->  components/ui  -> lib/utils        lib/track
+            ui  ->  theme tokens (CSS only)
+```
+
+| Folder | Can import | Cannot import |
+|---|---|---|
+| `src/app/` | `screens`, `features`, `ui`, `lib` | `data`, `components/ui` |
+| `src/screens/` | `features`, `ui` | `data`, `components/ui`, `lib`, `@supabase/*` |
+| `src/features/` | `data`, `lib` | `ui`, `screens`, `components/ui`, `@supabase/*` |
+| `src/data/` | `@supabase/auth-js`, `lib/track` | `ui`, `screens`, `features` |
+| `src/ui/` | `components/ui`, `lib/utils` | `features`, `data`, `screens`, `app`, `lib/track` |
+| `src/components/ui/` | `lib/utils`, `@base-ui/react` | everything else in `src/` |
+
+Hooks return errors. Screens show them with a toast or an `ErrorBox`, so `features` never imports `ui`. oxlint enforces this table with `no-restricted-imports` overrides per folder. The bootstrap ticket checks that oxlint supports these overrides. If it does not, an ast-grep rule does the same job.
+
+## Shared UI parts for v1
+
+Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look lives in a part. "Layout only" means the part uses token classes and no base file.
+
+| Part | What it is | Built on | Used by |
+|---|---|---|---|
+| `Page` | Page frame at phone width, with title and optional subtitle | layout only | all screens |
+| `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
+| `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
+| `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
+| `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
+| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall | layout only | SignIn, Join, Status (install help) |
+| `BigButton` | Full-width 56 px button, `variant`: `main`, `neutral` | Button, `noShadow` | all screens |
+| `IconButton` | 48 px square icon button. `label` is required and becomes `aria-label`. | Button, `noShadow` | StagesStep (up, down, remove) |
+| `Tag` | Small label: a role, "New", "Not joined yet" | Badge | People, ParentsStep, StageCard |
+| `Field` | Label, input, hint, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
+| `CodeField` | 6-digit code boxes | Input OTP | SignInSteps |
+| `StageCard` | The current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage uses `--celebrate`. | Card, Tag | Status |
+| `StageList` | "Stage 2 of 4", progress bar, the stage list with check marks | Progress | Status |
+| `StepBar` | "Setup step 2 of 4" and a progress bar | Progress | Setup |
+| `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
+| `NumberedSteps` | Numbered how-to steps | layout only | Install |
+| `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
+| `CopyLink` | The shared link in a read-only field, with "Copy link" | Card, Input, Button | DoneStep, People |
+| `Notice` | Full-page message with a title, text and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
+| `ErrorBox` | Inline error with an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
+| `Empty` | One-line empty state. `data-part="empty"`. | Card | People (only you) |
+| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. | Skeleton | Status, People |
+| `Toaster`, `notify()` | Short messages after an action | Toast | App, every write |
+
+Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:
+
+- Laptop two-column status (mockup 27): a `wide` variant on `Page`, with notes.
+- The "N new since you last looked" banner: a `Banner` part, with the people "new" mark.
+- The note form with a character counter: a `NoteForm` part, with notes.
+- Role picker tabs: a `RoleTabs` part, with helpers and roles.
+- The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
+
+Base files for v1: button, card, input, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
+
+## The data module
+
+`src/data/` is the only place that talks to Supabase (H2, H3, F21).
+
+- `rpc.ts` holds one function: `rpc(name, args)`. It sends one `fetch` POST to `<VITE_SUPABASE_URL>/rest/v1/rpc/<name>`, with the publishable key and the session token. It is the one place for errors. It turns each failure into an `AppError` with a code. For an unknown error, it calls `track('rpc_error', { rpc, error_code, duration_ms })`.
+- `api.ts` holds one typed function per SQL function, for example `nextStage(note)` and `getShareLink()`. Its types come from `database.types.ts`. Hooks call `api.ts`, never `rpc()`.
+- `errors.ts` maps each error code to simple English text. A SQL function raises a short code, for example `raise exception 'setup_closed'`. An unknown code shows "Something went wrong. Try again."
+- `auth.ts` sets up `@supabase/auth-js` with `persistSession` and `autoRefreshToken` on. The session lives in local storage and refreshes itself. A person signs in once on each browser. The iPhone home screen app has its own storage, so it needs one more sign-in.
+- The shared link: `page.join_secret` holds the secret. `get_share_link()` returns it to admins only, so `People` can show `CopyLink` at any time. `make_new_link()` replaces it.
+- `track()` lives in `src/lib/track.ts`. If `VITE_HONEYCOMB_WEB_KEY` is empty, it returns at once. Event names and field types are TypeScript types (H13).
+
+## SQL layout
+
+```text
+supabase/migrations/
+  <timestamp>_base.sql           private schema, pgcrypto, revoke default execute from public and anon
+  <timestamp>_private.sql        private.current_person(), private.require_role(), private.log_event()
+  <timestamp>_fn_tables.sql      page, people, people_events, stages, status_changes. RLS on, no grants.
+  <timestamp>_fn_setup.sql       setup_open, claim_setup, save_settings, save_stages, finish_setup
+  <timestamp>_fn_access.sql      ping, check_email, join, get_share_link, make_new_link
+  <timestamp>_fn_status.sql      check_status, get_status, next_stage, previous_stage
+  <timestamp>_fn_people.sql      list_people, add_person, remove_person
+supabase/tests/
+  locked_tables.test.sql         catalog checks for every table and function (below)
+  generic_roles.test.sql         calls every listed function as a removed person and each lower role
+  function_roles.sql             each member function and its minimum role
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql   rules of each function group
+supabase/seed.sql                made-up users at example.com, for local tests only
+```
+
+- One file per function group. To change a function after merge, add a new migration such as `<timestamp>_fn_status_add_notes.sql`. It holds the full `create or replace function`.
+- Every public function has this shape:
+
+```sql
+create or replace function public.next_stage(note text default null)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me public.people := private.require_role('parent');  -- raises no_access if not signed in, removed, or below the role
+begin
+  -- work here, with schema-qualified names only
+  perform private.log_event('stage_changed', jsonb_build_object('stage_index', 2));
+end;
+$$;
+
+revoke execute on function public.next_stage(text) from public, anon;
+grant execute on function public.next_stage(text) to authenticated;
+```
+
+- The locked-tables test reads the Postgres catalog, so a new table or function is covered with no edit. It checks that:
+  1. Every table in `public` has row level security on and no policies.
+  2. `anon` and `authenticated` have no privileges on any table in `public`.
+  3. A direct `select` on each table fails for `anon` and for `authenticated`.
+  4. Every function in `public` is `security definer` with `search_path=""`.
+  5. `anon` can run only `ping`, `setup_open` and `check_email`.
+  6. No function in `public` has a `private` helper's name, for example `log_event`.
+- The generic roles test reads `function_roles.sql`. A public function that is not in the list fails the test, except the 5 open ones (H5).
+- `seed.sql` runs only on the local database. `supabase db push` in the deploy workflow does not run it.
+
+## Work types
+
+Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The paths decide the type, so CI can check it.
+
+| Type | Paths |
+|---|---|
+| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, `e2e/*.spec.ts`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
+| `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/` |
+| either | `docs/`, `README.md`, `src/data/database.types.ts` |
+
+Why these lines:
+
+- **Shared parts are tooling.** Every screen depends on them, and a new part needs a person's judgment (H15). So a feature PR that needs a new part waits for a small tooling PR first. This keeps feature PRs small enough to auto-approve later.
+- **Migrations split by name.** A `fn_` migration holds a feature's functions, and it can create that feature's own table. It travels with the feature and its tests. The `base` and `private` migrations hold what every function depends on, so they are tooling.
+- **A test file follows the file it tests.** `refresh.test.ts` is `feature`, and `themes.test.ts` is `tooling`.
+
+A PR with files of both types fails: "Split this PR: tooling and feature changes go in separate PRs." Open the tooling PR first. After it merges, open the feature PR from the newest `main`.
+
+## Where later features plug in
+
+| Feature | What it adds | What v1 already has |
+|---|---|---|
+| Notes | `notes` table and `fn_notes` migration. `get_status` gains the newest 3 notes. `useNotes`, a `NotesLog` screen and a `NoteForm` part. | `List` and `ListRow`, `Empty`, `page.notes_changed_at` in the refresh rule |
+| Helpers and roles | `set_role`. A `RoleTabs` part on the Tabs base file. | `private.require_role()` already ranks parent, helper and guest |
+| Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
+| Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |
+| Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
+| Telemetry | A key in a repository variable and a Vault secret. No code change. | `track()` and `private.log_event()` calls are in place |
+| More themes | One file in `src/themes/` per theme (`docs/frontend.md`, Add a theme) | Tokens, `data-theme`, the theme test, screenshots per theme |
+| Parents pick a theme | A `page.theme` column. `save_settings` takes it, and `get_status` returns it. A picker on the Settings screen. `src/app/` sets `data-theme` from it, so F17 changes to allow that one file. The phone setting stays the default. | `data-theme` on `<html>`, `names.ts` |
+
+## Speed
+
+The owner wants build, tests and page load to be fast.
+
+1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint.
+2. **Test layers.** Most tests are Vitest unit tests on plain functions, with no network, no database and the `node` environment. pgTAP covers the SQL rules. Playwright covers the run-time rules, on the built site, with fake RPC replies and no network.
+3. **Local Postgres.** CI and local runs use `supabase db start`, which starts only the Postgres container, with Supabase's roles and `auth` schema. It is faster than `supabase start`, which starts about 10 services. Plain Postgres needs extra setup for the `auth` schema and the `anon` and `authenticated` roles, so it is not faster in total. The bootstrap ticket checks that `auth.uid()` works under `supabase db start`. If it does not, CI uses `supabase start` with every service except the database turned off (`-x`).
+4. **CI.** One workflow, `pr.yml`, with parallel jobs. Path filters skip jobs that a PR cannot affect. `actions/setup-node` caches npm. `concurrency` with `cancel-in-progress: true` stops older runs on the same branch. `docs/checks.md` lists the jobs.
+5. **One local command.** `npm run check` runs every fast check and prints the table by rule id.
+
+Budgets. The owner approved these numbers on 2026-12-16. A PR that misses one says so.
+
+| Budget | Target | Checked by |
+|---|---|---|
+| `npm run check` on a laptop, after install | 30 s | the runner prints its time |
+| PR CI wall time | 3 min | CI run time |
+| Bundle and page load | F46 and the Page load table in `docs/frontend.md` | `size-limit`, and Lighthouse later |
+
+## Review checklist
+
+The checklist is the rule table in `docs/checks.md`, one row per rule: 76 rules. 68 have a fully deterministic check, and 4 have a partly deterministic check. 4 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling) and F39 (color alone). A reviewer reads those 4 rules, plus the human half of the 4 partly checked rules (H9, H11, H12, H13). CI checks the rest.
+
+## Path to automated reviews
+
+1. **Bootstrap ticket.** `pr.yml` runs the `rules`, `sql`, `e2e` and `pr` jobs from `docs/checks.md`, with the screenshot comment.
+2. **Branch rule.** The maintainer turns on branch protection for `main` and requires all 4 jobs. It is free on a public repo.
+3. **Option: an automated PR reviewer.** One option is the Claude Code GitHub Action. It reads `CLAUDE.md` and comments on the reviewer-only rules. It never approves and never merges. Add it after about 5 merged PRs. By then the rules are stable. It needs an API key or a subscription token as a repository secret, so check its cost against the $0 rule first. This is an option, not a decision.
+4. **Later.** Auto-approval for small feature PRs, with the conditions in `docs/checks.md`. Lighthouse CI on the live site after each deploy, for the page load targets.

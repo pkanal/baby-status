@@ -1,0 +1,64 @@
+import { track, type RpcFailure, type RpcName } from '@/lib/track'
+import type { Database } from './database.types'
+import { accessToken } from './auth'
+import { isErrorCode, type ErrorCode } from './errors'
+
+type Functions = Database['public']['Functions']
+type ArgsOf<N extends RpcName> = Functions[N]['Args']
+type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never>] ? [] : [args: ArgsOf<N>]
+
+/** An error with a code from errors.ts. Screens show errorText(code), never the message. */
+export class AppError extends Error {
+  readonly code: ErrorCode
+
+  constructor(code: ErrorCode) {
+    super(code)
+    this.name = 'AppError'
+    this.code = code
+  }
+}
+
+const url = import.meta.env.VITE_SUPABASE_URL ?? ''
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
+
+/** Reads the short code that a SQL function raised, for example 'setup_closed'. */
+export function codeFromReply(body: unknown): ErrorCode | null {
+  if (typeof body !== 'object' || body === null || !('message' in body)) return null
+  const { message } = body
+  return typeof message === 'string' && isErrorCode(message) ? message : null
+}
+
+/** Calls one SQL function. This is the one fetch to Supabase and the one error path. */
+export async function rpc<N extends RpcName>(name: N, ...args: ArgList<N>): Promise<Functions[N]['Returns']> {
+  const started = performance.now()
+  const fail = (failure: RpcFailure): AppError => {
+    track('rpc_error', { rpc: name, error_code: failure, duration_ms: Math.round(performance.now() - started) })
+    return new AppError(failure === 'network' ? 'network' : 'unknown')
+  }
+
+  const token = await accessToken()
+  let res: Response
+  try {
+    res = await fetch(`${url}/rest/v1/rpc/${name}`, {
+      method: 'POST',
+      // The publishable key is not a JWT, so Authorization carries only a session token.
+      headers: {
+        apikey: key,
+        'Content-Type': 'application/json',
+        ...(token === null ? {} : { Authorization: `Bearer ${token}` }),
+      },
+      body: JSON.stringify(args[0] ?? {}),
+    })
+  } catch {
+    throw fail('network')
+  }
+
+  const body: unknown = await res.json().catch(() => undefined)
+  if (!res.ok) {
+    const code = codeFromReply(body)
+    if (code !== null) throw new AppError(code)
+    throw fail(body === undefined ? 'http' : 'unknown_code')
+  }
+  if (body === undefined) throw fail('bad_reply')
+  return body as Functions[N]['Returns']
+}

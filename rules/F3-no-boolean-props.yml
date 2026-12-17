@@ -1,0 +1,19 @@
+id: F3-no-boolean-props
+message: "F3: a part has no boolean props except disabled, open, pending, required and invalid. Use a variant."
+severity: error
+language: tsx
+files: ["src/ui/**"]
+rule:
+  kind: property_signature
+  has:
+    kind: type_annotation
+    has:
+      any:
+        - kind: predefined_type
+          regex: ^boolean$
+        - kind: union_type
+          regex: \bboolean\b
+  not:
+    has:
+      kind: property_identifier
+      regex: ^(disabled|open|pending|required|invalid)$

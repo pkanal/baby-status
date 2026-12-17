@@ -1,0 +1,10 @@
+id: F7-no-classname-prop-on-parts
+message: "F7: a part's props have no className. Add a named cva variant."
+severity: error
+language: tsx
+files: ["src/ui/**"]
+rule:
+  kind: property_signature
+  has:
+    kind: property_identifier
+    regex: ^className$

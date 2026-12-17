@@ -1,0 +1,22 @@
+/* Our own dark values. Borders and shadows are light, so they show on the dark page. */
+[data-theme="dark"] {
+  --background: hsl(222 30% 12%);
+  --secondary-background: hsl(222 24% 19%);
+  --foreground: hsl(0 0% 96%);
+  --main: hsl(217 100% 72%);
+  --main-foreground: oklch(0% 0 0);
+  --border: hsl(0 0% 88%);
+  --ring: hsl(48 100% 60%);
+  --overlay: oklch(0% 0 0 / 0.85);
+  --danger: hsl(0 90% 72%);
+  --danger-foreground: oklch(0% 0 0);
+  --celebrate: hsl(48 100% 60%);
+  --shadow-color: hsl(0 0% 88%);
+  --shadow-x: 4px;
+  --shadow-y: 4px;
+  --radius: 5px;
+  --font-body: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Lexend", ui-sans-serif, system-ui, sans-serif;
+  --font-weight-base: 500;
+  --font-weight-heading: 700;
+}

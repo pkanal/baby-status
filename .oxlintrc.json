@@ -1,0 +1,338 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc",
+    "jsx-a11y",
+    "import"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "src/data/database.types.ts"
+  ],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/only-export-components": [
+      "error",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-non-null-assertion": "error",
+    "no-unused-vars": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@supabase/supabase-js",
+            "message": "H3: v1 uses @supabase/auth-js only."
+          }
+        ],
+        "patterns": [
+          {
+            "group": [
+              "@supabase/*"
+            ],
+            "message": "H3: only src/data/ imports a @supabase package."
+          },
+          {
+            "group": [
+              "../*",
+              "../**"
+            ],
+            "message": "Import across folders with the @/ alias, so the layer rules can see it."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/app/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/data",
+                  "@/data/*",
+                  "@/components/ui/*"
+                ],
+                "message": "Layers: src/app/ cannot import data or components/ui."
+              },
+              {
+                "group": [
+                  "@supabase/*"
+                ],
+                "message": "H3: only src/data/ imports a @supabase package."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/screens/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/data",
+                  "@/data/*",
+                  "@/components/ui/*",
+                  "@/lib/*"
+                ],
+                "message": "Layers: src/screens/ imports only features and ui."
+              },
+              {
+                "group": [
+                  "@supabase/*"
+                ],
+                "message": "H3: only src/data/ imports a @supabase package."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/features/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/ui",
+                  "@/ui/*",
+                  "@/screens/*",
+                  "@/components/ui/*",
+                  "@/app/*"
+                ],
+                "message": "Layers: src/features/ imports only data and lib. Hooks return errors, and screens show them."
+              },
+              {
+                "group": [
+                  "@supabase/*"
+                ],
+                "message": "H3: only src/data/ imports a @supabase package."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/data/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@supabase/supabase-js",
+                "message": "H3: v1 uses @supabase/auth-js only."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@/ui",
+                  "@/ui/*",
+                  "@/screens/*",
+                  "@/features/*",
+                  "@/app/*",
+                  "@/components/ui/*",
+                  "@/lib/utils"
+                ],
+                "message": "Layers: src/data/ imports only @supabase/auth-js and lib/track."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/ui/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*",
+                  "@/data",
+                  "@/data/*",
+                  "@/screens/*",
+                  "@/app/*",
+                  "@/lib/track"
+                ],
+                "message": "F2: a part imports only components/ui and lib/utils."
+              },
+              {
+                "group": [
+                  "@supabase/*"
+                ],
+                "message": "H3: only src/data/ imports a @supabase package."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/ui/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/ui",
+                  "@/ui/*",
+                  "@/features/*",
+                  "@/data",
+                  "@/data/*",
+                  "@/screens/*",
+                  "@/app/*",
+                  "@/lib/track",
+                  "@/themes/*"
+                ],
+                "message": "Layers: base files import only lib/utils and @base-ui/react."
+              },
+              {
+                "group": [
+                  "@supabase/*"
+                ],
+                "message": "H3: only src/data/ imports a @supabase package."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/lib/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/ui",
+                  "@/ui/*",
+                  "@/features/*",
+                  "@/screens/*",
+                  "@/app/*",
+                  "@/components/ui/*"
+                ],
+                "message": "Layers: src/lib/ is the bottom layer."
+              },
+              {
+                "group": [
+                  "@supabase/*"
+                ],
+                "message": "H3: only src/data/ imports a @supabase package."
+              },
+              {
+                "group": [
+                  "../*",
+                  "../**"
+                ],
+                "message": "Import across folders with the @/ alias, so the layer rules can see it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/components/ui/**"
+      ],
+      "rules": {
+        "react/only-export-components": "off",
+        "jsx-a11y/label-has-associated-control": "off",
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+id: F9-no-arbitrary-values
+message: "F9: no arbitrary values such as w-[37px] in src/ui/. Add a token in src/themes/tokens.css."
+severity: error
+language: tsx
+files: ["src/ui/**"]
+rule:
+  kind: string_fragment
+  regex: '-\['

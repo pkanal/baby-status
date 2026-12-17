@@ -1,0 +1,10 @@
+[
+  { "name": "main JS chunk", "path": "dist/assets/index-*.js", "limit": "120 KB", "gzip": true },
+  { "name": "CSS", "path": "dist/assets/*.css", "limit": "15 KB", "gzip": true },
+  {
+    "name": "first load (HTML, JS, CSS, font)",
+    "path": ["dist/index.html", "dist/assets/index-*.js", "dist/assets/index-*.css", "dist/fonts/*.woff2"],
+    "limit": "200 KB",
+    "gzip": true
+  }
+]

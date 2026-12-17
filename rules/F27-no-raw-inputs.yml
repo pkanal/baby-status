@@ -1,0 +1,13 @@
+id: F27-no-raw-inputs
+message: "F27: no raw input, textarea or select outside src/ui/. Use Field, CodeField or CopyLink."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/ui/**", "src/components/ui/**"]
+rule:
+  any:
+    - kind: jsx_opening_element
+    - kind: jsx_self_closing_element
+  has:
+    field: name
+    regex: ^(input|textarea|select)$

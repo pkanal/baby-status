@@ -1,0 +1,16 @@
+id: F22-two-hooks-per-screen
+message: "F22: a screen imports at most 2 hooks from src/features/: useSession and its own hook."
+severity: error
+language: tsx
+files: ["src/screens/**"]
+rule:
+  kind: import_statement
+  has: { kind: string, regex: "^.@/features/" }
+  follows:
+    kind: import_statement
+    stopBy: end
+    has: { kind: string, regex: "^.@/features/" }
+    follows:
+      kind: import_statement
+      stopBy: end
+      has: { kind: string, regex: "^.@/features/" }

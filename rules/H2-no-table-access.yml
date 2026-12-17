@@ -1,0 +1,14 @@
+id: H2-no-table-access
+message: "H2: the front end never reads or writes a table. Call a SQL function through rpc() in src/data/rpc.ts."
+severity: error
+language: tsx
+files: ["src/**"]
+rule:
+  any:
+    - pattern: $OBJ.from($$$)
+    - pattern: $OBJ.storage
+    - pattern: $OBJ.channel($$$)
+constraints:
+  OBJ:
+    not:
+      regex: ^(Array|Uint8Array|Uint16Array|Uint32Array|Int8Array|Int16Array|Int32Array|Float32Array|Float64Array|Buffer)$

@@ -1,0 +1,10 @@
+id: F45-lazy-screens
+message: "F45: Setup, People and Install load only through lazy(). Guests never download them."
+severity: error
+language: tsx
+files: ["src/**"]
+rule:
+  kind: import_statement
+  has:
+    kind: string
+    regex: screens/(setup(/Setup)?|People|Install)['"]

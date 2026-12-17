@@ -1,0 +1,9 @@
+id: H13-no-telemetry-outside-track
+message: "H13: telemetry goes only through track() in src/lib/track.ts."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/lib/track.ts", "src/lib/track.test.ts"]
+rule:
+  kind: string_fragment
+  regex: (?i)honeycomb

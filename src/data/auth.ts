@@ -1,0 +1,20 @@
+import { AuthClient } from '@supabase/auth-js'
+
+const url = import.meta.env.VITE_SUPABASE_URL ?? ''
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? ''
+
+/** The one sign-in client. The session lives in local storage and refreshes itself. */
+export const auth = new AuthClient({
+  url: `${url}/auth/v1`,
+  headers: { apikey: key },
+  storageKey: 'baby-status-auth',
+  persistSession: true,
+  autoRefreshToken: true,
+  detectSessionInUrl: false,
+})
+
+/** The signed-in person's access token, or null. */
+export async function accessToken(): Promise<string | null> {
+  const { data } = await auth.getSession()
+  return data.session?.access_token ?? null
+}

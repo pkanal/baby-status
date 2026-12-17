@@ -1,0 +1,10 @@
+id: F5-no-style-prop
+message: "F5: no style prop in src/. Put the look in a part with token classes."
+severity: error
+language: tsx
+files: ["src/**"]
+rule:
+  kind: jsx_attribute
+  has:
+    kind: property_identifier
+    regex: ^style$

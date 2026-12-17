@@ -1,0 +1,8 @@
+-- Each member function and its minimum role (H5). generic_roles.test.sql reads this file.
+-- It has no rows until a member function exists. Add rows in this form:
+--
+--   insert into function_roles (fn, min_role) values
+--     ('public.next_stage(text)', 'parent'),
+--     ('public.get_status()', 'guest');
+--
+-- The 5 open functions (ping, setup_open, check_email, claim_setup, join) are not listed.

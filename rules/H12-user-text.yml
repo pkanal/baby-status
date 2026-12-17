@@ -1,0 +1,29 @@
+id: H12-user-text
+message: "H12: user-facing text. scripts/check.mjs checks each match for sentence length and banned words."
+severity: hint
+language: tsx
+files: ["src/screens/**", "src/ui/**", "src/data/errors.ts"]
+ignores: ["**/*.test.ts"]
+rule:
+  any:
+    # Text between JSX tags.
+    - kind: jsx_text
+      regex: \w
+    # Text props, for example title="..." or label="...".
+    - kind: string_fragment
+      inside:
+        kind: jsx_attribute
+        stopBy: end
+        has:
+          kind: property_identifier
+          regex: ^(label|title|text|subtitle|hint|error|placeholder|aria-label|alt|confirmLabel|cancelLabel|retryLabel|buttonLabel|updated|stage)$
+    # Default text in a part, for example retryLabel = 'Try again'.
+    - kind: string_fragment
+      inside:
+        kind: object_assignment_pattern
+        stopBy: end
+    # Error messages in src/data/errors.ts.
+    - kind: string_fragment
+      inside:
+        kind: pair
+        stopBy: end

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#dcebfe" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#151b28" />
+    <link rel="preload" href="/fonts/lexend-latin-wght.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Sets data-theme before the first paint and follows the phone setting (F17, F18).
+      ;(function () {
+        var q = window.matchMedia('(prefers-color-scheme: dark)')
+        var set = function () {
+          document.documentElement.setAttribute('data-theme', q.matches ? 'dark' : 'light')
+        }
+        set()
+        q.addEventListener('change', set)
+      })()
+    </script>
+    <title>Baby status</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
