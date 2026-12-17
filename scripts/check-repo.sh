@@ -91,6 +91,20 @@ type_of() {
   esac
 }
 
+# Existing files that a feature PR can also edit. A new file in these paths is still tooling.
+editable() {
+  case "$1" in
+    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/data/rpc.ts|src/data/auth.ts|e2e/*.spec.ts) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# Work type of one changed path in this PR: an edit to an existing editable file is either type.
+pr_type_of() {
+  local t; t=$(type_of "$1")
+  if [ "$t" = tooling ] && editable "$1" && has_base && git cat-file -e "$BASE:$1" 2>/dev/null; then echo either; else echo "$t"; fi
+}
+
 pr_checks() {
   local body="${PR_BODY:-}" labels=",${PR_LABELS:-},"
   if printf '%s' "$body" | tr -d '\r' | sed '/^\s*$/d' | head -1 | grep -qE '^Closes #[0-9]+'; then row P1 "body starts with Closes #N" pass
@@ -118,7 +132,7 @@ pr_checks() {
   elif [ "$types" -ne 1 ]; then
     row P5 "one type label, files match" FAIL "the PR needs exactly one label: tooling or feature"
   else
-    local other; other=$(printf '%s\n' "$paths" | while read -r f; do [ -n "$f" ] && t=$(type_of "$f") && [ "$t" != either ] && [ "$t" != "$type" ] && echo "$f"; done)
+    local other; other=$(printf '%s\n' "$paths" | while read -r f; do [ -n "$f" ] && t=$(pr_type_of "$f") && [ "$t" != either ] && [ "$t" != "$type" ] && echo "$f"; done)
     verdict P5 "one type label, files match" "${other:+Split this PR: tooling and feature changes go in separate PRs. $other}"
   fi
 
