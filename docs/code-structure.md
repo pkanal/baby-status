@@ -131,7 +131,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 |---|---|---|---|
 | `Page` | Page frame at phone width. Optional `title`, `subtitle` and a `top` slot above the title. `variant`: `phone`, `center` (content centered top to bottom). | layout only | all screens |
 | `Panel` | A card that holds a form or a group. Its content is a column with a 16 px gap. `size`: `md`, `sm`. | Card | Setup, People, SignInSteps, Status (admin) |
-| `Emoji` | A big decorative emoji with `aria-hidden` | layout only | Join (welcome), SignIn (welcome back) |
+| `Emoji` | An emoji with `aria-hidden`. `size`: `inline` (in text or a button), `lg`, `xl` (on its own line). Every emoji in the parts goes through it. | layout only | Join (welcome), SignIn (welcome back), buttons, Notice, StageCard, StageList |
 | `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |

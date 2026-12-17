@@ -1,5 +1,6 @@
 import { cva } from 'class-variance-authority'
 import { Card, CardContent } from '@/components/ui/card'
+import { Emoji } from './Emoji'
 import { Heading } from './Heading'
 import { Tag } from './Tag'
 
@@ -32,9 +33,7 @@ export function StageCard({ pageName, stage, updated, by, celebrate }: StageCard
         {celebrate === undefined ? (
           <p className="text-base">{pageName} news</p>
         ) : (
-          <p className="text-6xl" aria-hidden="true">
-            {celebrate.emoji}
-          </p>
+          <Emoji size="xl">{celebrate.emoji}</Emoji>
         )}
         <Heading level="display">{stage}</Heading>
         {celebrate !== undefined && <p className="text-xl">{celebrate.line}</p>}

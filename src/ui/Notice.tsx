@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
+import { Emoji } from './Emoji'
 import { Heading } from './Heading'
 import { Text } from './Text'
 
@@ -18,11 +19,7 @@ export function Notice({ emoji, title, text, note, action }: NoticeProps) {
   return (
     <Card className="bg-secondary-background">
       <CardContent className="flex flex-col items-center gap-4 text-center">
-        {emoji !== undefined && (
-          <p className="text-6xl" aria-hidden="true">
-            {emoji}
-          </p>
-        )}
+        {emoji !== undefined && <Emoji size="xl">{emoji}</Emoji>}
         <Heading level="page">{title}</Heading>
         <Text variant="lead">{text}</Text>
         {note !== undefined && <div className="text-lg font-heading">{note}</div>}

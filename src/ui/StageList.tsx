@@ -1,5 +1,6 @@
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
+import { Emoji } from './Emoji'
 
 type StageListProps = {
   stages: string[]
@@ -27,7 +28,7 @@ export function StageList({ stages, current }: StageListProps) {
             >
               {i < current ? (
                 <>
-                  <span aria-hidden="true">✅</span>
+                  <Emoji>✅</Emoji>
                   <span className="sr-only">Done</span>
                 </>
               ) : (
