@@ -152,8 +152,8 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
 | `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Card, Input, Button | DoneStep, People |
 | `Notice` | Full-page message, centered: an optional `emoji`, a title, text, an optional bold `note` and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
-| `ErrorBox` | Inline error with an optional `title` and an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
-| `Callout` | Info box with a title and text, which can hold a `TextLink`. Not an error. | Alert | Join (tip), SignIn (app box), Status (page closed) |
+| `ErrorBox` | Inline error with an optional `title` and an optional "Try again". It is a `danger` `Callout`, so it has `data-part="error-box"` and uses `--danger`. | Callout, Button | all forms, Status (offline) |
+| `Callout` | A box with an optional title, text (which can hold a `TextLink`) and an optional `action`. `variant`: `info` (a tip, `role="note"`), `danger` (an error, `--danger` tokens, `role="alert"`, `data-part="error-box"`). | Alert | Join (tip), SignIn (app box), Status (page closed), ErrorBox |
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Card | People (only you) |
 | `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Card | Status, People |
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |

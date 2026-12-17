@@ -1,5 +1,5 @@
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from './Button'
+import { Callout } from './Callout'
 
 type ErrorBoxProps = {
   title?: string
@@ -8,19 +8,17 @@ type ErrorBoxProps = {
   retryLabel?: string
 }
 
-/** An inline error with an optional title and an optional "Try again". */
+/** An inline error with an optional title and an optional "Try again". It is a `danger` `Callout`. */
 export function ErrorBox({ title, text, onRetry, retryLabel = 'Try again' }: ErrorBoxProps) {
+  const retry =
+    onRetry === undefined ? undefined : (
+      <Button variant="neutral" onClick={onRetry}>
+        {retryLabel}
+      </Button>
+    )
   return (
-    <Alert variant="destructive" data-part="error-box" className="flex flex-col gap-1 p-4">
-      {title !== undefined && <AlertTitle className="line-clamp-none text-lg">{title}</AlertTitle>}
-      <AlertDescription className="text-base">{text}</AlertDescription>
-      {onRetry !== undefined && (
-        <div className="mt-2 flex w-full flex-col">
-          <Button variant="neutral" onClick={onRetry}>
-            {retryLabel}
-          </Button>
-        </div>
-      )}
-    </Alert>
+    <Callout variant="danger" title={title} action={retry}>
+      {text}
+    </Callout>
   )
 }
