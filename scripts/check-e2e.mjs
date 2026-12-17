@@ -44,8 +44,11 @@ export async function e2e(run, row, root) {
     return [row('-', 'playwright', false, r.timedOut ? 'stopped after 150 s: the run hung' : r.out.trim().split('\n').at(-1) ?? '')]
   }
   const tests = testsOf(report)
-  const errors = tests.flatMap((t) => t.errors.map((m) => ({ title: t.title, rule: ruleOf(m), line: m.split('\n')[0] })))
+  // A spec that cannot load runs no test, and its error sits at the top of the report.
+  const loadErrors = (report.errors ?? []).map((e) => ({ title: 'load', rule: '-', line: (e.message ?? '').replace(ansi, '').split('\n')[0] }))
+  const errors = [...loadErrors, ...tests.flatMap((t) => t.errors.map((m) => ({ title: t.title, rule: ruleOf(m), line: m.split('\n')[0] })))]
   const rows = rules.map((id) => {
+    if (tests.length === 0) return row(id, `playwright ${id}`, false, 'no tests ran')
     const hits = errors.filter((e) => e.rule === id)
     return row(id, `playwright ${id}`, hits.length === 0, hits.slice(0, 2).map((e) => e.title).join(', '))
   })
