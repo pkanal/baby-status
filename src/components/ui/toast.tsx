@@ -1,12 +1,4 @@
 import { Toast as ToastPrimitive } from "@base-ui/react/toast"
-import {
-  CircleCheckIcon,
-  InfoIcon,
-  Loader2Icon,
-  OctagonXIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from "lucide-react"
 
 import * as React from "react"
 
@@ -144,7 +136,7 @@ function ToastClose({
       )}
       {...props}
     >
-      {children ?? <XIcon aria-hidden="true" />}
+      {children ?? <span aria-hidden="true">✖️</span>}
     </ToastPrimitive.Close>
   )
 }
@@ -153,23 +145,23 @@ function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null
 
   if (type === "success") {
-    icon = <CircleCheckIcon aria-hidden="true" />
+    icon = "✅"
   }
 
   if (type === "info") {
-    icon = <InfoIcon aria-hidden="true" />
+    icon = "ℹ️"
   }
 
   if (type === "warning") {
-    icon = <TriangleAlertIcon aria-hidden="true" />
+    icon = "⚠️"
   }
 
   if (type === "error") {
-    icon = <OctagonXIcon className="text-foreground" aria-hidden="true" />
+    icon = "⛔"
   }
 
   if (type === "loading") {
-    icon = <Loader2Icon className="animate-spin" aria-hidden="true" />
+    icon = "⏳"
   }
 
   if (!icon) {
@@ -179,7 +171,8 @@ function ToastIcon({ type }: { type: string | undefined }) {
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      aria-hidden="true"
+      className="shrink-0 text-base"
     >
       {icon}
     </span>

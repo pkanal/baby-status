@@ -1,5 +1,4 @@
 import { OTPInput, OTPInputContext } from "input-otp"
-import { Dot } from "lucide-react"
 
 import * as React from "react"
 
@@ -67,7 +66,7 @@ function InputOTPSlot({
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="input-otp-separator" role="separator" {...props}>
-      <Dot className="size-4" />
+      <span aria-hidden="true">➖</span>
     </div>
   )
 }

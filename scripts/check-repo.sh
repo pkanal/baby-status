@@ -60,7 +60,7 @@ repo_checks() {
   verdict F19 "no theme or CSS-in-JS package" "$(deny 'styled-components|@emotion/.*|next-themes|@stitches/.*|@vanilla-extract/.*|@linaria/.*|goober|jss|react-jss|theme-ui|@mui/.*')"
   verdict F23 "no state library package" "$(deny 'redux|@reduxjs/toolkit|react-redux|zustand|jotai|mobx|mobx-react.*|valtio|recoil|@tanstack/react-query|swr')"
   verdict F40 "no router package" "$(deny 'react-router|react-router-dom|@tanstack/react-router|wouter|preact-router|@reach/router')"
-  verdict F49 "no icon-font package" "$(deny 'font-awesome|@fortawesome/.*|react-icons|material-icons|material-design-icons|bootstrap-icons|ionicons')"
+  verdict F49 "no icon package" "$(deny 'lucide-react|lucide|@heroicons/.*|@radix-ui/react-icons|@tabler/icons-react|@phosphor-icons/.*|font-awesome|@fortawesome/.*|react-icons|material-icons|material-design-icons|bootstrap-icons|ionicons')"
 }
 
 dist_checks() {

@@ -225,7 +225,7 @@
                   "@/app/*",
                   "@/lib/track"
                 ],
-                "message": "F2: a part imports only components/ui, lib/utils and lucide-react."
+                "message": "F2: a part imports only components/ui and lib/utils."
               },
               {
                 "group": [
@@ -266,7 +266,7 @@
                   "@/lib/track",
                   "@/themes/*"
                 ],
-                "message": "Layers: base files import only lib/utils, @base-ui/react and lucide-react."
+                "message": "Layers: base files import only lib/utils and @base-ui/react."
               },
               {
                 "group": [

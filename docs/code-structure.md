@@ -113,8 +113,8 @@ app  ->  screens  ->  features  ->  data  ->  @supabase/auth-js, fetch
 | `src/screens/` | `features`, `ui` | `data`, `components/ui`, `lib`, `@supabase/*` |
 | `src/features/` | `data`, `lib` | `ui`, `screens`, `components/ui`, `@supabase/*` |
 | `src/data/` | `@supabase/auth-js`, `lib/track` | `ui`, `screens`, `features` |
-| `src/ui/` | `components/ui`, `lib/utils`, `lucide-react` | `features`, `data`, `screens`, `app`, `lib/track` |
-| `src/components/ui/` | `lib/utils`, `@base-ui/react`, `lucide-react` | everything else in `src/` |
+| `src/ui/` | `components/ui`, `lib/utils` | `features`, `data`, `screens`, `app`, `lib/track` |
+| `src/components/ui/` | `lib/utils`, `@base-ui/react` | everything else in `src/` |
 
 Hooks return errors. Screens show them with a toast or an `ErrorBox`, so `features` never imports `ui`. oxlint enforces this table with `no-restricted-imports` overrides per folder. The bootstrap ticket checks that oxlint supports these overrides. If it does not, an ast-grep rule does the same job.
 
@@ -156,7 +156,7 @@ Mockup styles that no v1 part covers yet. Add each part with the feature that ne
 - Role picker tabs: a `RoleTabs` part, with helpers and roles.
 - The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
 
-Base files for v1: button, card, input, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. A change to a base file needs a reason in the PR.
+Base files for v1: button, card, input, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
 
 ## The data module
 

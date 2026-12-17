@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +25,14 @@ export function StageList({ stages, current }: StageListProps) {
                 i <= current ? 'bg-main text-main-foreground' : 'bg-secondary-background',
               )}
             >
-              {i < current ? <Check aria-label="Done" className="size-5" /> : i + 1}
+              {i < current ? (
+                <>
+                  <span aria-hidden="true">✅</span>
+                  <span className="sr-only">Done</span>
+                </>
+              ) : (
+                i + 1
+              )}
             </span>
             <span className={cn(i === current && 'font-heading')}>{label}</span>
           </li>

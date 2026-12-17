@@ -145,7 +145,7 @@ Repeat visits are fast because the service worker serves the shell (F43) and the
 - **F46.** Bundle budgets, checked by `size-limit`: main JS chunk 120 KB gzip, each lazy chunk 30 KB gzip, CSS 15 KB gzip, first load (HTML, JS, CSS, font) 200 KB.
 - **F47.** The page sends requests only to its own origin and to the Supabase URL. No font server, no outside script.
 - **F48.** The built `index.html` preloads the one Lexend `woff2` file, and its `@font-face` sets `font-display: swap`.
-- **F49.** The build output has no image files except the PWA icons. No icon-font package. Icons are inline SVG from named `lucide-react` imports.
+- **F49.** The build output has no image files except the PWA icons. No icon package and no icon font. Icons are emoji in the text, for example ✅ and ✖️. Plain symbols such as ✓ are not icons. A decorative icon has `aria-hidden="true"`. An icon that carries meaning has a text label.
 
 ## Testing a front-end PR
 
