@@ -26,8 +26,6 @@ jobs:
       - name: Call ping()
         run: |
           if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            # Before launch day the production project does not exist yet.
-            if [ "$SITE" = production ]; then echo "::notice::Production skipped: its values are not set yet."; exit 0; fi
             echo "::error::Add SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY to the $SITE environment."; exit 1
           fi
           reply=$(curl -fsS -X POST "$SUPABASE_URL/rest/v1/rpc/ping" \

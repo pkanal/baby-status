@@ -1,6 +1,6 @@
 # Deployment
 
-Where the app runs, how a merge deploys it, and how launch day works.
+Where the app runs, how a merge deploys it, and how to set up each site.
 
 ## Sites and databases
 
@@ -10,7 +10,7 @@ Where the app runs, how a merge deploys it, and how launch day works.
 | Where the site lives | The `gh-pages` branch of a second, empty repo, `<repo>-test` | The main repo's Pages, from GitHub Actions |
 | Database | The test Supabase project | The production Supabase project |
 | GitHub environment | `test` | `production` |
-| Who uses it | The family and the agents, for all testing | The real family and guests, from launch day |
+| Who uses it | The family and the agents, for all testing | The real family and guests |
 | Look | A "Test site" tag in the header | No tag |
 
 GitHub Pages gives one site per repo. So the test site lives in a second repo, which holds only the built site.
@@ -19,10 +19,9 @@ How a merge to `main` deploys:
 
 1. The run migrates the test database, builds with `base` `/<repo>-test/`, and pushes the build to the test repo.
 2. If that passes, the run migrates the production database, builds with `base` `/<repo>/`, and deploys to the main repo's Pages. So a broken migration stops on the test database first.
-3. Before launch, the production values are not set. The production jobs then skip with a plain notice, and the run stays green.
-4. A job never uses the other environment's values. If the test values are missing, the run fails.
+3. A job never uses the other environment's values. If the test values or the production values are missing, the run fails.
 
-Why two databases: first-parent setup happens only once. If someone tests setup on the production database, the real family cannot set up the page. So the production database stays empty until launch day, and nobody tests on it.
+Why two databases: first-parent setup happens only once. If someone tests setup on the production database, the real family cannot set up the page. So nobody tests on the production database.
 
 The built site holds only the Supabase URL, the publishable key and the Honeycomb browser key. These values are public by design. The database password, the access token and the deploy key never go into a build.
 
@@ -52,18 +51,18 @@ You do these steps once, on a new copy of the repo.
 5. Make a free Supabase project for the test site. Set its values in the `test` environment, as the table in "Values in GitHub" shows.
 6. Do the "Email setup" steps in `docs/architecture.md` for the test project. Set its Site URL and redirect URL to the test site.
 
-## Launch day
+## Set up the production site
 
 1. Make the production Supabase project, and do the "Email setup" steps in `docs/architecture.md` for it. Set its Site URL and redirect URL to the production site.
-2. Set the `production` values in GitHub.
-3. Merge any PR, or run the Deploy workflow. Both sites deploy.
-4. Open the production site at once and sign in. You become the first parent.
+2. Set the `production` values in GitHub, as the table in "Values in GitHub" shows.
+3. Run the Deploy workflow, or merge any PR. Both sites deploy, test first.
+4. Open the production site at once and sign in. You become the first parent. Do not share the URL before this step.
 
 Supabase's free plan allows 2 active projects, so the account needs no other active project. Preview deploys for each PR are not part of this.
 
 ## Keep-awake
 
-Keep-awake: a free GitHub Actions job calls `ping()` once a day on each project, so a project does not pause after 1 week of low use. Before launch day, the production ping skips with a notice. The job stays in the first version.
+Keep-awake: a free GitHub Actions job calls `ping()` once a day on each project, so a project does not pause after 1 week of low use. The job stays in the first version.
 
 ## Values in GitHub
 
@@ -79,7 +78,7 @@ Keep-awake: a free GitHub Actions job calls `ping()` once a day on each project,
 
 The README's "Set up your own copy" says where to find each Supabase value in the dashboard.
 
-If an environment does not set a name, GitHub uses the repository value with the same name. So keep the Supabase values only in the environments. If the production `SUPABASE_URL` is the test project's URL, the production jobs skip. So a repository value from before this change can never send production to the test database.
+If an environment does not set a name, GitHub uses the repository value with the same name. So keep the Supabase values only in the environments. If the production `SUPABASE_URL` is the test project's URL, the run fails. So a repository value from before this change can never send production to the test database.
 
 Secrets go in with `gh secret set`, never in chat, code or issues.
 

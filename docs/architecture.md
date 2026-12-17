@@ -56,15 +56,15 @@ Keep-awake: a free GitHub Actions job calls `ping()` once a day on each project,
 
 These are the steps another family follows, in order. This text also goes into the repo README.
 
-Your copy has 2 sites, each with its own Supabase project. You test on the test site. The production site stays empty until launch day. `docs/deployment.md` explains both sites and the deploy order.
+Your copy has 2 sites, each with its own Supabase project. You test on the test site, and the real family and guests use the production site. `docs/deployment.md` explains both sites and the deploy order.
 
 1. On GitHub, open the public repo and click "Use this template". Make a new public repo. A template copy is not a fork, so its scheduled jobs run.
-2. Do "Set up the test site" in `docs/deployment.md`. It makes the test repo, the `test` environment, the deploy key and the test Supabase project.
+2. Do "Set up the test site" and "Set up the production site" steps 1 and 2 in `docs/deployment.md`. They make the test repo, the deploy key, both environments and both Supabase projects.
 3. In the new repo, add the repository secret `SUPABASE_ACCESS_TOKEN`.
-4. Do the "Email setup" steps in Gmail and the test project's Supabase dashboard.
+4. Do the "Email setup" steps in Gmail and in the Supabase dashboard of each project.
 5. In the repo settings, set Pages to deploy from GitHub Actions.
-6. In the Actions tab, run the "Deploy" workflow. It applies the schema to the test project and deploys the test site. The production jobs skip. After this, each merge to `main` runs it again.
-7. On launch day, do "Launch day" in `docs/deployment.md`. Open the production site at once and sign in. You become the first parent. Do not share the URL before this step.
+6. In the Actions tab, run the "Deploy" workflow. It applies the schema to both projects and deploys both sites, test first. After this, each merge to `main` runs it again.
+7. Open the production site at once and sign in. You become the first parent. Do not share the URL before this step.
 8. Follow the setup screens: page name, due date, stages, admins. Copy the shared link and send it to your guests.
 
 ## Code rules
