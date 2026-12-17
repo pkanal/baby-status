@@ -27,11 +27,11 @@ export function SignInSteps({ title, subtitle, note, submitLabel }: SignInStepsP
       <Page title={title} subtitle={subtitle}>
         <form onSubmit={submit}>
           <Panel>
-            <Field label="Your name" type="text" autoComplete="name" value={name} onChange={setName} placeholder="For example: Aunt Sam" hint="Everyone on the page sees this name." required />
-            <Field label="Your email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" hint="Only the parents see your email." required />
+            <Field label="Your name" type="text" autoComplete="name" value={name} onChange={setName} placeholder="Sam" hint="Everyone who visits the page sees this." required />
+            <Field label="Your email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" hint="Only other parents can see this." required />
             {signIn.error !== null && <Shown error={signIn.error} />}
             <Button type="submit" pending={signIn.pending}>
-              Send me a code
+              Email me a code
             </Button>
           </Panel>
         </form>
@@ -53,20 +53,20 @@ export function SignInSteps({ title, subtitle, note, submitLabel }: SignInStepsP
     signIn.clearError()
   }
   return (
-    <Page title="Check your email" subtitle={`We sent a 6-digit code to ${signIn.email}. The code works for 1 hour.`}>
+    <Page title="Check your email" subtitle={`We sent a 6-digit code to ${signIn.email}. It expires in 1 hour.`}>
       <form onSubmit={submit}>
         <Panel>
-          <CodeField label="Type the code" value={code} onChange={typed} invalid={signIn.error !== null} />
+          <CodeField label="Enter your code" value={code} onChange={typed} invalid={signIn.error !== null} />
           {signIn.error !== null && <Shown error={signIn.error} />}
           <Button type="submit" pending={signIn.pending} disabled={code.length !== 6}>
             {submitLabel}
           </Button>
           <Button variant="neutral" size="sm" onClick={resend} disabled={signIn.wait > 0 || signIn.pending}>
-            {signIn.wait > 0 ? `Send a new code in ${signIn.wait} s` : 'Send a new code'}
+            {signIn.wait > 0 ? `Resend code in ${signIn.wait}s` : 'Resend code'}
           </Button>
         </Panel>
       </form>
-      <TextLink onClick={signIn.back}>Wrong email? Go back</TextLink>
+      <TextLink onClick={signIn.back}>Wrong email? Change it</TextLink>
     </Page>
   )
 }

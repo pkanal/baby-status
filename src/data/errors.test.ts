@@ -19,9 +19,9 @@ describe('errorText', () => {
 
 describe('errorTitle', () => {
   it('gives the title of the code errors', () => {
-    expect(errorTitle('wrong_code')).toBe('That code is not right')
-    expect(errorTitle('code_expired')).toBe('This code expired')
-    expect(errorText('code_expired')).toBe('Codes work for 1 hour. Tap "Send a new code" to get a new one.')
+    expect(errorTitle('wrong_code')).toBe('That code didn’t work')
+    expect(errorTitle('code_expired')).toBe('That code has expired')
+    expect(errorText('code_expired')).toBe('Codes expire after 1 hour. Tap “Resend code” to get a new one.')
   })
 
   it('gives no title for other codes', () => {
