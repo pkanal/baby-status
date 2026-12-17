@@ -136,11 +136,13 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
 | `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
-| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall | layout only | SignIn, Join, Status (install help) |
-| `BigButton` | Full-width 56 px button, `variant`: `main`, `neutral` | Button, `noShadow` | all screens |
+| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. | layout only | SignIn, Join, Status (install help), SignInSteps (go back) |
+| `BigButton` | Full-width button, `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). | Button, `noShadow` | all screens |
+| `SmallButton` | 44 px button as wide as its text, with an optional `emoji`. `variant`: `neutral`, `main`. `fill` grows it to fill its row. | Button, `noShadow` | People, StagesStep, ParentsStep |
 | `IconButton` | 48 px square icon button. `label` is required and becomes `aria-label`. | Button, `noShadow` | StagesStep (up, down, remove) |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
-| `Field` | Label, input, hint, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
+| `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
+| `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line | Label, Textarea | Status (note with the next stage) |
 | `CodeField` | 6-digit code boxes | Input OTP | SignInSteps |
 | `StageCard` | The current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage uses `--celebrate`. | Card, Tag | Status |
 | `StageList` | "Stage 2 of 4", progress bar, the stage list with check marks | Progress | Status |
@@ -148,7 +150,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
-| `CopyLink` | The shared link in a read-only field, with "Copy link" | Card, Input, Button | DoneStep, People |
+| `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Card, Input, Button | DoneStep, People |
 | `Notice` | Full-page message with a title, text and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
 | `ErrorBox` | Inline error with an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
 | `Empty` | One-line empty state. `data-part="empty"`. | Card | People (only you) |
@@ -163,7 +165,7 @@ Mockup styles that no v1 part covers yet. Add each part with the feature that ne
 - Role picker tabs: a `RoleTabs` part, with helpers and roles.
 - The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
 
-Base files for v1: button, card, input, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
+Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
 
 ## The data module
 

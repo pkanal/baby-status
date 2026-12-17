@@ -1,9 +1,9 @@
 id: F27-base-input-only-in-fields
-message: "F27: only Field, CodeField and CopyLink import the base Input, Textarea or Input OTP."
+message: "F27: only Field, TextAreaField, CodeField and CopyLink import the base Input, Textarea or Input OTP."
 severity: error
 language: tsx
 files: ["src/**"]
-ignores: ["src/ui/Field.tsx", "src/ui/CodeField.tsx", "src/ui/CopyLink.tsx", "src/components/ui/**"]
+ignores: ["src/ui/Field.tsx", "src/ui/TextAreaField.tsx", "src/ui/CodeField.tsx", "src/ui/CopyLink.tsx", "src/components/ui/**"]
 rule:
   kind: import_statement
   has:

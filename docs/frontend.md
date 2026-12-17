@@ -29,7 +29,7 @@ Screens say what to show. Parts decide how it looks. Themes decide the colors.
 - **F9.** No arbitrary values such as `w-[37px]` in `src/ui/`. Base files are exempt. A new size goes in `src/themes/tokens.css` as a token.
 - **F10.** The only CSS files are `src/index.css` and the files in `src/themes/`. `@font-face` appears only in those files.
 - **F11.** Keep the neobrutalism look: 2 px borders, flat hard shadows, bold headings. No gradient, blur or soft shadow classes: `bg-linear-*`, `bg-gradient-*`, `blur-*`, `backdrop-blur-*`, `drop-shadow-*`, `shadow-sm` to `shadow-2xl`.
-- **F12.** Only `BigButton` and `IconButton` import the base Button, and both pass `variant="noShadow"`. On phones, the hover move of the other variants sticks after a tap.
+- **F12.** Only `BigButton`, `SmallButton` and `IconButton` import the base Button, and all 3 pass `variant="noShadow"`. On phones, the hover move of the other variants sticks after a tap.
 - **F13.** Every input and textarea has a computed font size of at least 16 px. Smaller input text makes iPhone zoom in.
 
 ## Themes
@@ -92,7 +92,7 @@ Dark themes need extra care. Black borders and black shadows disappear on a dark
 
 ## Forms
 
-- **F27.** No `<input>`, `<textarea>` or `<select>` outside `src/ui/` and `src/components/ui/`. Only `Field`, `CodeField` and `CopyLink` import the base Input, Textarea or Input OTP.
+- **F27.** No `<input>`, `<textarea>` or `<select>` outside `src/ui/` and `src/components/ui/`. Only `Field`, `TextAreaField`, `CodeField` and `CopyLink` import the base Input, Textarea or Input OTP.
 - **F28.** `Field` requires `label`, `type` and `autoComplete` props. TypeScript fails without them.
 - **F29.** Screens and hooks never show `error.message`. They show `errorText(code)` from `src/data/errors.ts`.
 - **F30.** While a form sends, its submit button is disabled. A double tap sends one request.

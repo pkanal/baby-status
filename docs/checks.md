@@ -155,7 +155,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | F24 | Plain function test, fake clock run | Vitest, Playwright | A call other than `check_status()` on the timer. A call in a hidden tab. | yes |
 | F25 | Request count after a write | Playwright | No `get_status()`, or more than one | yes |
 | F26 | Local storage after sign-out and `no_access` | Playwright | A saved status left behind | yes |
-| F27 | JSX element ban, import ban | ast-grep | A raw `<input>`, or the base Input used outside the 3 parts | yes |
+| F27 | JSX element ban, import ban | ast-grep | A raw `<input>`, or the base Input used outside the 4 parts | yes |
 | F28 | Required props | tsc | `Field` without `label`, `type` or `autoComplete` | yes |
 | F29 | Member pattern | ast-grep | `.message` shown in a screen or hook | yes |
 | F30 | Slow fake response, double tap | Playwright | An enabled button while sending, or 2 requests | yes |
