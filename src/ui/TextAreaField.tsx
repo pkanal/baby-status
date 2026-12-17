@@ -1,6 +1,7 @@
 import { useId } from 'react'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { FieldFrame } from './FieldFrame'
+import { describedBy } from './fieldIds'
 
 type TextAreaFieldProps = {
   label: string
@@ -20,21 +21,10 @@ type TextAreaFieldProps = {
 /** A label, an optional hint, a text box for a few lines, an optional counter and an error line. */
 export function TextAreaField({ label, value, onChange, hint, placeholder, maxLength, max, error, disabled }: TextAreaFieldProps) {
   const id = useId()
-  const hintId = `${id}-hint`
   const countId = `${id}-count`
-  const errorId = `${id}-error`
   const over = max !== undefined && value.length > max
-  const described = [hint !== undefined && hintId, max !== undefined && countId, error !== undefined && errorId].filter(Boolean).join(' ')
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-lg">
-        {label}
-      </Label>
-      {hint !== undefined && (
-        <p id={hintId} className="text-sm">
-          {hint}
-        </p>
-      )}
+    <FieldFrame id={id} label={label} hint={hint} hintPlace="above" error={error}>
       <Textarea
         id={id}
         value={value}
@@ -43,7 +33,7 @@ export function TextAreaField({ label, value, onChange, hint, placeholder, maxLe
         maxLength={maxLength}
         disabled={disabled}
         aria-invalid={error !== undefined || over ? true : undefined}
-        aria-describedby={described === '' ? undefined : described}
+        aria-describedby={describedBy(id, { hint, error, extra: max !== undefined ? [countId] : [] })}
         className="min-h-24 text-lg"
       />
       {max !== undefined && (
@@ -51,11 +41,6 @@ export function TextAreaField({ label, value, onChange, hint, placeholder, maxLe
           {value.length} / {max} characters{over ? ', too long' : ''}
         </p>
       )}
-      {error !== undefined && (
-        <p id={errorId} className="rounded-base border-2 border-border bg-danger px-3 py-2 text-base text-danger-foreground">
-          {error}
-        </p>
-      )}
-    </div>
+    </FieldFrame>
   )
 }

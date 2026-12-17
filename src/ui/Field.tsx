@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { FieldFrame } from './FieldFrame'
+import { describedBy } from './fieldIds'
 
 type FieldProps = {
   label: string
@@ -19,14 +20,8 @@ type FieldProps = {
 /** A label, an input, an optional hint below it and an error line. */
 export function Field({ label, type, autoComplete, value, onChange, placeholder, hint, error, required, disabled }: FieldProps) {
   const id = useId()
-  const hintId = `${id}-hint`
-  const errorId = `${id}-error`
-  const described = [hint !== undefined && hintId, error !== undefined && errorId].filter(Boolean).join(' ')
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-lg">
-        {label}
-      </Label>
+    <FieldFrame id={id} label={label} hint={hint} error={error}>
       <Input
         id={id}
         type={type}
@@ -37,19 +32,9 @@ export function Field({ label, type, autoComplete, value, onChange, placeholder,
         required={required}
         disabled={disabled}
         aria-invalid={error !== undefined ? true : undefined}
-        aria-describedby={described === '' ? undefined : described}
+        aria-describedby={describedBy(id, { hint, error })}
         className="h-button text-lg aria-invalid:border-danger"
       />
-      {hint !== undefined && (
-        <p id={hintId} className="text-base">
-          {hint}
-        </p>
-      )}
-      {error !== undefined && (
-        <p id={errorId} className="rounded-base border-2 border-border bg-danger px-3 py-2 text-base text-danger-foreground">
-          {error}
-        </p>
-      )}
-    </div>
+    </FieldFrame>
   )
 }
