@@ -29,6 +29,16 @@ Where to find the values in the Supabase dashboard:
 
 > Steps 7 and 8 need the sign-in and setup screens, which later issues add. Until then, the page at your Pages URL says "connected" when it can reach your database.
 
+### Before you share the page
+
+You can test on your page first: sign in, run setup, move stages. Before you send the link to anyone, empty the database:
+
+1. In the Actions tab, open "Empty the database" and click "Run workflow". Only a repo admin can run it. For anyone else, the run stops and nothing changes.
+2. Type `delete all data` and run it. Any other text stops the run, and nothing changes.
+3. When the run is green, open your Pages URL at once and sign in. You become the first parent again.
+
+The workflow deletes all data and all users in your Supabase project, but it keeps the schema. There is no undo. So run it only before guests use the page.
+
 ### Email setup
 
 1. Make a new Gmail account for the page. Turn on 2-Step Verification and make an app password.
