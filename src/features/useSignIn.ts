@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { auth } from '@/data/auth'
-import { errorText } from '@/data/errors'
+import { errorText, errorTitle } from '@/data/errors'
 import { track } from '@/lib/track'
-import { signInFailure } from './signIn'
+import { failedReason, resendWait, signInFailure } from './signIn'
 
 type Step = 'email' | 'code'
 
@@ -10,16 +10,25 @@ type Step = 'email' | 'code'
 export type ShownError = { title: string | undefined; text: string }
 
 function shown(code: string): ShownError {
-  return { title: undefined, text: errorText(code) }
+  return { title: errorTitle(code), text: errorText(code) }
 }
 
-/** The email step: send a code. The code step comes next. */
+/** The email and code steps: send a code, check it, send a new one. The session starts after the code. */
 export function useSignIn() {
   const [step, setStep] = useState<Step>('email')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [sentAt, setSentAt] = useState(0)
+  const [now, setNow] = useState(Date.now)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<ShownError | null>(null)
+
+  // The resend countdown needs a new render each second, only on the code step.
+  useEffect(() => {
+    if (step !== 'code') return
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [step])
 
   const send = useCallback(async (to: string) => {
     setPending(true)
@@ -31,6 +40,9 @@ export function useSignIn() {
       return false
     }
     track('signin_code_requested', {})
+    const at = Date.now()
+    setSentAt(at)
+    setNow(at)
     return true
   }, [])
 
@@ -45,10 +57,31 @@ export function useSignIn() {
     [send],
   )
 
+  const resend = useCallback(() => void send(email), [send, email])
+
+  const verify = useCallback(
+    async (code: string) => {
+      setPending(true)
+      setError(null)
+      const { error: err } = await auth.verifyOtp({ email, token: code, type: 'email' })
+      setPending(false)
+      if (err === null) return
+      const at = Date.now()
+      const failure = signInFailure(err, sentAt, at)
+      const reason = failedReason(failure)
+      if (reason !== null) track('signin_failed', { reason })
+      setNow(at)
+      setError(shown(failure))
+    },
+    [email, sentAt],
+  )
+
   const back = useCallback(() => {
     setError(null)
     setStep('email')
   }, [])
 
-  return { step, name, email, pending, error, sendCode, back }
+  const clearError = useCallback(() => setError(null), [])
+
+  return { step, name, email, pending, error, wait: resendWait(sentAt, now), sendCode, verify, resend, back, clearError }
 }
