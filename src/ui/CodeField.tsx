@@ -35,11 +35,12 @@ export function CodeField({ label, value, onChange, error, invalid, disabled }: 
         aria-labelledby={labelId}
         aria-invalid={bad}
         aria-describedby={error !== undefined ? errorId : undefined}
+        containerClassName="w-full"
         className="text-base"
       >
-        <InputOTPGroup>
+        <InputOTPGroup className="w-full">
           {slots.map((i) => (
-            <InputOTPSlot key={i} index={i} aria-invalid={bad} className="size-icon-button text-xl font-heading" />
+            <InputOTPSlot key={i} index={i} aria-invalid={bad} className="h-icon-button w-auto min-w-0 max-w-12 flex-1 text-xl font-heading" />
           ))}
         </InputOTPGroup>
       </InputOTP>

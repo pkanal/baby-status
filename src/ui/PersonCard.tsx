@@ -27,7 +27,7 @@ export function PersonCard({ name, tags, email, joined, actions, reason }: Perso
           <span className="text-base break-all">{email}</span>
           <span className="text-sm">{joined}</span>
         </div>
-        {actions !== undefined && <div className="flex gap-2">{actions}</div>}
+        {actions !== undefined && <div className="flex flex-wrap gap-2">{actions}</div>}
         {reason !== undefined && <p className="text-base">{reason}</p>}
       </CardContent>
     </Card>
