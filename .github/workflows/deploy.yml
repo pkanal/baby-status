@@ -1,7 +1,8 @@
 name: Deploy
 
-# On each merge to main: apply new migrations, build the page, deploy it to GitHub Pages.
-# Run it by hand once on a new copy to set up its database and its first deploy.
+# On each merge to main: deploy the test site (docs/deployment.md).
+# Each site has its own GitHub environment and its own Supabase project. A job never uses the other one's values.
+# Run it by hand once on a new copy to set up its databases and its first deploys.
 on:
   push:
     branches: [main]
@@ -15,19 +16,28 @@ permissions:
   contents: read
 
 jobs:
-  migrate:
+  test-migrate:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    environment: test
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      TEST_SITE_DEPLOY_KEY: ${{ secrets.TEST_SITE_DEPLOY_KEY }}
     steps:
-      - name: Check the repository secrets
+      # The test site is required, so a missing value fails the run.
+      - name: Check the test values
         run: |
-          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD; do
-            if [ -z "${!name}" ]; then echo "::error::Add the repository secret $name. See README.md, Set up your own copy."; exit 1; fi
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD SUPABASE_URL SUPABASE_PUBLISHABLE_KEY TEST_SITE_DEPLOY_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Add $name to the test environment. See docs/deployment.md."; exit 1; fi
           done
+          case "$SUPABASE_URL" in
+            "https://$SUPABASE_PROJECT_REF.supabase.co"*) ;;
+            *) echo "::error::In the test environment, SUPABASE_URL and SUPABASE_PROJECT_REF name different projects."; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -37,51 +47,39 @@ jobs:
       # Applies only migrations that the project does not have yet. It never runs seed.sql.
       - run: npx supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
 
-  build:
-    needs: migrate
+  # GitHub Pages gives one site per repo, so the test site lives in the gh-pages branch of <repo>-test.
+  test-site:
+    needs: test-migrate
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    environment:
+      name: test
+      url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}-test/
     env:
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       VITE_HONEYCOMB_WEB_KEY: ${{ vars.HONEYCOMB_WEB_KEY }}
+      VITE_SITE: test
     steps:
-      - name: Check the repository variables
-        run: |
-          for name in VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY; do
-            if [ -z "${!name}" ]; then echo "::error::Add the repository variable ${name#VITE_}. See README.md, Set up your own copy."; exit 1; fi
-          done
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - uses: actions/configure-pages@v5
-        id: pages
       - run: npm run build
         env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/deploy-pages@v4
-        id: deployment
+          BASE_PATH: /${{ github.event.repository.name }}-test/
+      - name: Push the build to the test repo
+        run: scripts/push-test-site.sh
+        env:
+          TEST_SITE_DEPLOY_KEY: ${{ secrets.TEST_SITE_DEPLOY_KEY }}
+          TEST_REPO: ${{ github.repository }}-test
 
   # Takes the main/ screenshots that each PR compares with (docs/checks.md).
+  # It follows the test site, so it runs before launch day too.
   screenshots:
-    needs: deploy
+    needs: test-site
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.66.0-noble
     timeout-minutes: 8
