@@ -1,0 +1,25 @@
+name: PR closed
+
+# Deletes the closed PR's screenshots from the screenshots branch.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+jobs:
+  screenshots:
+    # A fork PR never pushed any screenshots.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # --close needs no packages, so no npm ci.
+      - run: node scripts/screenshots.mjs --close
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}

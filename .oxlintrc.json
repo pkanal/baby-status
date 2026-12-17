@@ -17,7 +17,10 @@
   "ignorePatterns": [
     "dist",
     "coverage",
-    "src/data/database.types.ts"
+    "src/data/database.types.ts",
+    "dist-e2e",
+    "screens-out",
+    "test-results"
   ],
   "rules": {
     "react/rules-of-hooks": "error",

@@ -78,3 +78,25 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  # Takes the main/ screenshots that each PR compares with (docs/checks.md).
+  screenshots:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.66.0-noble
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - name: Install git if the image has none
+        run: command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq git)
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright test e2e/screens.spec.ts
+      - if: ${{ !cancelled() }}
+        run: node scripts/screenshots.mjs --main

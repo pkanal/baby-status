@@ -1,0 +1,100 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { openState, supabaseUrl, type ScreenState, type StateName, type States } from './harness'
+import { focusRing, narrowBigButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'
+import { states } from './states'
+
+/** One PNG per route, state and theme: <route>.<state>.<theme>.png. scripts/screenshots.mjs reads them. */
+const shots = 'screens-out'
+const built = 'dist-e2e'
+
+const marker: Record<StateName, string> = {
+  loading: '[data-part="loading"]',
+  error: '[data-part="error-box"]',
+  empty: '[data-part="empty"]',
+  filled: '',
+}
+
+async function waitForState(page: Page, name: StateName, ready: string | undefined) {
+  if (name !== 'filled') {
+    await expect(page.locator(marker[name]).first(), `F31: the ${name} state shows ${marker[name]}`).toBeVisible()
+    return
+  }
+  await expect(page.getByText(ready ?? '').first(), `F31: the filled state shows "${ready}"`).toBeVisible()
+  await expect(page.locator(`${marker.loading}, ${marker.error}`), 'F31: the filled state shows no loading or error').toHaveCount(0)
+}
+
+/** Dialogs move focus in, and give it back to the opener on close (F37). */
+async function checkDialog(page: Page, opener: string) {
+  const button = page.getByRole('button', { name: opener })
+  await button.click()
+  const inside = await page.evaluate(() => document.activeElement?.closest('[role="alertdialog"], [role="dialog"]') != null)
+  expect.soft(inside, `F37: focus moves into the dialog that "${opener}" opens`).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect.soft(button, `F37: focus goes back to "${opener}"`).toBeFocused()
+}
+
+const all: States = states
+
+for (const [route, entry] of Object.entries(all)) {
+  const list: [StateName, ScreenState | undefined][] = [
+    ['loading', entry.states.loading],
+    ['error', entry.states.error],
+    ['filled', entry.states.filled],
+    ['empty', entry.states.empty],
+  ]
+  for (const [name, state] of list) {
+    if (state === undefined) continue
+    test(`${route} ${name}`, async ({ page }, info) => {
+      const theme = info.project.name
+      const opened = await openState(page, entry.hash, state)
+      await waitForState(page, name, name === 'filled' ? entry.states.filled.ready : undefined)
+
+      // F18: the theme script set data-theme from the phone setting, and it follows a change.
+      await expect.soft(page.locator('html'), 'F18: data-theme matches the phone setting').toHaveAttribute('data-theme', theme)
+
+      // F51: one stable screenshot. Fixed clock, animations off, fonts loaded first.
+      await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      await page.screenshot({ path: `${shots}/${route}.${name}.${theme}.png`, animations: 'disabled', caret: 'hide' })
+
+      // F36: the structure rules do not change with the theme, so the dark run scans contrast only.
+      const axe = new AxeBuilder({ page })
+      const scan = await (theme === 'light' ? axe : axe.withRules(['color-contrast'])).analyze()
+      expect.soft(scan.violations.map((v) => `${v.id}: ${v.nodes.length} nodes`), 'F36: axe finds no violations').toEqual([])
+
+      expect.soft(await smallTargets(page), 'F33: buttons, links and inputs are at least 44 by 44 px').toEqual([])
+      expect.soft(await smallInputText(page), 'F13: input text is at least 16 px').toEqual([])
+      expect.soft(await narrowBigButtons(page), 'F35: each BigButton fills its container').toEqual([])
+      expect.soft(await widthAt320(page), 'F34: no sideways scroll at 320 px').toBeLessThanOrEqual(320)
+
+      const ring = await focusRing(page)
+      if (ring !== null) expect.soft(ring, 'F37: a focused control shows a ring').toBe('')
+      if (state.dialog !== undefined) await checkDialog(page, state.dialog)
+
+      const other = theme === 'light' ? 'dark' : 'light'
+      await page.emulateMedia({ colorScheme: other })
+      await expect.soft(page.locator('html'), 'F18: data-theme follows a change of the phone setting').toHaveAttribute('data-theme', other)
+
+      const origin = new URL(page.url()).origin
+      expect.soft(outsideRequests(opened.requests, [origin, supabaseUrl]), 'F47: requests go only to the page and Supabase').toEqual([])
+      expect.soft(opened.unexpected, 'F31: every call has a reply in e2e/states.ts').toEqual([])
+    })
+  }
+}
+
+test('built index.html: theme script, theme-color tags, font preload', async () => {
+  test.skip(test.info().project.name !== 'light', 'The built files are the same for both themes.')
+  const html = readFileSync(`${built}/index.html`, 'utf8')
+  const head = html.slice(0, html.indexOf('</head>'))
+  const script = head.indexOf("setAttribute('data-theme'")
+  const style = head.search(/<link[^>]+rel="stylesheet"/)
+  expect.soft(script > -1 && (style === -1 || script < style), 'F18: the theme script runs before the first stylesheet').toBe(true)
+  for (const scheme of ['light', 'dark']) {
+    const tag = new RegExp(`<meta name="theme-color" media="\\(prefers-color-scheme: ${scheme}\\)" content="#[0-9a-f]{6}"`)
+    expect.soft(tag.test(head), `F20: a theme-color tag for ${scheme}`).toBe(true)
+  }
+  expect.soft(/<link rel="preload" href="[^"]*lexend-latin-wght\.woff2" as="font" type="font\/woff2" crossorigin/.test(head), 'F48: the font preload').toBe(true)
+  const css = readdirSync(`${built}/assets`).filter((f) => f.endsWith('.css')).map((f) => readFileSync(`${built}/assets/${f}`, 'utf8')).join('')
+  expect.soft(/@font-face\{[^}]*font-display:swap/.test(css), 'F48: @font-face sets font-display: swap').toBe(true)
+})

@@ -20,7 +20,8 @@
     "db:start": "supabase db start",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db supabase/tests/*.test.sql",
-    "db:types": "supabase gen types typescript --local --schema public > src/data/database.types.ts"
+    "db:types": "supabase gen types typescript --local --schema public > src/data/database.types.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
@@ -34,6 +35,8 @@
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.4",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
     "@size-limit/file": "14.3.0",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.12",
@@ -42,6 +45,8 @@
     "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-v8": "5.1.2",
     "oxlint": "1.98.0",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
     "size-limit": "14.3.0",
     "supabase": "3.6.0",
     "tailwindcss": "4.3.5",

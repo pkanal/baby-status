@@ -18,11 +18,12 @@ export default defineConfig({
   build: { assetsInlineLimit: 0 },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    include: ['src/**/*.test.ts', 'e2e/**/*.test.ts', 'scripts/**/*.test.mjs'],
     coverage: {
       provider: 'v8',
       include: ['src/features/**/[!u]*.ts', 'src/data/errors.ts'],
-      exclude: ['**/*.test.ts'],
+      // Hooks need a browser, so Playwright covers them. The [!u] glob above does not skip them on its own.
+      exclude: ['**/*.test.ts', 'src/features/**/use*.ts'],
       thresholds: { lines: 90 },
       reporter: ['text-summary'],
     },

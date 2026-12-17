@@ -26,3 +26,9 @@ dist-ssr
 coverage
 supabase/.temp
 supabase/.branches
+
+# Browser checks
+dist-e2e
+screens-out
+test-results
+playwright-report

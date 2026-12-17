@@ -49,7 +49,21 @@ One workflow, `pr.yml`. A first `changes` job reads the changed paths. Then thes
 | `e2e` | Playwright on the built site, screenshots, the screenshot comment | no change in `src/`, `e2e/` or `index.html` | 2.5 to 3 min |
 | `pr` | labels, work type paths, PR body sections, new dependency lines | never | 15 s |
 
-The wall time is the slowest job, so `e2e` sets it. The bootstrap ticket measures it. If it goes over 3 minutes, the screenshot step moves to its own parallel job.
+The wall time is the slowest job, so `e2e` sets it.
+
+## Time limits on the browser run
+
+A stuck wait fails fast with a message. It never hangs a local run or a CI job.
+
+| Limit | Value | Set in |
+|---|---|---|
+| One test | 10 s | `playwright.config.ts` |
+| One wait, click or page open | 3 s, 3 s, 5 s | `playwright.config.ts` |
+| The build and the preview server start | 30 s | `playwright.config.ts` |
+| The whole Playwright run | 120 s | `playwright.config.ts` |
+| A hard stop on the process | 150 s | `scripts/check-e2e.mjs` |
+
+`node scripts/check.mjs --e2e` adds 2 `Speed` rows to the table. One row fails when a test takes over 3 s. The other row fails when the run takes over 60 s locally, or over `E2E_BUDGET_S` seconds in CI. The reporter is `list`, never `html`, because the html reporter waits for Ctrl+C after a failure. The bootstrap ticket measures it. If it goes over 3 minutes, the screenshot step moves to its own parallel job.
 
 ## Screenshots on every PR
 
