@@ -106,7 +106,7 @@ User-facing text follows H12 in `CLAUDE.md`.
 
 ## Loading, empty and error states
 
-- **F31.** Each part that shows a state has a `data-part` attribute: `loading`, `empty`, `error-box`. `e2e/states.ts` lists every route in `src/app/routes.ts` with its states. Each route shows `loading`, `error-box` and `filled`. Each route with a list also shows `empty`.
+- **F31.** Each part that shows a state has a `data-part` attribute: `loading`, `empty`, `error-box`. `e2e/states.ts` lists every route in `src/app/routes.ts` with its named states. Each route shows `error-box` and `filled`. A route that calls the server on open also shows `loading`. Each route with a list also shows `empty`. A state that only shows after a person types or taps lists those `steps`, and its sign-in calls get fake `auth` replies.
 - **F32.** With the network off, the status screen shows the saved stage, "updated X min ago" and an `ErrorBox`.
 
 ## Mobile first

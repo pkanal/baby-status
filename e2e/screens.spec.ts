@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { openState, supabaseUrl, type ScreenState, type StateName, type States } from './harness'
+import { kindOf, openState, supabaseUrl, type StateKind, type States } from './harness'
 import { focusRing, narrowFullButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'
 import { states } from './states'
 
@@ -9,16 +9,16 @@ import { states } from './states'
 const shots = 'screens-out'
 const built = 'dist-e2e'
 
-const marker: Record<StateName, string> = {
+const marker: Record<StateKind, string> = {
   loading: '[data-part="loading"]',
   error: '[data-part="error-box"]',
   empty: '[data-part="empty"]',
   filled: '',
 }
 
-async function waitForState(page: Page, name: StateName, ready: string | undefined) {
-  if (name !== 'filled') {
-    await expect(page.locator(marker[name]).first(), `F31: the ${name} state shows ${marker[name]}`).toBeVisible()
+async function waitForState(page: Page, kind: StateKind, ready: string | undefined) {
+  if (kind !== 'filled') {
+    await expect(page.locator(marker[kind]).first(), `F31: the ${kind} state shows ${marker[kind]}`).toBeVisible()
     return
   }
   await expect(page.getByText(ready ?? '').first(), `F31: the filled state shows "${ready}"`).toBeVisible()
@@ -38,18 +38,14 @@ async function checkDialog(page: Page, opener: string) {
 const all: States = states
 
 for (const [route, entry] of Object.entries(all)) {
-  const list: [StateName, ScreenState | undefined][] = [
-    ['loading', entry.states.loading],
-    ['error', entry.states.error],
-    ['filled', entry.states.filled],
-    ['empty', entry.states.empty],
-  ]
-  for (const [name, state] of list) {
-    if (state === undefined) continue
+  for (const [name, state] of Object.entries(entry.states)) {
+    // route-coverage.test.ts fails a state with no kind, so this skip never hides one.
+    const kind = kindOf(name, state)
+    if (kind === undefined) continue
     test(`${route} ${name}`, async ({ page }, info) => {
       const theme = info.project.name
       const opened = await openState(page, entry.hash, state)
-      await waitForState(page, name, name === 'filled' ? entry.states.filled.ready : undefined)
+      await waitForState(page, kind, state.ready)
 
       // F18: the theme script set data-theme from the phone setting, and it follows a change.
       await expect.soft(page.locator('html'), 'F18: data-theme matches the phone setting').toHaveAttribute('data-theme', theme)

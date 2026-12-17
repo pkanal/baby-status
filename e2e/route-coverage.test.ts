@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { routes } from '@/app/routes'
 import { fixtureNames } from './fixtures/names'
-import type { States } from './harness'
+import { kindOf, type States } from './harness'
 import { states } from './states'
 
 const names: readonly string[] = fixtureNames
@@ -12,13 +12,22 @@ test('F31: every route in src/app/routes.ts has an entry in e2e/states.ts', () =
   expect(missing, 'add these routes to e2e/states.ts').toEqual([])
 })
 
-test('F31: each entry opens its route and has loading, error and filled, and empty for a list', () => {
+test('F31: each entry opens its route and shows error and filled, loading if it loads, and empty for a list', () => {
   const problems = Object.entries(all).flatMap(([key, entry]) => {
     const route: { href: string } | undefined = Object.hasOwn(routes, key) ? routes[key as keyof typeof routes] : undefined
     const out: string[] = []
     if (route === undefined) out.push(`${key} is not in routes.ts`)
     else if (!entry.hash.startsWith(route.href)) out.push(`${key} opens ${entry.hash}, not ${route.href}`)
-    if (entry.list && entry.states.empty === undefined) out.push(`${key} has a list but no empty state`)
+    const shown = new Set<string>()
+    for (const [name, state] of Object.entries(entry.states)) {
+      const kind = kindOf(name, state)
+      if (kind === undefined) out.push(`${key}: ${name} needs shows: loading, error, empty or filled`)
+      else shown.add(kind)
+      if (kind === 'filled' && (state.ready ?? '') === '') out.push(`${key}: ${name} is filled, so it needs ready text`)
+      if (name.includes('.')) out.push(`${key}: ${name} has a dot, which breaks the screenshot file name`)
+    }
+    const needs = ['error', 'filled', ...(entry.loads === false ? [] : ['loading']), ...(entry.list ? ['empty'] : [])]
+    for (const kind of needs) if (!shown.has(kind)) out.push(`${key} has no ${kind} state`)
     return out
   })
   expect(problems).toEqual([])
