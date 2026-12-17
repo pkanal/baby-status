@@ -35,6 +35,11 @@ npm run db:types    # regenerate src/data/database.types.ts
 ## Ticket process
 
 1. One GitHub issue is one ticket. Work only on what the issue asks.
+   - The issue follows `.github/ISSUE_TEMPLATE/ticket.md`. The top part is for people, in at most 150 words: "What and why", "Screens", "Done when" and "Out of scope".
+   - "Screens" shows the design images for the screens and states that the issue builds. A tooling issue says "No screens:" and a reason.
+   - One collapsed "Agent notes" block at the end holds "Steps", "Screen specs", "Data and functions", "Tests" and "Docs to read".
+   - "Screen specs" gives, for each screen: the route, the parts from `src/ui/` from top to bottom with their variants, the layout part that holds each one, the exact text, and each state with its `e2e/states.ts` entry.
+   - The design images are the target. If the code cannot match an image with the existing parts, say so in the PR.
 2. Each issue and each PR has exactly one type label: `tooling` or `feature`. `docs/code-structure.md` lists the paths of each type.
 3. If a ticket needs both types, split it. Open the `tooling` PR first, for example a new part or a new tool. After it merges, open the `feature` PR from the newest `main`.
 4. One branch per PR, named `<issue-number>-<short-slug>`, cut from the newest `main`.

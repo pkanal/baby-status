@@ -26,7 +26,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
-│   ├── ISSUE_TEMPLATE/ticket.md   type (tooling or feature), What, Done when, Out of scope
+│   ├── ISSUE_TEMPLATE/ticket.md   people part (What and why, Screens, Done when, Out of scope), then Agent notes
 │   └── pull_request_template.md   people part (What changed, Screenshots, How to test), then Agent notes
 ├── docs/
 │   ├── architecture.md            data model, SQL functions, roles, sign-in, refresh rule
