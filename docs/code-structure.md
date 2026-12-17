@@ -23,15 +23,16 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY (empty)
 ├── .github/
 │   ├── workflows/pr.yml           jobs changes, rules, sql, e2e, pr (see docs/checks.md)
-│   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
+│   ├── workflows/deploy.yml       on merge to main: test site, then production site, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
-│   ├── workflows/ping.yml         daily ping() so the free project does not pause
+│   ├── workflows/ping.yml         daily ping() on each project so a free project does not pause
 │   ├── ISSUE_TEMPLATE/ticket.md   people part (What and why, Screens, Done when, Out of scope), then Agent notes
 │   └── pull_request_template.md   people part (What changed, Screenshots, How to test), then Agent notes
 ├── docs/
 │   ├── architecture.md            data model, SQL functions, roles, sign-in, refresh rule
 │   ├── code-structure.md          this file
 │   ├── frontend.md                front-end rules F1 to F51, themes, page load
+│   ├── deployment.md              the test and production sites, deploy order, launch day
 │   └── checks.md                  the check for every rule, CI jobs, auto-approval
 ├── rules/                         one ast-grep rule per file, named by rule id: F5-no-style-prop.yml
 ├── e2e/

@@ -12,6 +12,7 @@ Docs in the repo:
 - `docs/code-structure.md`: repo tree, layers, shared parts, SQL layout, work types, speed.
 - `docs/frontend.md`: front-end rules F1 to F51, themes, page load budgets.
 - `docs/checks.md`: the check for every rule, the `rules` CI job, the path to auto-approval.
+- `docs/deployment.md`: the test and production sites, the deploy order, launch day.
 
 If a doc and the code disagree, stop and say so in the PR. Do not guess.
 
@@ -67,7 +68,7 @@ Each rule is pass or fail. `docs/checks.md` names the check for each one.
 - **H7.** Internal helpers (role checks, `log_event`) live in the `private` schema. The API does not expose it.
 - **H8.** Every table has row level security on and no policies. `anon` and `authenticated` have no table privileges.
 - **H9.** No secrets and no personal details in code, tests, fixtures, seeds, commits or issues. Emails use `example.com`. Names come from `e2e/fixtures/names.ts` and `supabase/seed.sql`, which hold made-up names only.
-- **H10.** No Supabase URL or key in the code. They come from `import.meta.env`, set from repository variables.
+- **H10.** No Supabase URL or key in the code. They come from `import.meta.env`, set from the variables of each site's GitHub environment.
 - **H11.** A new dependency has one line in the "New dependencies" section of the PR's Agent notes, with a reason.
 - **H12.** User-facing text: each sentence has at most 20 words, and no word from `scripts/banned-words.txt`. Use active voice and common words.
 - **H13.** Telemetry goes only through `track()` in `src/lib/track.ts` and `private.log_event` in SQL. Event fields are numbers, booleans or fixed string values. Events never hold emails, names, note text, ids, the link secret, codes or tokens.

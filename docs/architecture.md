@@ -32,7 +32,7 @@ Terms used in this doc:
 | App type | A website that people can add to the home screen (PWA) | $0 |
 | Front end | Vite + React + TypeScript + Tailwind v4, with neobrutalism.dev components (MIT license). No Next.js. | $0 |
 | Hosting | GitHub Pages on a public repo. A GitHub Actions workflow builds the page. Hash routes, so page links work on GitHub Pages. Vite `base` is the repo subpath. | $0 |
-| Build variables | The Supabase URL and public key come from GitHub repository variables at build time. The code holds no URL, no key and no personal details. | $0 |
+| Build variables | The Supabase URL and public key come from GitHub environment variables at build time, one environment for each site (`docs/deployment.md`). The code holds no URL, no key and no personal details. | $0 |
 | Data and checks | Supabase Postgres. Row level security is on, and the browser cannot read any table directly. All reads and writes go through SQL functions. | $0 |
 | Sign-in | Supabase email sign-in with a 6-digit code. Free Gmail SMTP sends the codes. | $0 |
 | Access | One shared link. A person opens it, signs in with their email, and types their name. | $0 |
@@ -50,25 +50,27 @@ Accounts each family needs, all on a personal email:
 2. A free Supabase account. Watch for a card prompt at signup.
 3. A new Gmail account for the page, with 2-Step Verification and an app password.
 
-Keep-awake: a free GitHub Actions job calls `ping()` once a day, so the project does not pause after 1 week of low use. The job stays in the first version.
+Keep-awake: a free GitHub Actions job calls `ping()` once a day on each project, so a project does not pause after 1 week of low use. The job stays in the first version.
 
 ## Set up your own copy
 
 These are the steps another family follows, in order. This text also goes into the repo README.
 
+Your copy has 2 sites, each with its own Supabase project. You test on the test site. The production site stays empty until launch day. `docs/deployment.md` explains both sites and the deploy order.
+
 1. On GitHub, open the public repo and click "Use this template". Make a new public repo. A template copy is not a fork, so its scheduled jobs run.
-2. Make a free Supabase project.
-3. In the new repo, add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`.
-4. Do the "Email setup" steps in Gmail and the Supabase dashboard.
+2. Do "Set up the test site" in `docs/deployment.md`. It makes the test repo, the `test` environment, the deploy key and the test Supabase project.
+3. In the new repo, add the repository secret `SUPABASE_ACCESS_TOKEN`.
+4. Do the "Email setup" steps in Gmail and the test project's Supabase dashboard.
 5. In the repo settings, set Pages to deploy from GitHub Actions.
-6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, builds the page and deploys it. After this, each merge to `main` runs it again.
-7. Open your Pages URL at once and sign in. You become the first parent. Do not share the URL before this step.
+6. In the Actions tab, run the "Deploy" workflow. It applies the schema to the test project and deploys the test site. The production jobs skip. After this, each merge to `main` runs it again.
+7. On launch day, do "Launch day" in `docs/deployment.md`. Open the production site at once and sign in. You become the first parent. Do not share the URL before this step.
 8. Follow the setup screens: page name, due date, stages, admins. Copy the shared link and send it to your guests.
 
 ## Code rules
 
 - No personal details in the repo: no names, emails, dates, places or photos. Examples in code use `example.com` and made-up names.
-- No hard-coded Supabase URL or key. The build reads them from `import.meta.env`, and the Deploy workflow sets them from repository variables.
+- No hard-coded Supabase URL or key. The build reads them from `import.meta.env`, and the Deploy workflow sets them from the variables of each site's GitHub environment.
 - Commits use the GitHub noreply email.
 - A check runs before each push and looks for emails, keys and Supabase URLs in the code.
 
@@ -361,7 +363,7 @@ Common fields on every event: `name`, `role`, `app_version`, `installed`. Never 
 1. Make a new Gmail account for the page. Turn on 2-Step Verification and make an app password.
 2. In Supabase, set custom SMTP to `smtp.gmail.com`, port 587, with the app password.
 3. In both the "Magic link or OTP" and "Confirm sign up" templates, show only `{{ .Token }}`. Remove the link. If a link stays, people can still click it.
-4. Set the Site URL to the exact GitHub Pages URL.
+4. Set the Site URL to the exact URL of the project's own site. Add the same URL as a redirect URL.
 5. Set **Authentication > Rate Limits > "Rate limit for sending emails"** to 60 an hour.
 
 Email limits:
@@ -378,7 +380,7 @@ Email limits:
 - `check_email` runs in the page. A person who calls the Supabase sign-in API directly skips it. The 60 emails an hour limit still caps that.
 - No one can remove or demote the last parent. `set_role` and `remove_person` both check it.
 - Helpers can remove only guests. Only a parent can make a parent, or remove or demote a helper or a parent. A restored person comes back as a guest, so a restore never gives admin access.
-- Setup claim: the primary key on `page.id` lets only one person become the first parent. After that, `claim_setup` always refuses. The risk is a stranger who opens a new copy's URL before the family does. The owner accepts this risk, because the app is unknown for now. So there is no GitHub secret and no first-parent email check. The family signs in right after the first deploy (step 7 of "Set up your own copy").
+- Setup claim: the primary key on `page.id` lets only one person become the first parent. After that, `claim_setup` always refuses. The risk is a stranger who opens a new copy's URL before the family does. The owner accepts this risk, because the app is unknown for now. So there is no GitHub secret and no first-parent email check. The family signs in right after the first production deploy (step 7 of "Set up your own copy"). Nobody tests on the production database, because the test site has its own database.
 - Sign-up rate limit: each new person needs a new email code. So the Supabase email limit (60 an hour) and the Gmail limit (500 a day) cap new sign-ups. `join` adds at most one row for each signed-in user.
 - Note rate limit: each person can post 10 notes an hour, up to 500 characters each.
 - Egress: the "Refresh rule" keeps each 30-second check to a few dozen bytes.
