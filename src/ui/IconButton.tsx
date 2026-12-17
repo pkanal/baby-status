@@ -17,7 +17,7 @@ export function IconButton({ label, icon, onClick, disabled }: IconButtonProps) 
       aria-label={label}
       onClick={onClick}
       disabled={disabled}
-      className="size-icon-button [&_svg]:size-5"
+      className="size-icon-button h-icon-button text-lg"
     >
       {icon}
     </Button>

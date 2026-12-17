@@ -143,7 +143,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line | Label, Textarea | Status (note with the next stage) |
-| `CodeField` | 6-digit code boxes | Input OTP | SignInSteps |
+| `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
 | `StageNote` | "Note from {by}" and the note in quotes | Card | Status |
 | `StageList` | "Stage 2 of 4", progress bar, the stage list with check marks | Progress | Status |
