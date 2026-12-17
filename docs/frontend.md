@@ -1,6 +1,6 @@
 # Front-end rules
 
-These rules cover all code in `src/`. Each rule has an id, F1 to F51. Each rule is pass or fail, and `docs/checks.md` names the check for each one. Only 2 rules need a person to read the diff: F4 and F39.
+These rules cover all code in `src/`. Each rule has an id, F1 to F54. Each rule is pass or fail, and `docs/checks.md` names the check for each one. Only 3 rules need a person to read the diff: F4, F39 and F52. A person also reads the composition half of F53.
 
 Terms:
 
@@ -17,6 +17,9 @@ Terms:
 - **F2.** A part gets data only through props and reports only through callbacks, for example `onConfirm`. A part imports nothing from `src/features/`, `src/data/`, `src/screens/`, `src/app/` or `src/lib/track.ts`.
 - **F3.** A part has no `boolean` props, except `disabled`, `open`, `pending`, `required` and `invalid`. A look is a `variant` prop with up to 3 named values.
 - **F4.** No prop drilling past 2 levels. If a value passes through 2 components that do not use it, pass a composed child instead, or call the hook nearer the use.
+- **F52.** One part for each kind of thing. A new look of an existing kind is a variant of that part, not a new part. v1 has one `Button`, one card (`Panel`), one box (`Callout`), one field frame (`FieldFrame`) and one `Emoji`. Before you add a part, read the parts table in `docs/code-structure.md` (H15).
+- **F53.** Parts compose. Content goes in as children or as a slot prop, for example `<Button><Emoji>➕</Emoji> Add</Button>` or `action={<Button>…</Button>}`. Do not add a prop for each kind of content, such as `emoji` on a button. Every emoji in `src/ui/` goes through the `Emoji` part, so `aria-hidden` appears only in `Emoji.tsx`.
+- **F54.** A part builds on the shared part of its kind, not on the base file. Only `Panel` and `StageCard` import the Card base file. Only `Callout` imports the Alert base file. Only `FieldFrame` imports the Label base file. F12 does the same for the Button base file.
 
 ## Styling
 

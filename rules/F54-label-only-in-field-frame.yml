@@ -1,0 +1,11 @@
+id: F54-label-only-in-field-frame
+message: "F54: only FieldFrame imports the Label base file. Build a field on FieldFrame."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/ui/FieldFrame.tsx", "src/components/ui/**"]
+rule:
+  kind: import_statement
+  has:
+    kind: string
+    regex: components/ui/label['"]

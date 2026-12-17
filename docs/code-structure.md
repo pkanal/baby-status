@@ -31,7 +31,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── docs/
 │   ├── architecture.md            data model, SQL functions, roles, sign-in, refresh rule
 │   ├── code-structure.md          this file
-│   ├── frontend.md                front-end rules F1 to F51, themes, page load
+│   ├── frontend.md                front-end rules F1 to F54, themes, page load
 │   └── checks.md                  the check for every rule, CI jobs, auto-approval
 ├── rules/                         one ast-grep rule per file, named by rule id: F5-no-style-prop.yml
 ├── e2e/
@@ -285,7 +285,7 @@ Budgets. The owner approved these numbers on 2026-12-16. A PR that misses one sa
 
 ## Review checklist
 
-The checklist is the rule table in `docs/checks.md`, one row per rule: 76 rules. 68 have a fully deterministic check, and 4 have a partly deterministic check. 4 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling) and F39 (color alone). A reviewer reads those 4 rules, plus the human half of the 4 partly checked rules (H9, H11, H12, H13). CI checks the rest.
+The checklist is the rule table in `docs/checks.md`, one row per rule: 79 rules. 69 have a fully deterministic check, and 5 have a partly deterministic check. 5 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling), F39 (color alone) and F52 (one part per kind). A reviewer reads those 5 rules, plus the human half of the 5 partly checked rules (H9, H11, H12, H13, F53). CI checks the rest.
 
 ## Path to automated reviews
 

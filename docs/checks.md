@@ -2,7 +2,7 @@
 
 How CI checks each rule in `CLAUDE.md` (H, P, S) and `docs/frontend.md` (F). A **deterministic** check gives the same result on the same code every time, with no person in the loop.
 
-Count: 76 rules. 68 have a fully deterministic check. 4 have a partly deterministic check. 4 are reviewer only.
+Count: 79 rules. 69 have a fully deterministic check. 5 have a partly deterministic check. 5 are reviewer only.
 
 ## Tools
 
@@ -133,6 +133,9 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | F2 | Import ban | oxlint | A part that imports `features`, `data`, `screens`, `app` or `track` | yes |
 | F3 | Prop type pattern | ast-grep | A `boolean` prop on a part outside the allow-list | yes |
 | F4 | None | reviewer | Prop drilling past 2 levels | no |
+| F52 | None | reviewer | A new part for a look that a variant of an existing part can give | no |
+| F53 | Attribute ban | ast-grep | `aria-hidden` in `src/ui/` outside `Emoji.tsx`. A person reads whether content goes in as children. | partly |
+| F54 | Import ban | ast-grep | The Card, Alert or Label base file imported outside its shared part | yes |
 | F5 | JSX attribute ban | ast-grep | `style=` in `src/` | yes |
 | F6 | JSX attribute ban | ast-grep | `className` in `src/screens/`, `src/features/`, `src/app/` | yes |
 | F7 | Prop type pattern | ast-grep | `className` in a part's props | yes |
@@ -183,19 +186,21 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 
 ## What a person still reads
 
-Reviewer only, 4 rules. Each one needs judgment:
+Reviewer only, 5 rules. Each one needs judgment:
 
 1. **H15.** A new part is needed, and no existing part does the job.
 2. **P4.** The PR does what the issue asks, and nothing more.
 3. **F4.** No prop drilling past 2 levels.
 4. **F39.** Color never carries meaning alone.
+5. **F52.** A new look is a variant of an existing part, not a new part.
 
-Partly deterministic, 4 rules. CI catches the clear cases, and a person reads the rest:
+Partly deterministic, 5 rules. CI catches the clear cases, and a person reads the rest:
 
 1. **H9.** The regex finds emails, phones and keys. A person still reads new text for real names, places and dates.
 2. **H11.** CI finds a new package with no line. A person reads whether the reason is good.
 3. **H12.** CI finds long sentences and banned words. A person reads whether the text is clear.
 4. **H13.** Types block personal fields in `track()`. A person reads the values that SQL passes to `private.log_event`.
+5. **F53.** CI finds `aria-hidden` outside `Emoji.tsx`. A person reads whether new content goes in as children, not as a new prop.
 
 ## Path to auto-approval
 
