@@ -8,7 +8,7 @@ type PersonCardProps = {
   email: string
   /** When the person joined, for example "Joined 2 days ago". */
   joined: string
-  /** `SmallButton`s in a row. */
+  /** `Button`s with `width="fit"` or `"fill"`, in a row. */
   actions?: ReactNode
   /** Why an action is off, for example for the last parent. */
   reason?: string

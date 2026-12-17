@@ -21,9 +21,9 @@ export function smallInputText(page: Page): Promise<string[]> {
   )
 }
 
-/** F35: every BigButton that is narrower than the content box of its container. */
-export function narrowBigButtons(page: Page): Promise<string[]> {
-  return page.locator('[data-part="big-button"]:visible').evaluateAll((els) =>
+/** F35: every full-width Button that is narrower than the content box of its container. */
+export function narrowFullButtons(page: Page): Promise<string[]> {
+  return page.locator('[data-part="button"][data-width="full"]:visible').evaluateAll((els) =>
     els.flatMap((el) => {
       const parent = el.parentElement
       if (parent === null) return []

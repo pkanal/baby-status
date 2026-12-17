@@ -163,7 +163,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | F32 | Offline run | Playwright | No saved stage, or no `ErrorBox`, with the network off | yes |
 | F33 | Box sizes | Playwright | A button, link or input under 44 by 44 px | yes |
 | F34 | `scrollWidth` at 320 px | Playwright | Sideways scroll | yes |
-| F35 | Box widths | Playwright | A `BigButton` narrower than its container | yes |
+| F35 | Box widths | Playwright | A full-width `Button` narrower than its container | yes |
 | F36 | axe scan per state and theme | Playwright with axe | Missing labels and names, bad `aria`, contrast under 4.5 to 1 | yes |
 | F37 | Tab through, dialog open and close | Playwright | No focus ring. Focus not moved into a dialog or not given back. | yes |
 | F38 | Attribute | Playwright | No `aria-live="polite"` on the stage card | yes |

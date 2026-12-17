@@ -1,5 +1,5 @@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { BigButton } from './BigButton'
+import { Button } from './Button'
 
 type ErrorBoxProps = {
   title?: string
@@ -16,9 +16,9 @@ export function ErrorBox({ title, text, onRetry, retryLabel = 'Try again' }: Err
       <AlertDescription className="text-base">{text}</AlertDescription>
       {onRetry !== undefined && (
         <div className="mt-2 flex w-full flex-col">
-          <BigButton variant="neutral" onClick={onRetry}>
+          <Button variant="neutral" onClick={onRetry}>
             {retryLabel}
-          </BigButton>
+          </Button>
         </div>
       )}
     </Alert>

@@ -29,7 +29,7 @@ Screens say what to show. Parts decide how it looks. Themes decide the colors.
 - **F9.** No arbitrary values such as `w-[37px]` in `src/ui/`. Base files are exempt. A new size goes in `src/themes/tokens.css` as a token.
 - **F10.** The only CSS files are `src/index.css` and the files in `src/themes/`. `@font-face` appears only in those files.
 - **F11.** Keep the neobrutalism look: 2 px borders, flat hard shadows, bold headings. No gradient, blur or soft shadow classes: `bg-linear-*`, `bg-gradient-*`, `blur-*`, `backdrop-blur-*`, `drop-shadow-*`, `shadow-sm` to `shadow-2xl`.
-- **F12.** Only `BigButton`, `SmallButton` and `IconButton` import the base Button, and all 3 pass `variant="noShadow"`. On phones, the hover move of the other variants sticks after a tap.
+- **F12.** Only the `Button` part imports the base Button, and it passes `variant="noShadow"`. On phones, the hover move of the other variants sticks after a tap.
 - **F13.** Every input and textarea has a computed font size of at least 16 px. Smaller input text makes iPhone zoom in.
 
 ## Themes
@@ -110,7 +110,7 @@ User-facing text follows H12 in `CLAUDE.md`.
 
 - **F33.** At 390 by 844 px, every button, link and input is at least 44 by 44 px.
 - **F34.** At 320 px wide, no screen scrolls sideways.
-- **F35.** Each `BigButton` is as wide as its container.
+- **F35.** Each `Button` with `width="full"` (the default) is as wide as its container.
 
 ## Accessibility
 

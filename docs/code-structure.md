@@ -137,9 +137,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
 | `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
 | `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. | layout only | SignIn, Join, Status (install help), SignInSteps (go back) |
-| `BigButton` | Full-width button, `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). | Button, `noShadow` | all screens |
-| `SmallButton` | 44 px button as wide as its text, with an optional `emoji`. `variant`: `neutral`, `main`. `fill` grows it to fill its row. | Button, `noShadow` | People, StagesStep, ParentsStep |
-| `IconButton` | 48 px square icon button. `label` is required and becomes `aria-label`. | Button, `noShadow` | StagesStep (up, down, remove) |
+| `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line | Label, Textarea | Status (note with the next stage) |

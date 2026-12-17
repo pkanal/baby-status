@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { openState, supabaseUrl, type ScreenState, type StateName, type States } from './harness'
-import { focusRing, narrowBigButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'
+import { focusRing, narrowFullButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'
 import { states } from './states'
 
 /** One PNG per route, state and theme: <route>.<state>.<theme>.png. scripts/screenshots.mjs reads them. */
@@ -65,7 +65,7 @@ for (const [route, entry] of Object.entries(all)) {
 
       expect.soft(await smallTargets(page), 'F33: buttons, links and inputs are at least 44 by 44 px').toEqual([])
       expect.soft(await smallInputText(page), 'F13: input text is at least 16 px').toEqual([])
-      expect.soft(await narrowBigButtons(page), 'F35: each BigButton fills its container').toEqual([])
+      expect.soft(await narrowFullButtons(page), 'F35: each full-width Button fills its container').toEqual([])
       expect.soft(await widthAt320(page), 'F34: no sideways scroll at 320 px').toBeLessThanOrEqual(320)
 
       const ring = await focusRing(page)

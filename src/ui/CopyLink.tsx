@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { BigButton } from './BigButton'
+import { Button } from './Button'
 
 type CopyLinkProps = {
   label: string
@@ -10,7 +10,7 @@ type CopyLinkProps = {
   /** `top` puts the hint under the label, `bottom` under the buttons. */
   hintPlace?: 'top' | 'bottom'
   buttonLabel?: string
-  /** A second action under "Copy link", for example a `BigButton`. */
+  /** A second action under "Copy link", for example a `Button`. */
   second?: ReactNode
   onCopied: (copied: boolean) => void
 }
@@ -38,7 +38,7 @@ export function CopyLink({ label, url, hint, hintPlace = 'top', buttonLabel = 'C
         </label>
         {hintPlace === 'top' && hintLine}
         <Input id={id} readOnly value={url} aria-describedby={hint !== undefined ? hintId : undefined} className="h-button text-base" />
-        <BigButton onClick={copy}>{buttonLabel}</BigButton>
+        <Button onClick={copy}>{buttonLabel}</Button>
         {second}
         {hintPlace === 'bottom' && hintLine}
       </CardContent>

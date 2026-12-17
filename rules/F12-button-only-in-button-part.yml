@@ -1,0 +1,11 @@
+id: F12-button-only-in-button-part
+message: "F12: only the Button part imports the base Button."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/ui/Button.tsx", "src/components/ui/**"]
+rule:
+  kind: import_statement
+  has:
+    kind: string
+    regex: components/ui/button
