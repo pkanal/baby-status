@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { NumberBox } from './NumberBox'
 
 type NumberedStepsProps = {
   steps: ReactNode[]
@@ -10,9 +11,7 @@ export function NumberedSteps({ steps }: NumberedStepsProps) {
     <ol className="flex flex-col gap-3">
       {steps.map((step, i) => (
         <li key={i} className="flex items-start gap-3 text-lg">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-base border-2 border-border bg-main text-base font-heading text-main-foreground">
-            {i + 1}
-          </span>
+          <NumberBox>{i + 1}</NumberBox>
           <span>{step}</span>
         </li>
       ))}

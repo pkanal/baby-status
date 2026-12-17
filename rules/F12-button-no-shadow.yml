@@ -10,7 +10,7 @@ rule:
   all:
     - has:
         field: name
-        regex: ^(Button|AlertDialogAction|AlertDialogCancel)$
+        regex: ^(BaseButton|AlertDialogAction|AlertDialogCancel)$
     - not:
         has:
           kind: jsx_attribute

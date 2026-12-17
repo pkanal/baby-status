@@ -1,0 +1,11 @@
+id: F53-emoji-through-emoji-part
+message: "F53: every emoji in a part goes through the Emoji part, so aria-hidden lives in one place. Use <Emoji>."
+severity: error
+language: tsx
+files: ["src/ui/**"]
+ignores: ["src/ui/Emoji.tsx"]
+rule:
+  kind: jsx_attribute
+  has:
+    kind: property_identifier
+    regex: ^aria-hidden$

@@ -118,9 +118,9 @@ function ToastClose({
   children,
   render = (
     <Button
-      variant="neutral"
+      variant="noShadow"
       size="icon"
-      className="size-7 border-0 bg-transparent shadow-none! hover:translate-x-0! hover:translate-y-0!"
+      className="size-tap border-0 bg-transparent text-lg text-foreground"
     />
   ),
   ...props
@@ -128,15 +128,15 @@ function ToastClose({
   return (
     <ToastPrimitive.Close
       data-slot="toast-close"
-      aria-label="Close toast"
+      aria-label="Close"
       render={render}
       className={cn(
-        "relative shrink-0 text-foreground after:absolute after:-inset-2 after:content-[''] hover:opacity-70",
+        "relative shrink-0 text-foreground hover:opacity-70",
         className,
       )}
       {...props}
     >
-      {children ?? <span aria-hidden="true">✖️</span>}
+      {children ?? <span aria-hidden="true">✕</span>}
     </ToastPrimitive.Close>
   )
 }

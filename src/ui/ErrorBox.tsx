@@ -1,22 +1,24 @@
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { BigButton } from './BigButton'
+import { Button } from './Button'
+import { Callout } from './Callout'
 
 type ErrorBoxProps = {
+  title?: string
   text: string
   onRetry?: () => void
   retryLabel?: string
 }
 
-/** An inline error with an optional "Try again". */
-export function ErrorBox({ text, onRetry, retryLabel = 'Try again' }: ErrorBoxProps) {
+/** An inline error with an optional title and an optional "Try again". It is a `danger` `Callout`. */
+export function ErrorBox({ title, text, onRetry, retryLabel = 'Try again' }: ErrorBoxProps) {
+  const retry =
+    onRetry === undefined ? undefined : (
+      <Button variant="neutral" onClick={onRetry}>
+        {retryLabel}
+      </Button>
+    )
   return (
-    <Alert variant="destructive" data-part="error-box" className="flex flex-col gap-3 p-4">
-      <AlertDescription className="text-lg">{text}</AlertDescription>
-      {onRetry !== undefined && (
-        <BigButton variant="neutral" onClick={onRetry}>
-          {retryLabel}
-        </BigButton>
-      )}
-    </Alert>
+    <Callout variant="danger" title={title} action={retry}>
+      {text}
+    </Callout>
   )
 }

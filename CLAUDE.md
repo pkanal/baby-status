@@ -10,7 +10,7 @@ Docs in the repo:
 
 - `docs/architecture.md`: data model, SQL functions, roles, sign-in, refresh rule, PWA.
 - `docs/code-structure.md`: repo tree, layers, shared parts, SQL layout, work types, speed.
-- `docs/frontend.md`: front-end rules F1 to F51, themes, page load budgets.
+- `docs/frontend.md`: front-end rules F1 to F54, themes, page load budgets.
 - `docs/checks.md`: the check for every rule, the `rules` CI job, the path to auto-approval.
 
 If a doc and the code disagree, stop and say so in the PR. Do not guess.
@@ -72,7 +72,7 @@ Each rule is pass or fail. `docs/checks.md` names the check for each one.
 - **H12.** User-facing text: each sentence has at most 20 words, and no word from `scripts/banned-words.txt`. Use active voice and common words.
 - **H13.** Telemetry goes only through `track()` in `src/lib/track.ts` and `private.log_event` in SQL. Event fields are numbers, booleans or fixed string values. Events never hold emails, names, note text, ids, the link secret, codes or tokens.
 - **H14.** Commits use the GitHub noreply email.
-- **H15.** Reuse a part in `src/ui/` before you add one. A new part needs a reason in the PR.
+- **H15.** Reuse a part in `src/ui/` before you add one. If a variant of an existing part gives the look, add the variant instead (F52). A new part needs a reason in the PR.
 
 PR rules:
 
@@ -83,12 +83,13 @@ PR rules:
 - **P5.** The PR has exactly one type label, and its files match that type. Otherwise CI fails with "Split this PR: tooling and feature changes go in separate PRs."
 - **P6.** A PR that changes `src/screens/`, `src/features/`, `src/ui/` or `src/themes/` changes at least one screenshot. If it has no visual change, the PR body says "No visual change:" and a reason. CI posts the before and after screenshots in one PR comment. Until the browser checks issue merges, the PR author takes the screenshots, pushes them to the `screenshots` branch and links them in "Screenshots".
 
-Front-end rules F1 to F51 in `docs/frontend.md` are hard rules too. The ones agents break most:
+Front-end rules F1 to F54 in `docs/frontend.md` are hard rules too. The ones agents break most:
 
 - No `style=` in `src/`. No `className` in `src/screens/`, `src/features/` or `src/app/`. Screens compose parts only (F5, F6).
 - Colors come from theme tokens only. No `dark:` classes. A new theme is one file in `src/themes/` (F8, F14, F16).
 - The 30-second refresh calls only `check_status()`, and only while the tab is visible (F24).
 - The service worker never caches Supabase calls (F43).
+- One part for each kind of thing. A new look is a variant, and content goes in as children: one `Button`, `Panel` for every card, `Callout` for every box, `FieldFrame` for every field, `Emoji` for every emoji (F52 to F54).
 
 ## Speed
 

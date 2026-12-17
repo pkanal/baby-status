@@ -1,6 +1,6 @@
 # Front-end rules
 
-These rules cover all code in `src/`. Each rule has an id, F1 to F51. Each rule is pass or fail, and `docs/checks.md` names the check for each one. Only 2 rules need a person to read the diff: F4 and F39.
+These rules cover all code in `src/`. Each rule has an id, F1 to F54. Each rule is pass or fail, and `docs/checks.md` names the check for each one. Only 3 rules need a person to read the diff: F4, F39 and F52. A person also reads the composition half of F53.
 
 Terms:
 
@@ -17,6 +17,9 @@ Terms:
 - **F2.** A part gets data only through props and reports only through callbacks, for example `onConfirm`. A part imports nothing from `src/features/`, `src/data/`, `src/screens/`, `src/app/` or `src/lib/track.ts`.
 - **F3.** A part has no `boolean` props, except `disabled`, `open`, `pending`, `required` and `invalid`. A look is a `variant` prop with up to 3 named values.
 - **F4.** No prop drilling past 2 levels. If a value passes through 2 components that do not use it, pass a composed child instead, or call the hook nearer the use.
+- **F52.** One part for each kind of thing. A new look of an existing kind is a variant of that part, not a new part. v1 has one `Button`, one card (`Panel`), one box (`Callout`), one field frame (`FieldFrame`) and one `Emoji`. Before you add a part, read the parts table in `docs/code-structure.md` (H15).
+- **F53.** Parts compose. Content goes in as children or as a slot prop, for example `<Button><Emoji>➕</Emoji> Add</Button>` or `action={<Button>…</Button>}`. Do not add a prop for each kind of content, such as `emoji` on a button. Every emoji in `src/ui/` goes through the `Emoji` part, so `aria-hidden` appears only in `Emoji.tsx`.
+- **F54.** A part builds on the shared part of its kind, not on the base file. Only `Panel` and `StageCard` import the Card base file. Only `Callout` imports the Alert base file. Only `FieldFrame` imports the Label base file. F12 does the same for the Button base file.
 
 ## Styling
 
@@ -29,7 +32,7 @@ Screens say what to show. Parts decide how it looks. Themes decide the colors.
 - **F9.** No arbitrary values such as `w-[37px]` in `src/ui/`. Base files are exempt. A new size goes in `src/themes/tokens.css` as a token.
 - **F10.** The only CSS files are `src/index.css` and the files in `src/themes/`. `@font-face` appears only in those files.
 - **F11.** Keep the neobrutalism look: 2 px borders, flat hard shadows, bold headings. No gradient, blur or soft shadow classes: `bg-linear-*`, `bg-gradient-*`, `blur-*`, `backdrop-blur-*`, `drop-shadow-*`, `shadow-sm` to `shadow-2xl`.
-- **F12.** Only `BigButton` and `IconButton` import the base Button, and both pass `variant="noShadow"`. On phones, the hover move of the other variants sticks after a tap.
+- **F12.** Only the `Button` part imports the base Button, and it passes `variant="noShadow"`. On phones, the hover move of the other variants sticks after a tap.
 - **F13.** Every input and textarea has a computed font size of at least 16 px. Smaller input text makes iPhone zoom in.
 
 ## Themes
@@ -81,6 +84,8 @@ Add a theme:
 
 Dark themes need extra care. Black borders and black shadows disappear on a dark page, so `--border` and `--shadow-color` are light in `dark.css`. `--main` with `--main-foreground`, `--danger` and `--celebrate` each need 4.5 to 1 contrast. `--overlay` stays darker than the page.
 
+`themes.test.ts` checks these pairs in every theme. Placeholder text in the base input and textarea needs 4.5 to 1 on `--secondary-background`. `--main` needs 3 to 1 on `--background` and on `--secondary-background`, because the progress bar and the current menu item are not text. `--main-foreground` needs 4.5 to 1 on `--main`. A part that sets `bg-main` behind text also sets `text-main-foreground`.
+
 ## State and data
 
 - **F21.** Only `src/data/rpc.ts` and `src/lib/track.ts` call `fetch`. `@supabase/supabase-js` is not a dependency.
@@ -92,7 +97,7 @@ Dark themes need extra care. Black borders and black shadows disappear on a dark
 
 ## Forms
 
-- **F27.** No `<input>`, `<textarea>` or `<select>` outside `src/ui/` and `src/components/ui/`. Only `Field`, `CodeField` and `CopyLink` import the base Input, Textarea or Input OTP.
+- **F27.** No `<input>`, `<textarea>` or `<select>` outside `src/ui/` and `src/components/ui/`. Only `Field`, `TextAreaField`, `CodeField` and `CopyLink` import the base Input, Textarea or Input OTP.
 - **F28.** `Field` requires `label`, `type` and `autoComplete` props. TypeScript fails without them.
 - **F29.** Screens and hooks never show `error.message`. They show `errorText(code)` from `src/data/errors.ts`.
 - **F30.** While a form sends, its submit button is disabled. A double tap sends one request.
@@ -108,7 +113,7 @@ User-facing text follows H12 in `CLAUDE.md`.
 
 - **F33.** At 390 by 844 px, every button, link and input is at least 44 by 44 px.
 - **F34.** At 320 px wide, no screen scrolls sideways.
-- **F35.** Each `BigButton` is as wide as its container.
+- **F35.** Each `Button` with `width="full"` (the default) is as wide as its container.
 
 ## Accessibility
 

@@ -1,0 +1,46 @@
+import { useId } from 'react'
+import { Textarea } from '@/components/ui/textarea'
+import { FieldFrame } from './FieldFrame'
+import { describedBy } from './fieldIds'
+
+type TextAreaFieldProps = {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  /** Shows above the text box. */
+  hint?: string
+  placeholder?: string
+  /** The browser stops typing at this length. */
+  maxLength?: number
+  /** Shows a counter, for example "12 / 200 characters". */
+  max?: number
+  error?: string
+  disabled?: boolean
+}
+
+/** A label, an optional hint, a text box for a few lines, an optional counter and an error line. */
+export function TextAreaField({ label, value, onChange, hint, placeholder, maxLength, max, error, disabled }: TextAreaFieldProps) {
+  const id = useId()
+  const countId = `${id}-count`
+  const over = max !== undefined && value.length > max
+  return (
+    <FieldFrame id={id} label={label} hint={hint} hintPlace="above" error={error}>
+      <Textarea
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        disabled={disabled}
+        aria-invalid={error !== undefined || over ? true : undefined}
+        aria-describedby={describedBy(id, { hint, error, extra: max !== undefined ? [countId] : [] })}
+        className="min-h-24 text-lg"
+      />
+      {max !== undefined && (
+        <p id={countId} className={over ? 'text-base font-heading' : 'text-base'}>
+          {value.length} / {max} characters{over ? ', too long' : ''}
+        </p>
+      )}
+    </FieldFrame>
+  )
+}

@@ -31,7 +31,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── docs/
 │   ├── architecture.md            data model, SQL functions, roles, sign-in, refresh rule
 │   ├── code-structure.md          this file
-│   ├── frontend.md                front-end rules F1 to F51, themes, page load
+│   ├── frontend.md                front-end rules F1 to F54, themes, page load
 │   └── checks.md                  the check for every rule, CI jobs, auto-approval
 ├── rules/                         one ast-grep rule per file, named by rule id: F5-no-style-prop.yml
 ├── e2e/
@@ -129,29 +129,38 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 
 | Part | What it is | Built on | Used by |
 |---|---|---|---|
-| `Page` | Page frame at phone width, with title and optional subtitle | layout only | all screens |
+| `Page` | Page frame at phone width. Optional `title`, `subtitle` and a `top` slot above the title. `variant`: `phone`, `center` (content centered top to bottom). | layout only | all screens |
+| `Panel` | The one card: a column of content on the card background. `size`: `md`, `sm`. `gap`: `md` (16 px), `sm` (8 px). `align`: `start`, `center`. `Notice`, `Empty`, `StageNote`, `PersonCard`, `CopyLink` and `Loading` are built on it. | Card | Setup, People, SignInSteps, Status (admin) |
+| `Emoji` | An emoji with `aria-hidden`. `size`: `inline` (in text or a button), `lg`, `xl` (on its own line). Every emoji in the parts goes through it. | layout only | Join (welcome), SignIn (welcome back), buttons, Notice, StageCard, StageList |
 | `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
 | `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
-| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall | layout only | SignIn, Join, Status (install help) |
-| `BigButton` | Full-width 56 px button, `variant`: `main`, `neutral` | Button, `noShadow` | all screens |
-| `IconButton` | 48 px square icon button. `label` is required and becomes `aria-label`. | Button, `noShadow` | StagesStep (up, down, remove) |
-| `Tag` | Small label: a role, "New", "Not joined yet" | Badge | People, ParentsStep, StageCard |
-| `Field` | Label, input, hint, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
-| `CodeField` | 6-digit code boxes | Input OTP | SignInSteps |
-| `StageCard` | The current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage uses `--celebrate`. | Card, Tag | Status |
-| `StageList` | "Stage 2 of 4", progress bar, the stage list with check marks | Progress | Status |
-| `StepBar` | "Setup step 2 of 4" and a progress bar | Progress | Setup |
+| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. | layout only | SignIn, Join, Status (install help), SignInSteps (go back) |
+| `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
+| `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
+| `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
+| `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line | Label, Textarea | Status (note with the next stage) |
+| `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
+| `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
+| `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
+| `StageNote` | "Note from {by}" and the note in quotes | Panel | Status |
+| `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
+| `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
+| `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
 | `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
+| `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
-| `CopyLink` | The shared link in a read-only field, with "Copy link" | Card, Input, Button | DoneStep, People |
-| `Notice` | Full-page message with a title, text and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
-| `ErrorBox` | Inline error with an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
-| `Empty` | One-line empty state. `data-part="empty"`. | Card | People (only you) |
-| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. | Skeleton | Status, People |
-| `Toaster`, `notify()` | Short messages after an action | Toast | App, every write |
+| `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Panel, Input, Button | DoneStep, People |
+| `Notice` | Full-page message, centered: an optional `emoji`, a title, text, an optional bold `note` and an optional action | Panel, Emoji | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
+| `ErrorBox` | Inline error with an optional `title` and an optional "Try again". It is a `danger` `Callout`, so it has `data-part="error-box"` and uses `--danger`. | Callout, Button | all forms, Status (offline) |
+| `Callout` | A box with an optional title, text (which can hold a `TextLink`) and an optional `action`. `variant`: `info` (a tip, `role="note"`), `danger` (an error, `--danger` tokens, `role="alert"`, `data-part="error-box"`). | Alert | Join (tip), SignIn (app box), Status (page closed), ErrorBox |
+| `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Panel | People (only you) |
+| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Panel | Status, People |
+| `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
+| `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
+| `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
 Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:
 
@@ -161,7 +170,7 @@ Mockup styles that no v1 part covers yet. Add each part with the feature that ne
 - Role picker tabs: a `RoleTabs` part, with helpers and roles.
 - The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
 
-Base files for v1: button, card, input, label, input-otp, badge, progress, alert, alert-dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
+Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
 
 ## The data module
 
@@ -276,7 +285,7 @@ Budgets. The owner approved these numbers on 2026-12-16. A PR that misses one sa
 
 ## Review checklist
 
-The checklist is the rule table in `docs/checks.md`, one row per rule: 76 rules. 68 have a fully deterministic check, and 4 have a partly deterministic check. 4 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling) and F39 (color alone). A reviewer reads those 4 rules, plus the human half of the 4 partly checked rules (H9, H11, H12, H13). CI checks the rest.
+The checklist is the rule table in `docs/checks.md`, one row per rule: 79 rules. 69 have a fully deterministic check, and 5 have a partly deterministic check. 5 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling), F39 (color alone) and F52 (one part per kind). A reviewer reads those 5 rules, plus the human half of the 5 partly checked rules (H9, H11, H12, H13, F53). CI checks the rest.
 
 ## Path to automated reviews
 

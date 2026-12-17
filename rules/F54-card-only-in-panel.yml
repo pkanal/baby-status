@@ -1,0 +1,11 @@
+id: F54-card-only-in-panel
+message: "F54: only Panel and StageCard import the Card base file. Build a card on Panel."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/ui/Panel.tsx", "src/ui/StageCard.tsx", "src/components/ui/**"]
+rule:
+  kind: import_statement
+  has:
+    kind: string
+    regex: components/ui/card['"]

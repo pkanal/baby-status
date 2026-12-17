@@ -16,7 +16,7 @@ export function ListRow({ label, detail, tag, action }: ListRowProps) {
           <span className="text-base font-heading">{label}</span>
           {tag}
         </div>
-        {detail !== undefined && <span className="text-sm break-all">{detail}</span>}
+        {detail !== undefined && <span className="text-sm wrap-break-word">{detail}</span>}
       </div>
       {action !== undefined && <div className="shrink-0">{action}</div>}
     </li>

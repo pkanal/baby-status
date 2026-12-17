@@ -1,0 +1,11 @@
+id: F54-alert-only-in-callout
+message: "F54: only Callout imports the Alert base file. Build a box on Callout."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/ui/Callout.tsx", "src/components/ui/**"]
+rule:
+  kind: import_statement
+  has:
+    kind: string
+    regex: components/ui/alert['"]

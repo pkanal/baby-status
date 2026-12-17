@@ -1,9 +1,9 @@
-/* The neobrutalism.dev blue theme. */
+/* The neobrutalism.dev blue theme. --main is darker, so it has 3 to 1 contrast on the page and on a card. */
 [data-theme="light"] {
   --background: hsl(214 95% 93%);
   --secondary-background: oklch(100% 0 0);
   --foreground: oklch(0% 0 0);
-  --main: hsl(217 100% 66%);
+  --main: hsl(217 100% 58%);
   --main-foreground: oklch(0% 0 0);
   --border: oklch(0% 0 0);
   --ring: oklch(0% 0 0);
