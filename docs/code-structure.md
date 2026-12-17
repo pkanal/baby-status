@@ -151,11 +151,12 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
 | `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Card, Input, Button | DoneStep, People |
-| `Notice` | Full-page message with a title, text and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
-| `ErrorBox` | Inline error with an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
-| `Empty` | One-line empty state. `data-part="empty"`. | Card | People (only you) |
+| `Notice` | Full-page message, centered: an optional `emoji`, a title, text, an optional bold `note` and an optional action | Card | Join (bad link, not ready), SignIn (not on the list), Status (removed), Setup (already set up) |
+| `ErrorBox` | Inline error with an optional `title` and an optional "Try again". `data-part="error-box"`. Uses `--danger`. | Alert | all forms, Status (offline) |
+| `Callout` | Info box with a title and text, which can hold a `TextLink`. Not an error. | Alert | Join (tip), SignIn (app box), Status (page closed) |
+| `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Card | People (only you) |
 | `Loading` | Placeholder blocks while data loads. `data-part="loading"`. | Skeleton | Status, People |
-| `Toaster`, `notify()` | Short messages after an action | Toast | App, every write |
+| `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
 Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:
 

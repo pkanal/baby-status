@@ -1,4 +1,5 @@
 export { BigButton } from './BigButton'
+export { Callout } from './Callout'
 export { CodeField } from './CodeField'
 export { ConfirmDialog } from './ConfirmDialog'
 export { CopyLink } from './CopyLink'
