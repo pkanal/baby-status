@@ -15,8 +15,8 @@ export function Setup() {
   return (
     <SignInSteps
       title="Set up your page"
-      subtitle="No one has set up this page yet. You become its first parent. Type your name and email, and we email you a 6-digit code."
-      note="This screen works one time only. After the first parent signs in, it closes for good."
+      subtitle="You’re the first one here, so you’ll be the page’s first parent. Enter your name and email, and we’ll send you a code."
+      note="Only the first person to sign in can set up the page. After that, this screen goes away."
       submitLabel="Start setup"
     />
   )

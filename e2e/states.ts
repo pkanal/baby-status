@@ -5,7 +5,7 @@ import { fixtureNames } from './fixtures/names'
 const toCode: Step[] = [
   { fill: 'Your name', value: fixtureNames[0] },
   { fill: 'Your email', value: 'robin@example.com' },
-  { click: 'Send me a code' },
+  { click: 'Email me a code' },
 ]
 
 /** The auth server's reply to a wrong code and to an expired code alike. */
@@ -38,13 +38,13 @@ export const states = {
       'code-wrong': {
         rpc: {},
         auth: { ...codeSent, verify: codeFailed },
-        steps: [...toCode, { fill: 'Type the code', value: '482931' }, { click: 'Start setup' }],
+        steps: [...toCode, { fill: 'Enter your code', value: '482931' }, { click: 'Start setup' }],
         shows: 'error',
       },
       'code-expired': {
         rpc: {},
         auth: { ...codeSent, verify: codeFailed },
-        steps: [...toCode, { fill: 'Type the code', value: '482913' }, { clock: anHourLater }, { click: 'Start setup' }],
+        steps: [...toCode, { fill: 'Enter your code', value: '482913' }, { clock: anHourLater }, { click: 'Start setup' }],
         shows: 'error',
       },
     },
