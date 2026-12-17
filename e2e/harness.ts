@@ -9,8 +9,11 @@ export const fixedTime = new Date('2026-12-01T10:00:00Z')
 /** One fake reply. 'hang' never answers, for the loading state. 'offline' fails like a lost network. */
 export type Reply = { status?: number; body: unknown } | 'hang' | 'offline'
 
-/** One step after the page opens: type in the field with this label, or tap the button with this name. */
-export type Step = { fill: string; value: string } | { click: string }
+/**
+ * One step after the page opens: type in the field with this label, tap the button with this name,
+ * or move the fixed clock to this ISO time, for example to let a code expire.
+ */
+export type Step = { fill: string; value: string } | { click: string } | { clock: string }
 
 /** What a state shows. `screens.spec.ts` waits for its marker: a `data-part`, or the `ready` text. */
 export type StateKind = 'loading' | 'error' | 'empty' | 'filled'
@@ -86,7 +89,8 @@ export async function openState(page: Page, hash: string, state: ScreenState): P
   await page.goto(`/${hash}`)
   for (const step of state.steps ?? []) {
     if ('fill' in step) await page.getByLabel(step.fill, { exact: true }).fill(step.value)
-    else await page.getByRole('button', { name: step.click, exact: true }).click()
+    else if ('click' in step) await page.getByRole('button', { name: step.click, exact: true }).click()
+    else await page.clock.setFixedTime(new Date(step.clock))
   }
   return opened
 }
