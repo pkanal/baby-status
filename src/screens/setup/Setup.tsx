@@ -3,19 +3,23 @@ import { routes } from '@/app/routes'
 import { useSetup } from '@/features/useSetup'
 import { ErrorBox, Loading, Notice, Page } from '@/ui'
 import { SignInSteps } from '@/screens/shared/SignInSteps'
+import { PageStep } from './PageStep'
+
+/** Setup has 2 steps. "Add a parent" adds step 3. */
+const steps = 2
 
 /** #/setup: the first person on a new copy signs in and becomes the first parent. */
 export function Setup() {
   const setup = useSetup()
 
-  // Until the setup steps land, the home route comes after the claim.
+  // Until the stages step lands, the home route comes after step 1.
   useEffect(() => {
-    if (setup.step === 'page') window.location.hash = routes.home.href
+    if (setup.step === 'stages') window.location.hash = routes.home.href
   }, [setup.step])
 
   switch (setup.step) {
     case 'loading':
-    case 'page':
+    case 'stages':
       return (
         <Page>
           <Loading label="Loading setup" rows={2} />
@@ -37,6 +41,18 @@ export function Setup() {
             note="New here? Ask the parents for the shared link."
           />
         </Page>
+      )
+    case 'page':
+      return (
+        <PageStep
+          you={setup.you}
+          name={setup.settings.name}
+          dueDate={setup.settings.dueDate}
+          total={steps}
+          pending={setup.pending}
+          error={setup.stepError}
+          onNext={setup.savePage}
+        />
       )
     case 'signin':
       return (

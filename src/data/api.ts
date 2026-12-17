@@ -9,3 +9,8 @@ export function setupOpen(): Promise<boolean> {
 export async function claimSetup(name: string): Promise<void> {
   await rpc('claim_setup', { name })
 }
+
+/** Saves the page name and the due date. An empty due date saves none. */
+export async function saveSettings(name: string, dueDate: string): Promise<void> {
+  await rpc('save_settings', dueDate === '' ? { name } : { name, due_date: dueDate })
+}
