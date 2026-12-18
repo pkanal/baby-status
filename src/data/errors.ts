@@ -5,6 +5,8 @@ const messages = {
   code_expired: 'Codes expire after 1 hour. Tap “Resend code” to get a new one.',
   setup_closed: 'A parent already set up this page.',
   no_access: 'You no longer have access.',
+  at_last_stage: 'The page is already at the last stage.',
+  at_first_stage: 'The page is already at the first stage.',
   too_few_stages: 'The page needs a name and at least 2 stages. Check them, then try again.',
   unknown: 'Something went wrong. Try again.',
 } as const
