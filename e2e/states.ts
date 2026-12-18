@@ -24,13 +24,16 @@ const toStages: Step[] = [
   { fill: 'Due date (optional)', value: '2030-06-01' },
   { click: 'Next' },
 ]
-const toDone: Step[] = [...toStages, { click: 'Next' }]
+const toParents: Step[] = [...toStages, { click: 'Next' }]
+const toAdded: Step[] = [...toParents, { fill: 'Email', value: 'riley@example.com' }, { click: 'Add' }]
+const toDone: Step[] = [...toParents, { click: 'Finish' }]
 
 const claimed: ScreenState['rpc'] = {
   ...open,
   claim_setup: { body: fixtureNames[0] },
   save_settings: done204,
   save_stages: done204,
+  add_person: done204,
 }
 
 const { minutesAgo, notesAt, waiting, labor, hospital } = statusFixtures(fixedTime)
@@ -143,6 +146,7 @@ export const states = {
         ready: 'Welcome!',
       },
       stages: { rpc: claimed, auth: signedIn, steps: toStages, shows: 'filled', ready: 'Guests see these stages in order.' },
+      parents: { rpc: claimed, auth: signedIn, steps: toAdded, shows: 'filled', ready: 'riley@example.com' },
       'too-few-stages': {
         rpc: { ...claimed, finish_setup: { status: 400, body: { code: 'P0001', message: 'too_few_stages' } } },
         auth: signedIn,
@@ -163,7 +167,7 @@ export const states = {
       done: {
         rpc: { ...claimed, finish_setup: { body: 'Qm7xFakeSecretForScreenshots0123456789abcde' } },
         auth: signedIn,
-        steps: toDone,
+        steps: [...toAdded, { click: 'Finish' }],
         shows: 'filled',
         ready: 'All set!',
       },
