@@ -1,8 +1,13 @@
-import { lazy, Suspense, useSyncExternalStore, type ReactNode } from 'react'
+import { lazy, Suspense, useSyncExternalStore, type ComponentType, type ReactNode } from 'react'
 import { onToastsWanted, toastsWanted } from './notify'
 
 // About 11 kB gzip of toast code. Guests who only look at the status never load it.
-const ToastLayer = lazy(() => import('./ToastLayer'))
+// If the chunk fails to load, the message is lost but the page stays: a throw here would blank the app.
+const ToastLayer = lazy<ComponentType>(() => import('./ToastLayer').catch(() => ({ default: NoToasts })))
+
+function NoToasts(): ReactNode {
+  return null
+}
 
 type ToasterProps = {
   children: ReactNode

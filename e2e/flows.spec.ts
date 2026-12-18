@@ -40,4 +40,20 @@ test.describe('the toast code loads with the first message', () => {
     await expect(page.getByText('Link copied')).toBeVisible()
   })
 
+  test('a failed load keeps the page', async ({ page }, info) => {
+    test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.route('**/ToastLayer-*.js', (route) => route.abort('internetdisconnected'))
+    await openState(page, states.setup.hash, done)
+    const failed = page.waitForEvent('requestfailed', (r) => r.url().includes('/ToastLayer-'))
+    await page.getByRole('button', { name: 'Copy link' }).first().click()
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await failed
+    // Without the catch, React drops the whole tree a few frames after the failed import.
+    await page.waitForTimeout(300)
+    expect(errors, 'the failed import does not crash the app').toEqual([])
+    await expect(page.getByText('All set!')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy link' }).first()).toBeVisible()
+  })
 })
