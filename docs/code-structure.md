@@ -81,7 +81,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── savedStatus.ts         last known status in local storage, with savedStatus.test.ts
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
 │   │   ├── useSetup.ts            setup steps and finish_setup
-│   │   ├── usePeople.ts           list_people, add_person, remove_person, get_share_link
+│   │   ├── usePeople.ts           list_people, remove_person, get_share_link
+│   │   ├── useAddParent.ts        add_person with the parent role, for setup step 3 and People
 │   │   └── useAction.ts           runs one write: pending flag and error
 │   ├── data/
 │   │   ├── auth.ts                @supabase/auth-js client: send code, verify code, session, sign out

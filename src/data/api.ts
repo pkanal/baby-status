@@ -106,3 +106,11 @@ export async function join(secret: string | null, name: string | null): Promise<
 export function getShareLink(): Promise<string> {
   return rpc('get_share_link')
 }
+
+/**
+ * Pre-approves an email as a parent. When that person signs in, they become a parent and type
+ * their own name. Raises removed for a removed email and duplicate_email for one on the list.
+ */
+export async function addParent(email: string): Promise<void> {
+  await rpc('add_person', { name: '', email, role: 'parent' })
+}
