@@ -47,3 +47,9 @@ export function removeStage(items: readonly StageItem[], index: number): StageIt
 export function renameStage(items: readonly StageItem[], index: number, label: string): StageItem[] {
   return items.map((s, i) => (i === index ? { ...s, label } : s))
 }
+
+/** The name in a row's button labels, for example "Move Waiting up". A blank row uses "Stage 3". */
+export function stageName(label: string, index: number): string {
+  const trimmed = label.trim()
+  return trimmed === '' ? `Stage ${index + 1}` : trimmed
+}

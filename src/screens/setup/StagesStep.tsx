@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import type { StageItem } from '@/features/stageList'
+import { stageName, type StageItem } from '@/features/stageList'
 import { Button, Emoji, ErrorBox, Field, Page, Panel, Row, Stack, StepBar } from '@/ui'
 
 type StagesStepProps = {
@@ -33,10 +33,10 @@ export function StagesStep({ stages, total, canRemove, pending, error, onRename,
             <Field label={`Stage ${i + 1}`} type="text" autoComplete="off" value={stage.label} onChange={(label) => onRename(i, label)} />
             <Row align="between">
               <Row>
-                <Button label={`Move ${stage.label} up`} onClick={() => onMove(i, -1)} disabled={i === 0}>
+                <Button label={`Move ${stageName(stage.label, i)} up`} onClick={() => onMove(i, -1)} disabled={i === 0}>
                   <Emoji>⬆️</Emoji>
                 </Button>
-                <Button label={`Move ${stage.label} down`} onClick={() => onMove(i, 1)} disabled={i === stages.length - 1}>
+                <Button label={`Move ${stageName(stage.label, i)} down`} onClick={() => onMove(i, 1)} disabled={i === stages.length - 1}>
                   <Emoji>⬇️</Emoji>
                 </Button>
               </Row>

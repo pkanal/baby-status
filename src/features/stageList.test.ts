@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addStage, defaultStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
+import { addStage, defaultStages, moveStage, removeStage, renameStage, stageName, toItems, toLabels } from './stageList'
 
 const four = toItems(defaultStages)
 const labels = (items: { label: string }[]) => items.map((s) => s.label)
@@ -53,5 +53,12 @@ describe('renameStage', () => {
   it('changes only the label at the index', () => {
     expect(renameStage(four, 2, 'At the birth center')[2]).toEqual({ id: 3, label: 'At the birth center' })
     expect(renameStage(four, 2, 'x')[1]).toEqual(four[1])
+  })
+})
+
+describe('stageName', () => {
+  it('uses the trimmed label, or the stage number for a blank row', () => {
+    expect(stageName(' Waiting ', 0)).toBe('Waiting')
+    expect(stageName('   ', 2)).toBe('Stage 3')
   })
 })
