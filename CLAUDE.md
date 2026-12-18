@@ -11,6 +11,7 @@ Docs in the repo:
 - `docs/architecture.md`: data model, SQL functions, roles, sign-in, refresh rule, PWA.
 - `docs/code-structure.md`: repo tree, layers, shared parts, SQL layout, work types, speed.
 - `docs/frontend.md`: front-end rules F1 to F54, themes, page load budgets.
+- `docs/decisions.md`: the product and architecture decisions, with dates, newest last.
 - `docs/checks.md`: the check for every rule, the `rules` CI job, the path to auto-approval.
 
 If a doc and the code disagree, stop and say so in the PR. Do not guess.
@@ -48,6 +49,7 @@ npm run db:types    # regenerate src/data/database.types.ts
    - "What changed": 1 to 3 plain sentences. Say what a person can see or do now, not which files changed.
    - "Screenshots": before and after images, light and dark. Or "No visual change:" and a reason.
    - "How to test": at most 3 steps.
+   - "Decisions changed": "None", or one line per decision that the PR changes. A changed decision also goes in `docs/decisions.md`.
    - "Decisions for you": only if the maintainer must choose something. At most 3 numbered questions.
    - The people part has at most 150 words, not counting image markup.
    - `<details><summary>Agent notes</summary>`: "Done when", results, points for the reviewer, "New dependencies", follow-ups.
