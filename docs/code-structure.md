@@ -23,7 +23,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY (empty)
 ├── .github/
 │   ├── workflows/pr.yml           jobs changes, rules, sql, e2e, pr (see docs/checks.md)
-│   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
+│   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, kept assets, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
 │   ├── workflows/empty-db.yml     run by hand: empties the database before the page is shared
@@ -53,6 +53,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── check-e2e.mjs              the Playwright rows of the table, and the time limits
 │   ├── screenshots.mjs            pixelmatch compare, push to the screenshots branch, PR comment
 │   ├── screenshots-lib.mjs        plain functions of screenshots.mjs, with screenshots-lib.test.mjs
+│   ├── keep-assets.mjs            keeps old assets/ files on the deployed-assets branch (architecture.md, Deploy)
+│   ├── keep-assets-lib.mjs        plain functions of keep-assets.mjs, with keep-assets-lib.test.mjs
 │   ├── empty-db.sql               the SQL that the empty-db workflow runs
 │   └── banned-words.txt           words that user-facing text never uses (H12)
 ├── src/

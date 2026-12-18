@@ -1,6 +1,7 @@
 name: Deploy
 
-# On each merge to main: apply new migrations, build the page, deploy it to GitHub Pages.
+# On each merge to main: apply new migrations, build the page, deploy it to GitHub Pages,
+# then save its assets/ files to the deployed-assets branch.
 # Run it by hand once on a new copy to set up its database and its first deploy.
 on:
   push:
@@ -62,9 +63,16 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      # Adds the assets/ files of the deploys of the last 14 days, so an open page still finds its files (#29).
+      - run: node scripts/keep-assets.mjs --merge
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployed-assets
+          path: deployed-assets-out
+          retention-days: 1
 
   deploy:
     needs: build
@@ -78,6 +86,24 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
+
+  # Saves the kept assets/ files to the deployed-assets branch, only after the deploy works.
+  save-assets:
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: deployed-assets
+          path: deployed-assets-out
+      - run: node scripts/keep-assets.mjs --push
 
   # Takes the main/ screenshots that each PR compares with (docs/checks.md).
   screenshots:
