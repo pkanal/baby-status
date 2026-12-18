@@ -1,6 +1,6 @@
 // Flow tests. Each feature issue adds its own here: the refresh timer (F24, F25, F26),
 // the join secret (F42) and the cache (F43, F44). Use openState() from ./harness.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Route } from '@playwright/test'
 import { statusFixtures } from './fixtures/status'
 import { fixedTime, openState } from './harness'
 import { states } from './states'
@@ -113,6 +113,30 @@ test.describe('the status refresh rule', () => {
     await openState(page, states.home.hash, { ...offline, rpc: { check_status: check } })
     await expect(page.getByText('updated 40 min ago')).toBeVisible()
     await expect.poll(() => calls).toEqual(['check_status'])
+  })
+
+  test('Done when: a move shows on an open page within 30 seconds, with the toast', async ({ page }) => {
+    const { notesAt, waiting, labor } = statusFixtures(fixedTime)
+    const filled = states.home.states.filled
+    const before = { body: [{ change_id: waiting.change_id, notes_changed_at: notesAt, closed: false }] }
+    await page.clock.install({ time: fixedTime })
+    await openState(page, states.home.hash, { ...filled, rpc: { ...filled.rpc, check_status: before } })
+    await expect(page.getByRole('heading', { name: 'Waiting' })).toBeVisible()
+
+    // A parent moves the stage: the next check and the full status show the new move.
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+    const reply = (json: unknown) => (route: Route) =>
+      route.request().method() === 'OPTIONS'
+        ? route.fulfill({ status: 204, headers: cors })
+        : route.fulfill({ status: 200, headers: cors, json })
+    await page.route('**/rest/v1/rpc/check_status', reply([{ change_id: labor.change_id, notes_changed_at: notesAt, closed: false }]))
+    await page.route('**/rest/v1/rpc/get_status', reply([labor]))
+    await expect(page.getByText('New update!')).toHaveCount(0)
+
+    await page.clock.runFor(30_000)
+    await expect(page.getByRole('heading', { name: 'Labor started' })).toBeVisible()
+    await expect(page.getByText('New update!')).toBeVisible()
+    await expect(page.getByText('The stage is now: Labor started')).toBeVisible()
   })
 
   test('F26: after no_access, local storage holds no saved status', async ({ page }) => {
