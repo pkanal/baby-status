@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { routes } from '@/app/routes'
+import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
-import { ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
+import { AdminNav, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
 // chunk in its budget (F46).
@@ -13,11 +13,12 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
  * stage" and "Back" buttons. On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, update, updated, retry, ...moves } = useStatus()
+  const { data, loading, error, removed, toSetup, signedOut, update, updated, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
-  }, [toSetup])
+    else if (signedOut) window.location.replace(routes.signin.href)
+  }, [toSetup, signedOut])
 
   useEffect(() => {
     if (update !== null) notify('New update!', 'info', `The stage is now: ${update.stage}`)
@@ -36,7 +37,7 @@ export function Status() {
     )
   }
 
-  if (data === null && (loading || toSetup)) {
+  if (data === null && (loading || toSetup || signedOut)) {
     return (
       <Page>
         <Loading variant="status" label="Loading the latest news" />
@@ -53,8 +54,9 @@ export function Status() {
   }
 
   const parent = canMoveStage(data.role)
+  const menu = parent ? <AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.home.href} /> : undefined
   return (
-    <Page>
+    <Page top={menu}>
       {error !== null && (
         <ErrorBox title="Cannot reach the page" text="Showing the last status we saw. We will keep trying." />
       )}

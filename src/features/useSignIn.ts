@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
+import { checkEmail } from '@/data/api'
 import { auth } from '@/data/auth'
 import { errorText, errorTitle } from '@/data/errors'
+import { AppError } from '@/data/rpc'
 import { track } from '@/lib/track'
 import { failedReason, resendWait, signInFailure } from './signIn'
 
-type Step = 'email' | 'code'
+/** `removed` means check_email() refused the email, so no code went out. */
+type Step = 'email' | 'code' | 'removed'
 
 /** An error to show: an optional title and its text, from errors.ts (F29). */
 export type ShownError = { title: string | undefined; text: string }
@@ -46,12 +49,26 @@ export function useSignIn() {
     return true
   }, [])
 
-  /** The email step: keep the name for later steps, and send the code. */
+  /**
+   * The email step: keep the name for later steps, and send the code. With `check`, it asks
+   * check_email() first, and a removed email gets no code.
+   */
   const sendCode = useCallback(
-    async (typedName: string, typedEmail: string) => {
+    async (typedName: string, typedEmail: string, check = false) => {
       const to = typedEmail.trim()
       setName(typedName.trim())
       setEmail(to)
+      if (check) {
+        setPending(true)
+        setError(null)
+        const answer = await checkEmail(to).catch((err: unknown) => err)
+        setPending(false)
+        if (answer !== 'ok') {
+          if (answer === 'removed') setStep('removed')
+          else setError(shown(answer instanceof AppError ? answer.code : 'unknown'))
+          return
+        }
+      }
       if (await send(to)) setStep('code')
     },
     [send],

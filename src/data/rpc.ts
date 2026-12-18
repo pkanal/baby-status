@@ -26,10 +26,12 @@ function oneRow<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[
  * A new function adds its line here, so rpc() never trusts a reply it did not check.
  */
 const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Returns'] } = {
+  check_email: (body) => body === 'removed' || body === 'ok',
   check_status: (body) =>
     oneRow<RowOf<'check_status'>>(body, { change_id: 'number', notes_changed_at: 'string', closed: 'boolean' }),
   claim_setup: (body) => typeof body === 'string',
   finish_setup: (body) => typeof body === 'string',
+  get_share_link: (body) => typeof body === 'string',
   get_status: (body) =>
     oneRow<RowOf<'get_status'>>(body, {
       change_id: 'number',
@@ -45,6 +47,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       you: 'string',
       role: 'string',
     }),
+  join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
   previous_stage: (body) => body === undefined,

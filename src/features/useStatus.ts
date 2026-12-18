@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
+import { checkEmail, checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
+import { accessToken, endSession, sessionEmail } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { moveTarget, type Move } from './moveStage'
-import { errorView, needsFull, newStage, refreshMs } from './refresh'
+import { afterNoAccess, errorView, needsFull, newStage, refreshMs } from './refresh'
 import { clearSaved, loadSaved, saveStatus } from './savedStatus'
 import { ago, timeAgo } from './timeAgo'
 
@@ -16,6 +17,8 @@ type StatusState = {
   removed: boolean
   /** True when a visitor reaches a new copy before setup, so the screen sends them there. */
   toSetup: boolean
+  /** True when a visitor with no session reaches a set-up page, so the screen sends them to sign in. */
+  signedOut: boolean
   update: StageUpdate | null
   /** The stage after this person's own move, for the "Stage moved" toast. */
   moved: StageUpdate | null
@@ -38,6 +41,7 @@ export function useStatus() {
     error: null,
     removed: false,
     toSetup: false,
+    signedOut: false,
     update: null,
     moved: null,
   }))
@@ -60,9 +64,18 @@ export function useStatus() {
     // F26: a person with no access keeps no saved status.
     clearSaved(localStorage)
     shown.current = null
-    // A visitor with no session on a new copy has no access too. Setup is where they go.
-    const end = (toSetup: boolean) => setState((s) => ({ ...s, data: null, error: null, removed: !toSetup, toSetup }))
-    setupOpen().then(end, () => end(false))
+    const end = (next: ReturnType<typeof afterNoAccess>) =>
+      setState((s) => ({ ...s, data: null, error: null, removed: next === 'removed', toSetup: next === 'setup', signedOut: next === 'signin' }))
+    const decide = async () => {
+      const [open, token, email] = await Promise.all([setupOpen(), accessToken(), sessionEmail()])
+      const removed = token !== null && email !== '' && (await checkEmail(email)) === 'removed'
+      const next = afterNoAccess(open, removed)
+      // A session with no row on the list ends, so sign-in starts at the email step.
+      if (next === 'signin' && token !== null) await endSession()
+      return next
+    }
+    // When the checks fail, sign-in is safer than telling a person they were removed.
+    decide().then(end, () => end('signin'))
   }, [])
 
   // `own` is true after this person's move, so it gives no "New update!" toast.
@@ -84,18 +97,20 @@ export function useStatus() {
     busy.current = true
     setNow(Date.now())
     const saved = shown.current
-    const run =
-      saved === null
-        ? load()
-        : checkStatus().then((check) =>
-            needsFull(saved, check) ? load() : setState((s) => (s.error === null ? s : { ...s, error: null })),
-          )
+    // With no session, the server would refuse every call, so the page asks for none.
+    const run = accessToken().then((token) => {
+      if (token === null) throw new AppError('no_access')
+      if (saved === null) return load()
+      return checkStatus().then((check) =>
+        needsFull(saved, check) ? load() : setState((s) => (s.error === null ? s : { ...s, error: null })),
+      )
+    })
     run.catch(fail).finally(() => {
       busy.current = false
     })
   }, [load, fail])
 
-  const stopped = state.removed || state.toSetup
+  const stopped = state.removed || state.toSetup || state.signedOut
 
   useEffect(() => {
     // After no_access or the move to setup, nothing calls the server again.
@@ -147,13 +162,14 @@ export function useStatus() {
     [load, fail, note],
   )
 
-  const { data, error, removed, toSetup, update, moved } = state
+  const { data, error, removed, toSetup, signedOut, update, moved } = state
   return {
     data,
     loading: data === null && error === null && !removed,
     error,
     removed,
     toSetup,
+    signedOut,
     update,
     updated: data === null ? '' : timeAgo(data.changedAt, now),
     ago: data === null ? '' : ago(data.changedAt, now),
