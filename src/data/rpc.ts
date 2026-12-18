@@ -60,5 +60,7 @@ export async function rpc<N extends RpcName>(name: N, ...args: ArgList<N>): Prom
     throw fail(body === undefined ? 'http' : 'unknown_code')
   }
   if (body === undefined) throw fail('bad_reply')
+  // The reply is JSON from the server, so no type guard can check it. database.types.ts is the contract.
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return body as Functions[N]['Returns']
 }

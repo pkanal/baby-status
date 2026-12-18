@@ -20,7 +20,7 @@ describe('rpc', () => {
     vi.mocked(fetch).mockResolvedValue(reply(200, 'ok'))
     await expect(rpc('ping')).resolves.toBe('ok')
     const [address, init] = vi.mocked(fetch).mock.calls[0] ?? []
-    expect(String(address)).toMatch(/\/rest\/v1\/rpc\/ping$/)
+    expect(address instanceof Request ? address.url : String(address)).toMatch(/\/rest\/v1\/rpc\/ping$/)
     expect(init?.method).toBe('POST')
     expect(track).not.toHaveBeenCalled()
   })
