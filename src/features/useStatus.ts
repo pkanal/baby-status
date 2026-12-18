@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
-import { accessToken } from '@/data/auth'
+import { checkEmail, checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
+import { accessToken, endSession, sessionEmail } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { moveTarget, type Move } from './moveStage'
-import { errorView, needsFull, newStage, refreshMs } from './refresh'
+import { afterNoAccess, errorView, needsFull, newStage, refreshMs } from './refresh'
 import { clearSaved, loadSaved, saveStatus } from './savedStatus'
 import { ago, timeAgo } from './timeAgo'
 
@@ -64,14 +64,18 @@ export function useStatus() {
     // F26: a person with no access keeps no saved status.
     clearSaved(localStorage)
     shown.current = null
-    // A visitor with no session goes to setup on a new copy, and to sign-in otherwise. Only a
-    // person with a session who has no access sees the removed notice.
-    const end = (toSetup: boolean, session: boolean) =>
-      setState((s) => ({ ...s, data: null, error: null, removed: !toSetup && session, toSetup, signedOut: !toSetup && !session }))
-    Promise.all([setupOpen(), accessToken()]).then(
-      ([open, token]) => end(open, token !== null),
-      () => end(false, true),
-    )
+    const end = (next: ReturnType<typeof afterNoAccess>) =>
+      setState((s) => ({ ...s, data: null, error: null, removed: next === 'removed', toSetup: next === 'setup', signedOut: next === 'signin' }))
+    const decide = async () => {
+      const [open, token, email] = await Promise.all([setupOpen(), accessToken(), sessionEmail()])
+      const removed = token !== null && email !== '' && (await checkEmail(email)) === 'removed'
+      const next = afterNoAccess(open, removed)
+      // A session with no row on the list ends, so sign-in starts at the email step.
+      if (next === 'signin' && token !== null) await endSession()
+      return next
+    }
+    // When the checks fail, sign-in is safer than telling a person they were removed.
+    decide().then(end, () => end('signin'))
   }, [])
 
   // `own` is true after this person's move, so it gives no "New update!" toast.

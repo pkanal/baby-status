@@ -15,6 +15,16 @@ export function newStage(before: Status | null, after: Status): string | null {
   return after.stage
 }
 
+/**
+ * Where a person with no access goes. A new copy sends them to setup. Only a person whose email
+ * an admin removed sees the removed notice. Everyone else signs in, for example a person who
+ * stopped on the name step, or one whom join refused.
+ */
+export function afterNoAccess(setupOpen: boolean, emailRemoved: boolean): 'setup' | 'removed' | 'signin' {
+  if (setupOpen) return 'setup'
+  return emailRemoved ? 'removed' : 'signin'
+}
+
 /** What the page shows after an error. */
 export type ErrorView = 'removed' | 'offline' | 'error'
 

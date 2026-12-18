@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Status } from '@/data/api'
-import { errorView, needsFull, newStage, refreshMs } from './refresh'
+import { afterNoAccess, errorView, needsFull, newStage, refreshMs } from './refresh'
 
 const status: Status = {
   changeId: 4,
@@ -42,6 +42,17 @@ describe('newStage', () => {
   it('gives nothing on the first load, or when only notes changed', () => {
     expect(newStage(null, status)).toBeNull()
     expect(newStage(status, { ...status, notesChangedAt: '2030-01-01T11:00:00Z' })).toBeNull()
+  })
+})
+
+describe('afterNoAccess', () => {
+  it('sends people to setup on a new copy', () => {
+    expect(afterNoAccess(true, false)).toBe('setup')
+  })
+
+  it('shows the removed notice only for a removed email, and sign-in for everyone else', () => {
+    expect(afterNoAccess(false, true)).toBe('removed')
+    expect(afterNoAccess(false, false)).toBe('signin')
   })
 })
 

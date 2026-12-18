@@ -14,6 +14,9 @@ const emailOk = { check_email: { body: 'ok' } }
 /** A guest's first join, with the name they typed. */
 const firstJoin = { body: [{ role: 'guest', first_join: true, you: fixtureNames[1], page_name: fixtureNames[2] }] }
 
+/** A person on the list who joined before. */
+const returning = { body: [{ ...firstJoin.body[0], first_join: false }] }
+
 /** The email step of join and sign-in, filled in and sent. */
 const toCode = [{ fill: 'Your email', value: 'robin@example.com' }, { click: 'Send me a code' }]
 
@@ -29,7 +32,7 @@ const [filled, error, hang, offline] = ['filled', 'error', 'hang', 'offline'] as
 /** The join, sign-in and People routes with their states and fake replies (F31). `now` is the fixed clock. */
 export function joinStates(now: Date) {
   const { anHourLater, codeFailed, codeSent, savedSession, signedIn } = authFixtures(now)
-  const { labor } = statusFixtures(now)
+  const { labor, waiting } = statusFixtures(now)
   return {
     join: {
       hash: `#/join/${testSecret}`,
@@ -68,7 +71,15 @@ export function joinStates(now: Date) {
           shows: filled,
           ready: 'What is your name?',
         },
-        'not-on-list': {
+        // Done when: a person on the list signs in and sees the status page.
+      'to-status': {
+        rpc: { ...setUp, ...emailOk, join: returning, get_status: { body: [waiting] } },
+        auth: signedIn,
+        steps: withCode('Sign in'),
+        shows: filled,
+        ready: 'Stage 1 of 4',
+      },
+      'not-on-list': {
           rpc: { ...setUp, ...emailOk, join: raises('not_on_list') },
           auth: signedIn,
           steps: withCode('Sign in'),

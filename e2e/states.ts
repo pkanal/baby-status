@@ -4,7 +4,7 @@ import { joinStates } from './fixtures/join'
 import { fixtureNames } from './fixtures/names'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 
-const { anHourLater, codeFailed, codeSent, done204, savedSession, signedIn } = authFixtures(fixedTime)
+const { anHourLater, codeFailed, codeSent, done204, savedSession, signedIn, signedOut } = authFixtures(fixedTime)
 
 /** The email step, filled in and sent. */
 const toCode: Step[] = [
@@ -90,8 +90,16 @@ export const states = {
         ready: 'Everyone now sees: At the hospital',
       },
       'signed-out': { rpc: { setup_open: { body: false } }, shows: 'filled', ready: 'Type the email you joined with.' },
+      // A session with no row on the list, for example after a quit on the name step: it ends.
+      'no-row': {
+        rpc: { get_status: noAccess, setup_open: { body: false }, check_email: { body: 'ok' } },
+        auth: signedOut,
+        storage: savedSession,
+        shows: 'filled',
+        ready: 'Type the email you joined with.',
+      },
       removed: {
-        rpc: { check_status: noAccess, setup_open: { body: false } },
+        rpc: { check_status: noAccess, setup_open: { body: false }, check_email: { body: 'removed' } },
         storage: { ...savedSession, ...saved(waiting) },
         shows: 'filled',
         ready: 'You no longer have access',

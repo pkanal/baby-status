@@ -24,3 +24,8 @@ export async function sessionEmail(): Promise<string> {
   const { data } = await auth.getSession()
   return data.session?.user.email ?? ''
 }
+
+/** Ends the session on this browser only. A failed request to the server still ends it here. */
+export async function endSession(): Promise<void> {
+  await auth.signOut({ scope: 'local' }).catch(() => undefined)
+}
