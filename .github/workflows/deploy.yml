@@ -62,6 +62,19 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      # Keeps the assets/ files of the deploy before, so an open page still finds its old screen files (#29).
+      # Vite puts a hash in each file name, so an old file never replaces a new one.
+      - name: Keep the files of the deploy before
+        env:
+          SITE: ${{ steps.pages.outputs.base_url }}
+        working-directory: dist
+        run: |
+          get() { [ -f "$1" ] && return; if curl -fsS "$SITE/$1" -o "$1"; then echo "Kept $1"; else echo "Could not get $1"; fi; }
+          names() { grep -ohsE 'assets/[A-Za-z0-9._-]+\.(js|css)' "$@" | sort -u || true; }
+          if ! curl -fsS "$SITE/" -o /tmp/live.html; then echo "The live site did not answer. No old files kept."; exit 0; fi
+          first=$(names /tmp/live.html)
+          for f in $first; do get "$f"; done
+          for f in $(names $first); do get "$f"; done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
