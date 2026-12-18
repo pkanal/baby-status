@@ -1,9 +1,12 @@
 /** The 2 stage moves: "Next stage" and "Back". */
 export type Move = 'next' | 'back'
 
-/** True for the roles that can move the stage: parents and helpers. Guests keep the status view. */
-export function isAdmin(role: string): boolean {
-  return role === 'parent' || role === 'helper'
+/**
+ * True for the roles that see the parent view and can move the stage. v1 has parents only.
+ * Helpers come later: add 'helper' here. The SQL functions already allow helpers.
+ */
+export function canMoveStage(role: string): boolean {
+  return role === 'parent'
 }
 
 /** The label of the stage that a move goes to, or undefined at that end of the list. */

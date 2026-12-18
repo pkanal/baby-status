@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { routes } from '@/app/routes'
-import { isAdmin } from '@/features/moveStage'
+import { canMoveStage } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
 
@@ -9,7 +9,7 @@ import { ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNot
 const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ default: m.ParentView })))
 
 /**
- * #/ the stage for every member. Parents and helpers also get the note field and the "Next
+ * #/ the stage for every member. Parents also get the note field and the "Next
  * stage" and "Back" buttons. On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
@@ -52,7 +52,7 @@ export function Status() {
     )
   }
 
-  const admin = isAdmin(data.role)
+  const parent = canMoveStage(data.role)
   return (
     <Page>
       {error !== null && (
@@ -62,11 +62,11 @@ export function Status() {
         pageName={data.pageName}
         stage={data.stage}
         updated={updated}
-        by={admin && data.changedBy !== '' ? data.changedBy : undefined}
+        by={parent && data.changedBy !== '' ? data.changedBy : undefined}
       />
-      {data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
+      {!parent && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
       <StageList stages={data.stages} current={data.current} />
-      {admin && (
+      {parent && (
         <Suspense fallback={null}>
           <ParentView data={data} {...moves} />
         </Suspense>

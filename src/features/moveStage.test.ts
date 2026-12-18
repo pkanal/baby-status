@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { isAdmin, lastUpdated, moveTarget } from './moveStage'
+import { canMoveStage, lastUpdated, moveTarget } from './moveStage'
 
 const stages = ['Waiting', 'Labor started', 'At the hospital', 'Baby is here!']
 
-describe('isAdmin', () => {
-  it('is true for parents and helpers only', () => {
-    expect(isAdmin('parent')).toBe(true)
-    expect(isAdmin('helper')).toBe(true)
-    expect(isAdmin('guest')).toBe(false)
-    expect(isAdmin('')).toBe(false)
+describe('canMoveStage', () => {
+  it('is true for parents only in v1', () => {
+    expect(canMoveStage('parent')).toBe(true)
+    expect(canMoveStage('helper')).toBe(false)
+    expect(canMoveStage('guest')).toBe(false)
+    expect(canMoveStage('')).toBe(false)
   })
 })
 
