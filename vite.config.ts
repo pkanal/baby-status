@@ -21,7 +21,23 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       injectRegister: false,
-      manifest: false,
+      // Fixed generic names: the manifest comes from the repo, so it never holds a family's page name (F44).
+      // One theme_color only, so it takes the light value of index.html (F20).
+      manifest: {
+        name: 'Baby status',
+        short_name: 'Baby status',
+        description: 'Is the baby here yet? See the status.',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        theme_color: '#dcebfe',
+        background_color: '#dcebfe',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
       // Only the app shell: the files that index.html loads. Screen files load when a person opens
       // the screen, so guests never download Setup or People (F45).
       // The list goes in at self.precacheList, not the default self.__WB_MANIFEST: oxlint bans the underscores.
