@@ -1,6 +1,6 @@
 import { fixedTime, type ScreenState, type Step, type States } from './harness'
 import { fixtureNames } from './fixtures/names'
-import { noAccess, saved, statusFixtures } from './fixtures/status'
+import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 
 /** The email step, filled in and sent. */
 const toCode: Step[] = [
@@ -64,7 +64,11 @@ const claimed: ScreenState['rpc'] = {
   save_stages: done204,
 }
 
-const { minutesAgo, notesAt, waiting, labor } = statusFixtures(fixedTime)
+const { minutesAgo, notesAt, waiting, labor, hospital } = statusFixtures(fixedTime)
+
+/** A parent at "Labor started", as in mockup 07. */
+const parentRpc: ScreenState['rpc'] = { get_status: { body: [asParent(labor)] } }
+const toNext: Step[] = [{ click: 'Next stage: At the hospital' }]
 
 /** Every route in src/app/routes.ts with its states and fake replies (F31). */
 export const states = {
@@ -89,6 +93,32 @@ export const states = {
         rpc: { check_status: 'offline' },
         storage: { ...savedSession, ...saved({ ...waiting, changed_at: minutesAgo(40) }) },
         shows: 'error',
+      },
+      parent: { rpc: parentRpc, storage: savedSession, shows: 'filled', ready: 'Short note (optional)', dialog: 'Next stage: At the hospital' },
+      'parent-first': {
+        rpc: { get_status: { body: [asParent(waiting)] } },
+        storage: savedSession,
+        shows: 'filled',
+        ready: 'Next stage: Labor started',
+      },
+      'confirm-next': { rpc: parentRpc, storage: savedSession, steps: toNext, shows: 'filled', ready: 'Yes, move it' },
+      'confirm-back': {
+        rpc: parentRpc,
+        storage: savedSession,
+        steps: [{ click: 'Back to: Waiting' }],
+        shows: 'filled',
+        ready: 'Yes, go back',
+      },
+      'stage-moved': {
+        rpc: {
+          check_status: { body: [{ change_id: labor.change_id, notes_changed_at: notesAt, closed: false }] },
+          next_stage: done204,
+          get_status: { body: [asParent(hospital)] },
+        },
+        storage: { ...savedSession, ...saved(asParent(labor)) },
+        steps: [...toNext, { click: 'Yes, move it' }],
+        shows: 'filled',
+        ready: 'Everyone now sees: At the hospital',
       },
       removed: {
         rpc: { check_status: noAccess, setup_open: { body: false } },

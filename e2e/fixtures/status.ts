@@ -23,7 +23,10 @@ export function statusFixtures(now: Date) {
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
 
-  return { minutesAgo, notesAt, waiting, labor }
+  /** The move after that, to "At the hospital", with no note. */
+  const hospital = { ...labor, change_id: 3, current_index: 2, stage: 'At the hospital', note: '' }
+
+  return { minutesAgo, notesAt, waiting, labor, hospital }
 }
 
 type StatusRow = ReturnType<typeof statusFixtures>['waiting']
@@ -45,6 +48,11 @@ export function saved(row: StatusRow): Record<string, string> {
     role: row.role,
   }
   return { 'baby-status-status': JSON.stringify(status) }
+}
+
+/** The same row, seen by a parent. With no note, as in the parent view mockup. */
+export function asParent(row: StatusRow): StatusRow {
+  return { ...row, role: 'parent', note: '' }
 }
 
 /** The error a member function raises for a removed person. */

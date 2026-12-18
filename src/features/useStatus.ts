@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { checkStatus, getStatus, setupOpen, type Status } from '@/data/api'
+import { checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
+import { moveTarget, type Move } from './moveStage'
 import { errorView, needsFull, newStage, refreshMs } from './refresh'
 import { clearSaved, loadSaved, saveStatus } from './savedStatus'
-import { timeAgo } from './timeAgo'
+import { ago, timeAgo } from './timeAgo'
 
 /** A new stage that a refresh found. `id` is its change id, so each move gives one toast. */
 export type StageUpdate = { stage: string; id: number }
@@ -16,6 +17,8 @@ type StatusState = {
   /** True when a visitor reaches a new copy before setup, so the screen sends them there. */
   toSetup: boolean
   update: StageUpdate | null
+  /** The stage after this person's own move, for the "Stage moved" toast. */
+  moved: StageUpdate | null
 }
 
 function codeOf(err: unknown): string {
@@ -36,7 +39,12 @@ export function useStatus() {
     removed: false,
     toSetup: false,
     update: null,
+    moved: null,
   }))
+  // The note for the next move, a move in progress, and the error of the last one.
+  const [note, setNote] = useState('')
+  const [moving, setMoving] = useState(false)
+  const [moveError, setMoveError] = useState<string | null>(null)
   const [now, setNow] = useState(() => Date.now())
   // The status on screen, read by the timer without restarting it.
   const shown = useRef<Status | null>(state.data)
@@ -57,9 +65,10 @@ export function useStatus() {
     setupOpen().then(end, () => end(false))
   }, [])
 
-  const load = useCallback(async () => {
+  // `own` is true after this person's move, so it gives no "New update!" toast.
+  const load = useCallback(async (own = false) => {
     const status = await getStatus()
-    const stage = newStage(shown.current, status)
+    const stage = own ? null : newStage(shown.current, status)
     shown.current = status
     saveStatus(localStorage, status)
     setState((s) => ({
@@ -114,7 +123,31 @@ export function useStatus() {
     refresh()
   }, [refresh])
 
-  const { data, error, removed, toSetup, update } = state
+  /** Moves the stage with the note, then calls get_status() once (F25), after a refused move too. */
+  const move = useCallback(
+    (which: Move) => {
+      const from = shown.current
+      const stage = from === null ? undefined : moveTarget(from.stages, from.current, which)
+      const reload = () => load(true).catch(fail)
+      setMoving(true)
+      setMoveError(null)
+      moveStage(which, note)
+        .then(
+          () => {
+            setNote('')
+            return reload().then(() => setState((s) => ({ ...s, moved: { stage: stage ?? '', id: (s.moved?.id ?? 0) + 1 } })))
+          },
+          (err: unknown) => {
+            setMoveError(errorText(codeOf(err)))
+            return reload()
+          },
+        )
+        .finally(() => setMoving(false))
+    },
+    [load, fail, note],
+  )
+
+  const { data, error, removed, toSetup, update, moved } = state
   return {
     data,
     loading: data === null && error === null && !removed,
@@ -123,6 +156,13 @@ export function useStatus() {
     toSetup,
     update,
     updated: data === null ? '' : timeAgo(data.changedAt, now),
+    ago: data === null ? '' : ago(data.changedAt, now),
     retry,
+    note,
+    setNote,
+    move,
+    moving,
+    moveError,
+    moved,
   }
 }
