@@ -51,6 +51,12 @@ export function joinStates(now: Date) {
         },
         name: { rpc: { ...emailOk, join: raises('name_needed') }, auth: signedIn, steps: withCode('Next'), shows: filled, ready: 'What is your name?' },
         welcome: { rpc: { join: firstJoin }, storage: savedSession, shows: filled, ready: 'you are in!' },
+        'welcome-parent': {
+          rpc: { join: { body: [{ ...firstJoin.body[0], role: 'parent' }] } },
+          storage: savedSession,
+          shows: filled,
+          ready: 'so you got this role when you joined.',
+        },
         'bad-link': { rpc: { join: raises('bad_link') }, storage: savedSession, shows: filled, ready: 'This link does not work' },
         'not-ready': { rpc: { join: raises('not_ready') }, storage: savedSession, shows: filled, ready: 'This page is not ready yet' },
         removed: { rpc: { check_email: { body: 'removed' } }, steps: toCode, shows: filled, ready: 'This email cannot join' },

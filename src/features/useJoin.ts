@@ -28,10 +28,13 @@ export function useJoin(secret: string | null) {
       setPending(true)
       setNameError(null)
       join(secret, name).then(
-        (result) => {
+        async (result) => {
           setPending(false)
           setJoined(result)
-          setStep(afterJoin(result))
+          const next = afterJoin(result)
+          // The parent welcome shows the email that a parent added.
+          if (next === 'welcome-parent') setEmail(await sessionEmail())
+          setStep(next)
         },
         async (err: unknown) => {
           setPending(false)
