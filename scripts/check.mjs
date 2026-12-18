@@ -48,11 +48,12 @@ async function oxlint() {
   } catch {
     return [row('-', 'oxlint', false, firstLine(r.out))]
   }
+  const S5 = /(no-floating-promises|no-misused-promises|await-thenable|no-cycle)\)$/
   const ruleOf = (d) =>
-    /^H3:/.test(d.help ?? '') ? 'H3' : /^(F2:|Layers:)/.test(d.help ?? '') ? 'F2' : /^typescript\(/.test(d.code) ? 'S1'
+    /^H3:/.test(d.help ?? '') ? 'H3' : /^(F2:|Layers:)/.test(d.help ?? '') ? 'F2' : S5.test(d.code) ? 'S5' : /^typescript\(/.test(d.code) ? 'S1'
       : /no-unused-vars/.test(d.code) ? 'S3' : '-'
   const at = (d) => `${d.filename}:${d.labels?.[0]?.span.line ?? 0} ${d.code}`
-  return [['H3', 'import layers: @supabase/*'], ['F2', 'import layers: folders'], ['S1', 'typescript rules'], ['S3', 'no unused vars'], ['-', 'other lint rules']]
+  return [['H3', 'import layers: @supabase/*'], ['F2', 'import layers: folders'], ['S1', 'typescript rules'], ['S3', 'no unused vars'], ['S5', 'promises and import loops'], ['-', 'other lint rules']]
     .map(([id, name]) => {
       const hits = diags.filter((d) => ruleOf(d) === id)
       return row(id, `oxlint ${name}`, hits.length === 0, hits.map(at).slice(0, 2).join(', '))

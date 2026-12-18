@@ -107,6 +107,7 @@ These are targets. A PR that misses one says so.
 - **S2.** A file has at most 200 lines. Generated files and base files in `src/components/ui/` are exempt.
 - **S3.** No unused variables, imports or parameters.
 - **S4.** A `TODO` comment names an issue: `TODO(#12)`.
+- **S5.** Every promise is awaited or handled, and no module imports itself through a loop. oxlint also runs its "suspicious" group.
 
 Guidance, not checked: names say what a thing is (`usePeople`, not `helpers`). Comments say why, not what. SQL uses lowercase keywords and `snake_case`.
 
