@@ -299,12 +299,6 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 
 `.github/workflows/deploy.yml` runs on each merge to `main`. It applies new migrations, builds the page and deploys it to GitHub Pages.
 
-Each Pages deploy replaces the whole site. But an open page loads its screen files later, by the old names. So each deploy also keeps the `assets/` files of earlier deploys (#29):
-
-1. After `npm run build`, `scripts/keep-assets.mjs --merge` reads the orphan `deployed-assets` branch. It copies the old files into `dist/assets/`. Vite puts a hash in each file name, so an old file never replaces a new one.
-2. The branch has `assets.json`. It lists each file with the date of the last deploy whose build had it. The script removes each file that is older than 14 days and not in the new build.
-3. After the Pages deploy works, the `save-assets` job runs `scripts/keep-assets.mjs --push`. The branch is one commit with no parent, so its history never grows. Only this job writes to the branch.
-
 ## PWA
 
 The first version is an installable PWA.
