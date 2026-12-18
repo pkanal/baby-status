@@ -15,13 +15,13 @@ export function Setup() {
   switch (setup.step) {
     case 'loading':
       return (
-        <Page>
+        <Page title="Set up your page">
           <Loading label="Loading setup" rows={2} />
         </Page>
       )
     case 'error':
       return (
-        <Page>
+        <Page title="Set up your page">
           <ErrorBox text={setup.error ?? ''} onRetry={setup.retry} />
         </Page>
       )

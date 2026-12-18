@@ -19,6 +19,38 @@ const open: ScreenState['rpc'] = { setup_open: { body: true } }
 /** Just past the 1 hour that a code works. */
 const anHourLater = new Date(fixedTime.getTime() + 60 * 60 * 1000 + 1000).toISOString()
 
+/** A made-up session token: a JWT shape with no real signature. */
+const fakeToken = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiYXV0aGVudGljYXRlZCJ9', 'c2lnbmF0dXJl'].join('.')
+
+/** The auth server's reply to a right code: a session. */
+const signedIn: ScreenState['auth'] = {
+  ...codeSent,
+  verify: {
+    body: {
+      access_token: fakeToken,
+      token_type: 'bearer',
+      expires_in: 3600,
+      refresh_token: 'fake-refresh-token',
+      user: { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', email: 'robin@example.com' },
+    },
+  },
+}
+
+/** A void SQL function replies 204 with no body. */
+const done204 = { status: 204, body: null }
+
+/** The email and code steps, then the claim. */
+const toPage: Step[] = [...toCode, { fill: 'Enter your code', value: '615204' }, { click: 'Start setup' }]
+const toStages: Step[] = [
+  ...toPage,
+  { fill: 'Page name', value: fixtureNames[2] },
+  { fill: 'Due date (optional)', value: '2030-06-01' },
+  { click: 'Next' },
+]
+const toDone: Step[] = [...toStages, { click: 'Next' }]
+
+const claimed: ScreenState['rpc'] = { ...open, claim_setup: done204, save_settings: done204, save_stages: done204 }
+
 /** Every route in src/app/routes.ts with its states and fake replies (F31). */
 export const states = {
   home: {
@@ -51,6 +83,21 @@ export const states = {
         auth: { ...codeSent, verify: codeFailed },
         steps: [...toCode, { fill: 'Enter your code', value: '482913' }, { clock: anHourLater }, { click: 'Start setup' }],
         shows: 'error',
+      },
+      page: { rpc: claimed, auth: signedIn, steps: toPage, shows: 'filled', ready: 'Welcome!' },
+      stages: { rpc: claimed, auth: signedIn, steps: toStages, shows: 'filled', ready: 'Guests see these stages in order.' },
+      'too-few-stages': {
+        rpc: { ...claimed, finish_setup: { status: 400, body: { code: 'P0001', message: 'too_few_stages' } } },
+        auth: signedIn,
+        steps: toDone,
+        shows: 'error',
+      },
+      done: {
+        rpc: { ...claimed, finish_setup: { body: 'Qm7xFakeSecretForScreenshots0123456789abcde' } },
+        auth: signedIn,
+        steps: toDone,
+        shows: 'filled',
+        ready: 'All set!',
       },
     },
   },
