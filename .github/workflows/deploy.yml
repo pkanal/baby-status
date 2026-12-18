@@ -70,7 +70,7 @@ jobs:
         working-directory: dist
         run: |
           get() { [ -f "$1" ] && return; if curl -fsS "$SITE/$1" -o "$1"; then echo "Kept $1"; else echo "Could not get $1"; fi; }
-          names() { grep -ohsE 'assets/[A-Za-z0-9._-]+\.(js|css)' "$@" | sort -u || true; }
+          names() { grep -ohsE 'assets/[A-Za-z0-9._-]+\.(js|css)' "$@" < /dev/null | sort -u || true; }
           if ! curl -fsS "$SITE/" -o /tmp/live.html; then echo "The live site did not answer. No old files kept."; exit 0; fi
           first=$(names /tmp/live.html)
           for f in $first; do get "$f"; done
