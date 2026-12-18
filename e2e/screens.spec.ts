@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import AxeBuilder from '@axe-core/playwright'
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { kindOf, openState, supabaseUrl, type StateKind, type States } from './harness'
 import { focusRing, narrowFullButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'

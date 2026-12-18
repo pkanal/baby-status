@@ -8,7 +8,8 @@
     "import"
   ],
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "suspicious": "error"
   },
   "env": {
     "browser": true,
@@ -35,6 +36,23 @@
     "typescript/ban-ts-comment": "error",
     "typescript/no-non-null-assertion": "error",
     "no-unused-vars": "error",
+    "react/react-in-jsx-scope": "off",
+    "import/no-unassigned-import": [
+      "error",
+      {
+        "allow": [
+          "**/*.css"
+        ]
+      }
+    ],
+    "no-underscore-dangle": [
+      "error",
+      {
+        "allow": [
+          "__APP_VERSION__"
+        ]
+      }
+    ],
     "no-restricted-imports": [
       "error",
       {
