@@ -112,7 +112,7 @@ isOneToOne: false
           }
           Functions: {
             "claim_setup":
-{ Args: { "name": string }; Returns: undefined
+{ Args: { "name": string }; Returns: string
                            },
 "finish_setup":
 { Args: Record<PropertyKey, never>; Returns: string

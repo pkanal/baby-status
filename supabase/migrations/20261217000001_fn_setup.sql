@@ -16,8 +16,10 @@ grant execute on function public.setup_open() to anon, authenticated;
 
 -- Makes the page row and the first parent in one transaction. The primary key on page.id
 -- lets only one caller win. Any signed-in user can call it, so it has no require_role (H5).
+-- The first parent can call it again until setup is done, for example after a reload or a
+-- lost reply. Then it changes nothing. It returns the first parent's name in both cases.
 create or replace function public.claim_setup(name text)
-returns void
+returns text
 language plpgsql
 security definer
 set search_path = ''
@@ -26,6 +28,7 @@ declare
   caller uuid := auth.uid();
   email text := lower(auth.jwt() ->> 'email');
   claimed int;
+  first_name text;
 begin
   if caller is null or email is null then
     raise exception 'no_access';
@@ -33,10 +36,19 @@ begin
   insert into public.page (id) values (1) on conflict (id) do nothing;
   get diagnostics claimed = row_count;
   if claimed = 0 then
-    raise exception 'setup_closed';
+    select p.name into first_name
+    from public.people p
+    where p.user_id = caller and p.role = 'parent' and p.removed_at is null
+      and exists (select 1 from public.page pg where pg.setup_done_at is null);
+    if not found then
+      raise exception 'setup_closed';
+    end if;
+    return first_name;
   end if;
   insert into public.people (email, user_id, name, role, joined_at)
-  values (email, caller, nullif(btrim(claim_setup.name), ''), 'parent', now());
+  values (email, caller, nullif(btrim(claim_setup.name), ''), 'parent', now())
+  returning people.name into first_name;
+  return first_name;
 end;
 $$;
 
