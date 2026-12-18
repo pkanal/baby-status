@@ -43,6 +43,7 @@
     "typescript/await-thenable": "error",
     "typescript/consistent-return": "off",
     "no-unused-vars": "error",
+    "import/no-cycle": "error",
     "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": [
       "error",
