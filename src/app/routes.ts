@@ -17,7 +17,14 @@ export const routes = {
   /** `#/join/<secret>`. After a join, the address keeps only this href, with no secret (F42). */
   join: { href: '#/join', event: '/join' },
   signin: { href: '#/signin', event: '/signin' },
+  people: { href: '#/people', event: '/people' },
 } satisfies Record<string, Route>
+
+/** The admin menu on the parent view and on People. */
+export const adminMenu = [
+  { label: 'Home', href: routes.home.href },
+  { label: 'People', href: routes.people.href },
+]
 
 export type RouteKey = keyof typeof routes
 
@@ -35,7 +42,7 @@ export function joinSecret(hash: string): string | null {
 /** The route for a hash path. An unknown path shows the home route. */
 export function findRoute(path: string): { key: RouteKey; event: RouteName } {
   const name = path.split('/')[1] ?? ''
-  for (const key of ['setup', 'join', 'signin'] as const) {
+  for (const key of ['setup', 'join', 'signin', 'people'] as const) {
     if (name === key) return { key, ...routes[key] }
   }
   return name === '' ? { key: 'home', ...routes.home } : { key: 'home', event: '/unknown' }

@@ -28,7 +28,8 @@ export function AdminNav({ pageName, you, items, active }: AdminNavProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-lg font-heading">{pageName} admin</span>
+        {/* The admin screens' main heading. People has no other title. */}
+        <h1 className="text-lg font-heading">{pageName} admin</h1>
         <Tag>You: {you}</Tag>
       </div>
       <nav

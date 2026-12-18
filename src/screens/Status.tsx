@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { routes } from '@/app/routes'
+import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
-import { ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
+import { AdminNav, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
 // chunk in its budget (F46).
@@ -54,8 +54,9 @@ export function Status() {
   }
 
   const parent = canMoveStage(data.role)
+  const menu = parent ? <AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.home.href} /> : undefined
   return (
-    <Page>
+    <Page top={menu}>
       {error !== null && (
         <ErrorBox title="Cannot reach the page" text="Showing the last status we saw. We will keep trying." />
       )}
