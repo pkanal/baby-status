@@ -178,7 +178,7 @@ const lines = [`${'Rule'.padEnd(6)}${'Check'.padEnd(width + 2)}Result`]
 for (const r of rows) lines.push(`${r.rule.padEnd(6)}${r.check.padEnd(width + 2)}${r.result.padEnd(6)}${r.detail ? `${r.detail}` : ''}`)
 const count = (result) => rows.filter((r) => r.result === result).length
 const seconds = ((Date.now() - started) / 1000).toFixed(1)
-const ciOnly = mode === '--fast' ? ', CI only: pgTAP (H2 H4 H5 H6 H7 H8), Playwright (npm run check:all), PR checks (P1 P2 P5 F15 H11)' : ''
+const ciOnly = mode === '--fast' ? ', CI only: pgTAP (H2 H4 H5 H6 H7 H8), Playwright (npm run check:all), PR checks (P1 P2 P5 F15 H11 P9)' : ''
 lines.push('', `${count('pass')} pass, ${count('FAIL')} fail, ${count('skip')} skip, in ${seconds} s${ciOnly}`)
 console.log(lines.join('\n'))
 

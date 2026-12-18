@@ -3,7 +3,7 @@
 # Prints one line per check: RULE<TAB>check<TAB>pass|FAIL|skip<TAB>detail
 #   check-repo.sh          repo facts (H1 H3 H7 H9 H10 H14 S2 F10 F19 F23 F40 F49-packages)
 #   check-repo.sh --dist   build output facts (F49-files), after vite build
-#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11). Needs PR_BODY, PR_LABELS and BASE_REF.
+#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11 P9). Needs PR_BODY, PR_LABELS and BASE_REF.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -152,6 +152,20 @@ pr_checks() {
   local undocumented; undocumented=$(comm -13 <(printf '%s\n' "$before" | sort -u) <(deps_of < package.json | sort -u) \
     | while read -r p; do [ -n "$p" ] && ! printf '%s\n' "$deps" | grep -qF "\`$p\`" && echo "$p"; done)
   verdict H11 "new packages listed" "${undocumented:+not in New dependencies: $(echo $undocumented)}"
+
+  # P9: no new lint disable comment, and no rule set to off, unless the owner adds the lint-exception label.
+  if [ -n "$(lint_offs)" ] && [[ "$labels" != *",lint-exception,"* ]]; then
+    row P9 "no lint rule turned off" FAIL "$(lint_offs | head -3 | tr '\n' ' ')needs the lint-exception label from the owner"
+  else row P9 "no lint rule turned off" pass; fi
+}
+
+# Added lines that turn a lint rule off: a disable comment in code, or "off" or 0 in .oxlintrc.json.
+lint_offs() {
+  { has_base && git diff -U0 "$BASE"...HEAD; git diff -U0 HEAD; } | awk '
+    /^\+\+\+ / { f = substr($0, 7); next }
+    /^\+/ && f ~ /\.(ts|tsx|js|jsx|mjs|cjs)$/ && /(oxlint|eslint)-disable/ { print f ": " substr($0, 2) }
+    /^\+/ && f == ".oxlintrc.json" && /(:|\[)[[:space:]]*("off"|0)[[:space:]]*[,\]]?[[:space:]]*$/ { print f ": " substr($0, 2) }' \
+    | sed -E 's/[[:space:]]+/ /g' | sort -u
 }
 
 case "${1:-}" in
