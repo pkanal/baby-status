@@ -6,14 +6,45 @@ import { isErrorCode, type ErrorCode } from './errors'
 type Functions = Database['public']['Functions']
 type ArgsOf<N extends RpcName> = Functions[N]['Args']
 type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never>] ? [] : [args: ArgsOf<N>]
+type RowOf<N extends RpcName> = Functions[N]['Returns'] extends (infer R)[] ? R : never
+type Kind = 'string' | 'number' | 'boolean' | 'strings'
+
+/** True when the body is a list of exactly one row, and each field of the row has its kind. */
+function oneRow<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[] {
+  if (!Array.isArray(body) || body.length !== 1) return false
+  const row: unknown = body[0]
+  if (typeof row !== 'object' || row === null) return false
+  return Object.entries<Kind>(kinds).every(([field, kind]) => {
+    const value: unknown = Reflect.get(row, field)
+    if (kind === 'strings') return Array.isArray(value) && value.every((v) => typeof v === 'string')
+    return typeof value === kind
+  })
+}
 
 /**
  * One type guard per SQL function: does the reply have the type in database.types.ts?
  * A new function adds its line here, so rpc() never trusts a reply it did not check.
  */
 const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Returns'] } = {
+  check_status: (body) =>
+    oneRow<RowOf<'check_status'>>(body, { change_id: 'number', notes_changed_at: 'string', closed: 'boolean' }),
   claim_setup: (body) => typeof body === 'string',
   finish_setup: (body) => typeof body === 'string',
+  get_status: (body) =>
+    oneRow<RowOf<'get_status'>>(body, {
+      change_id: 'number',
+      notes_changed_at: 'string',
+      page_name: 'string',
+      due_date: 'string',
+      stages: 'strings',
+      current_index: 'number',
+      stage: 'string',
+      note: 'string',
+      changed_at: 'string',
+      changed_by: 'string',
+      you: 'string',
+      role: 'string',
+    }),
   ping: (body) => typeof body === 'string',
   save_settings: (body) => body === undefined,
   save_stages: (body) => body === undefined,

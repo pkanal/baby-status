@@ -1,4 +1,4 @@
-import { rpc } from './rpc'
+import { AppError, rpc } from './rpc'
 
 /** True while no one has set up the page. Open to anyone, with no sign-in. */
 export function setupOpen(): Promise<boolean> {
@@ -26,4 +26,50 @@ export async function saveStages(stages: string[]): Promise<void> {
 /** Finishes setup and returns the first shared link secret. Raises too_few_stages. */
 export function finishSetup(): Promise<string> {
   return rpc('finish_setup')
+}
+
+/** The small refresh check: the newest change id, when notes last changed, and the closed flag. */
+export type StatusCheck = { changeId: number; notesChangedAt: string; closed: boolean }
+
+/** The full status. Empty strings stand for no due date, no note and no name. `current` counts from 0. */
+export type Status = {
+  changeId: number
+  notesChangedAt: string
+  pageName: string
+  dueDate: string
+  stages: string[]
+  current: number
+  stage: string
+  note: string
+  changedAt: string
+  changedBy: string
+  you: string
+  role: string
+}
+
+/** The small refresh call, every 30 seconds while the tab is visible (F24). */
+export async function checkStatus(): Promise<StatusCheck> {
+  const [row] = await rpc('check_status')
+  if (row === undefined) throw new AppError('unknown')
+  return { changeId: row.change_id, notesChangedAt: row.notes_changed_at, closed: row.closed }
+}
+
+/** The full status, called on open with no saved status and when a check shows a change. */
+export async function getStatus(): Promise<Status> {
+  const [row] = await rpc('get_status')
+  if (row === undefined) throw new AppError('unknown')
+  return {
+    changeId: row.change_id,
+    notesChangedAt: row.notes_changed_at,
+    pageName: row.page_name,
+    dueDate: row.due_date,
+    stages: row.stages,
+    current: row.current_index,
+    stage: row.stage,
+    note: row.note,
+    changedAt: row.changed_at,
+    changedBy: row.changed_by,
+    you: row.you,
+    role: row.role,
+  }
 }
