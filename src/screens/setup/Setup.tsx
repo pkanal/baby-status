@@ -1,5 +1,6 @@
 import { useSetup } from '@/features/useSetup'
-import { ErrorBox, Loading, Notice, Page, Text } from '@/ui'
+import { routes } from '@/app/routes'
+import { ErrorBox, Loading, Notice, Page, Stack, Text, TextLink } from '@/ui'
 import { SignInSteps } from '@/screens/shared/SignInSteps'
 import { DoneStep } from './DoneStep'
 import { PageStep } from './PageStep'
@@ -32,7 +33,12 @@ export function Setup() {
             emoji="✅"
             title="This page is already set up"
             text="A parent set it up, so this setup screen is closed."
-            note="New here? Ask the parents for the shared link."
+            note={
+              <Stack gap="sm">
+                <TextLink href={routes.signin.href}>Sign in if you are on the list</TextLink>
+                <span>New here? Ask the parents for the shared link.</span>
+              </Stack>
+            }
           />
         </Page>
       )
