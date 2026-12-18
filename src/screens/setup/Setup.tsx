@@ -1,5 +1,5 @@
 import { useSetup } from '@/features/useSetup'
-import { ErrorBox, Loading, Notice, Page } from '@/ui'
+import { ErrorBox, Loading, Notice, Page, Text } from '@/ui'
 import { SignInSteps } from '@/screens/shared/SignInSteps'
 import { DoneStep } from './DoneStep'
 import { PageStep } from './PageStep'
@@ -69,9 +69,10 @@ export function Setup() {
     case 'signin':
       return (
         <SignInSteps
+          kind="setup"
           title="Set up your page"
           subtitle="You’re the first one here, so you’ll be the page’s first parent. Enter your name and email, and we’ll send you a code."
-          note="Only the first person to sign in can set up the page. After that, this screen goes away."
+          note={<Text>Only the first person to sign in can set up the page. After that, this screen goes away.</Text>}
           submitLabel="Start setup"
           onSignedIn={setup.claim}
         />

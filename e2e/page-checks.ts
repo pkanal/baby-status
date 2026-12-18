@@ -1,4 +1,5 @@
-import type { Page } from '@playwright/test'
+// The page measures that screens.spec.ts uses, and the helpers of flows.spec.ts.
+import type { Page, Route } from '@playwright/test'
 
 /** F33: every visible button, link and input that is under 44 by 44 px. */
 export function smallTargets(page: Page): Promise<string[]> {
@@ -60,4 +61,29 @@ export async function focusRing(page: Page): Promise<string | null> {
 /** F47: requests that go to an origin other than the page and the fake Supabase. */
 export function outsideRequests(urls: string[], origins: string[]): string[] {
   return urls.filter((u) => !u.startsWith('data:') && !u.startsWith('blob:') && !origins.includes(new URL(u).origin))
+}
+
+// Helpers of the flow tests in flows.spec.ts.
+
+/** The SQL functions that the page calls, in order. Only POSTs, so CORS preflights do not count. */
+export function rpcCalls(page: Page): string[] {
+  const calls: string[] = []
+  page.on('request', (r) => {
+    const name = /\/rest\/v1\/rpc\/([a-z_]+)$/.exec(new URL(r.url()).pathname)?.[1]
+    if (r.method() === 'POST' && name !== undefined) calls.push(name)
+  })
+  return calls
+}
+
+const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
+/** A route handler that replies with this JSON, and answers the CORS preflight. */
+export const reply = (json: unknown) => (route: Route) =>
+  route.fulfill(route.request().method() === 'OPTIONS' ? { status: 204, headers: cors } : { status: 200, headers: cors, json })
+
+/** Hides or shows the tab, as a phone does when a person switches apps. */
+export async function setVisible(page: Page, state: 'visible' | 'hidden') {
+  await page.evaluate((s) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, state)
 }

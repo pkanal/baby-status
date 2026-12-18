@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
+import { accessToken } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { moveTarget, type Move } from './moveStage'
@@ -16,6 +17,8 @@ type StatusState = {
   removed: boolean
   /** True when a visitor reaches a new copy before setup, so the screen sends them there. */
   toSetup: boolean
+  /** True when a visitor with no session reaches a set-up page, so the screen sends them to sign in. */
+  signedOut: boolean
   update: StageUpdate | null
   /** The stage after this person's own move, for the "Stage moved" toast. */
   moved: StageUpdate | null
@@ -38,6 +41,7 @@ export function useStatus() {
     error: null,
     removed: false,
     toSetup: false,
+    signedOut: false,
     update: null,
     moved: null,
   }))
@@ -60,9 +64,14 @@ export function useStatus() {
     // F26: a person with no access keeps no saved status.
     clearSaved(localStorage)
     shown.current = null
-    // A visitor with no session on a new copy has no access too. Setup is where they go.
-    const end = (toSetup: boolean) => setState((s) => ({ ...s, data: null, error: null, removed: !toSetup, toSetup }))
-    setupOpen().then(end, () => end(false))
+    // A visitor with no session goes to setup on a new copy, and to sign-in otherwise. Only a
+    // person with a session who has no access sees the removed notice.
+    const end = (toSetup: boolean, session: boolean) =>
+      setState((s) => ({ ...s, data: null, error: null, removed: !toSetup && session, toSetup, signedOut: !toSetup && !session }))
+    Promise.all([setupOpen(), accessToken()]).then(
+      ([open, token]) => end(open, token !== null),
+      () => end(false, true),
+    )
   }, [])
 
   // `own` is true after this person's move, so it gives no "New update!" toast.
@@ -84,18 +93,20 @@ export function useStatus() {
     busy.current = true
     setNow(Date.now())
     const saved = shown.current
-    const run =
-      saved === null
-        ? load()
-        : checkStatus().then((check) =>
-            needsFull(saved, check) ? load() : setState((s) => (s.error === null ? s : { ...s, error: null })),
-          )
+    // With no session, the server would refuse every call, so the page asks for none.
+    const run = accessToken().then((token) => {
+      if (token === null) throw new AppError('no_access')
+      if (saved === null) return load()
+      return checkStatus().then((check) =>
+        needsFull(saved, check) ? load() : setState((s) => (s.error === null ? s : { ...s, error: null })),
+      )
+    })
     run.catch(fail).finally(() => {
       busy.current = false
     })
   }, [load, fail])
 
-  const stopped = state.removed || state.toSetup
+  const stopped = state.removed || state.toSetup || state.signedOut
 
   useEffect(() => {
     // After no_access or the move to setup, nothing calls the server again.
@@ -147,13 +158,14 @@ export function useStatus() {
     [load, fail, note],
   )
 
-  const { data, error, removed, toSetup, update, moved } = state
+  const { data, error, removed, toSetup, signedOut, update, moved } = state
   return {
     data,
     loading: data === null && error === null && !removed,
     error,
     removed,
     toSetup,
+    signedOut,
     update,
     updated: data === null ? '' : timeAgo(data.changedAt, now),
     ago: data === null ? '' : ago(data.changedAt, now),

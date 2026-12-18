@@ -1,6 +1,10 @@
 import { fixedTime, type ScreenState, type Step, type States } from './harness'
+import { authFixtures } from './fixtures/auth'
+import { joinStates } from './fixtures/join'
 import { fixtureNames } from './fixtures/names'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
+
+const { anHourLater, codeFailed, codeSent, done204, savedSession, signedIn } = authFixtures(fixedTime)
 
 /** The email step, filled in and sent. */
 const toCode: Step[] = [
@@ -9,43 +13,8 @@ const toCode: Step[] = [
   { click: 'Email me a code' },
 ]
 
-/** The auth server's reply to a wrong code and to an expired code alike. */
-const codeFailed = { status: 403, body: { code: 403, error_code: 'otp_expired', msg: 'Token has expired or is invalid' } }
-
-const codeSent: ScreenState['auth'] = { otp: { body: {} } }
-
 /** No one has set up the page yet. */
 const open: ScreenState['rpc'] = { setup_open: { body: true } }
-
-/** Just past the 1 hour that a code works. */
-const anHourLater = new Date(fixedTime.getTime() + 60 * 60 * 1000 + 1000).toISOString()
-
-/** A made-up session token: a JWT shape with no real signature. */
-const fakeToken = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiYXV0aGVudGljYXRlZCJ9', 'c2lnbmF0dXJl'].join('.')
-
-const session = {
-  access_token: fakeToken,
-  token_type: 'bearer',
-  expires_in: 3600,
-  refresh_token: 'fake-refresh-token',
-  user: { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', email: 'robin@example.com' },
-}
-
-/** The auth server's reply to a right code: a session. */
-const signedIn: ScreenState['auth'] = { ...codeSent, verify: { body: session } }
-
-/** A session saved before the page opens, as after a reload. */
-const savedSession = {
-  // No email in it: the fixture check reads this whole string as one value.
-  'baby-status-auth': JSON.stringify({
-    ...session,
-    user: { id: session.user.id, aud: 'authenticated' },
-    expires_at: Math.floor(fixedTime.getTime() / 1000) + 3600,
-  }),
-}
-
-/** A void SQL function replies 204 with no body. */
-const done204 = { status: 204, body: null }
 
 /** The email and code steps, then the claim. */
 const toPage: Step[] = [...toCode, { fill: 'Enter your code', value: '615204' }, { click: 'Start setup' }]
@@ -120,6 +89,7 @@ export const states = {
         shows: 'filled',
         ready: 'Everyone now sees: At the hospital',
       },
+      'signed-out': { rpc: { setup_open: { body: false } }, shows: 'filled', ready: 'Type the email you joined with.' },
       removed: {
         rpc: { check_status: noAccess, setup_open: { body: false } },
         storage: { ...savedSession, ...saved(waiting) },
@@ -191,4 +161,5 @@ export const states = {
       },
     },
   },
+  ...joinStates(fixedTime),
 } satisfies States

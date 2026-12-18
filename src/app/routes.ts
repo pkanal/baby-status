@@ -14,18 +14,29 @@ export type Route = {
 export const routes = {
   home: { href: '#/', event: '/' },
   setup: { href: '#/setup', event: '/setup' },
+  /** `#/join/<secret>`. After a join, the address keeps only this href, with no secret (F42). */
+  join: { href: '#/join', event: '/join' },
+  signin: { href: '#/signin', event: '/signin' },
 } satisfies Record<string, Route>
 
 export type RouteKey = keyof typeof routes
 
 /** The shared link for a join secret, on this page's own address. */
 export function joinLink(secret: string): string {
-  return `${window.location.origin}${window.location.pathname}#/join/${secret}`
+  return `${window.location.origin}${window.location.pathname}${routes.join.href}/${secret}`
+}
+
+/** The secret in a `#/join/<secret>` hash, or null when the hash has none. */
+export function joinSecret(hash: string): string | null {
+  const [, name, secret] = hash.replace(/^#/, '').split('/')
+  return name === 'join' && secret !== undefined && secret !== '' ? secret : null
 }
 
 /** The route for a hash path. An unknown path shows the home route. */
 export function findRoute(path: string): { key: RouteKey; event: RouteName } {
   const name = path.split('/')[1] ?? ''
-  if (name === 'setup') return { key: 'setup', ...routes.setup }
+  for (const key of ['setup', 'join', 'signin'] as const) {
+    if (name === key) return { key, ...routes[key] }
+  }
   return name === '' ? { key: 'home', ...routes.home } : { key: 'home', event: '/unknown' }
 }

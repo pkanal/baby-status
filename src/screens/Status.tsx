@@ -13,11 +13,12 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
  * stage" and "Back" buttons. On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, update, updated, retry, ...moves } = useStatus()
+  const { data, loading, error, removed, toSetup, signedOut, update, updated, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
-  }, [toSetup])
+    else if (signedOut) window.location.replace(routes.signin.href)
+  }, [toSetup, signedOut])
 
   useEffect(() => {
     if (update !== null) notify('New update!', 'info', `The stage is now: ${update.stage}`)
@@ -36,7 +37,7 @@ export function Status() {
     )
   }
 
-  if (data === null && (loading || toSetup)) {
+  if (data === null && (loading || toSetup || signedOut)) {
     return (
       <Page>
         <Loading variant="status" label="Loading the latest news" />

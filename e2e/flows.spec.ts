@@ -1,14 +1,16 @@
 // Flow tests. Each feature issue adds its own here: the refresh timer (F24, F25, F26),
 // the join secret (F42) and the cache (F43, F44). Use openState() from ./harness.
-import { expect, test, type Page, type Route } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import { fixtureNames } from './fixtures/names'
 import { asParent, statusFixtures } from './fixtures/status'
 import { fixedTime, openState } from './harness'
+import { reply, rpcCalls, setVisible } from './page-checks'
 import { states } from './states'
 
 test.describe('after a wrong code, a new code replaces the old one', () => {
+  test.skip(({ colorScheme }) => colorScheme !== 'light', 'The flow is the same in both themes.')
   for (const how of ['typed', 'pasted'] as const) {
-    test(how, async ({ page }, info) => {
-      test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+    test(how, async ({ page }) => {
       await openState(page, states.setup.hash, states.setup.states['code-wrong'])
       await expect(page.getByText('That code didn’t work')).toBeVisible()
       const box = page.getByLabel('Enter your code', { exact: true })
@@ -25,10 +27,10 @@ test.describe('after a wrong code, a new code replaces the old one', () => {
 })
 
 test.describe('the toast code loads with the first message', () => {
+  test.skip(({ colorScheme }) => colorScheme !== 'light', 'The flow is the same in both themes.')
   const done = states.setup.states.done
 
-  test('the first message shows', async ({ page }, info) => {
-    test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+  test('the first message shows', async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
     const toastFiles: string[] = []
     page.on('request', (r) => {
@@ -41,8 +43,7 @@ test.describe('the toast code loads with the first message', () => {
     await expect(page.getByText('Link copied')).toBeVisible()
   })
 
-  test('a failed load keeps the page', async ({ page }, info) => {
-    test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+  test('a failed load keeps the page', async ({ page }) => {
     await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.route('**/ToastLayer-*.js', (route) => route.abort('internetdisconnected'))
     await openState(page, states.setup.hash, done)
@@ -58,24 +59,6 @@ test.describe('the toast code loads with the first message', () => {
     await expect(page.getByRole('button', { name: 'Copy link' }).first()).toBeVisible()
   })
 })
-
-/** The SQL functions that the page calls, in order. Only POSTs, so CORS preflights do not count. */
-function rpcCalls(page: Page): string[] {
-  const calls: string[] = []
-  page.on('request', (r) => {
-    const name = /\/rest\/v1\/rpc\/([a-z_]+)$/.exec(new URL(r.url()).pathname)?.[1]
-    if (r.method() === 'POST' && name !== undefined) calls.push(name)
-  })
-  return calls
-}
-
-/** Hides or shows the tab, as a phone does when a person switches apps. */
-async function setVisible(page: Page, state: 'visible' | 'hidden') {
-  await page.evaluate((s) => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s })
-    document.dispatchEvent(new Event('visibilitychange'))
-  }, state)
-}
 
 test.describe('the status refresh rule', () => {
   test.skip(({ colorScheme }) => colorScheme !== 'light', 'The flow is the same in both themes.')
@@ -124,11 +107,6 @@ test.describe('the status refresh rule', () => {
     await expect(page.getByRole('heading', { name: 'Waiting' })).toBeVisible()
 
     // A parent moves the stage: the next check and the full status show the new move.
-    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
-    const reply = (json: unknown) => (route: Route) =>
-      route.request().method() === 'OPTIONS'
-        ? route.fulfill({ status: 204, headers: cors })
-        : route.fulfill({ status: 200, headers: cors, json })
     await page.route('**/rest/v1/rpc/check_status', reply([{ change_id: labor.change_id, notes_changed_at: notesAt, closed: false }]))
     await page.route('**/rest/v1/rpc/get_status', reply([labor]))
     await expect(page.getByText('New update!')).toHaveCount(0)
@@ -197,4 +175,26 @@ test.describe('moving the stage', () => {
     await expect(guest.getByRole('button', { name: /^(Next stage|Back to)/ })).toHaveCount(0)
     await fresh.close()
   })
+})
+
+test('Done when, F42: a guest joins with the link, and the secret then stays only in the join call', async ({ page }) => {
+  test.skip(test.info().project.name !== 'light', 'The flow is the same in both themes.')
+  const sent: string[] = []
+  page.on('request', (r) => sent.push(`${r.url()} ${r.postData() ?? ''}`))
+  const named = states.join.states.name
+  const status = { body: [statusFixtures(fixedTime).waiting] }
+  await openState(page, states.join.hash, { ...named, rpc: { ...named.rpc, get_status: status } })
+  await expect(page.getByText('What is your name?')).toBeVisible()
+  const joined = [{ role: 'guest', first_join: true, you: fixtureNames[1], page_name: fixtureNames[2] }]
+  await page.route('**/rest/v1/rpc/join', reply(joined))
+  await page.getByLabel('Your name', { exact: true }).fill(fixtureNames[1])
+  await page.getByRole('button', { name: 'Join' }).click()
+  await expect(page.getByText(`Hi ${fixtureNames[1]}, you are in!`)).toBeVisible()
+  const secret = states.join.hash.split('/')[2] ?? ''
+  expect(await page.evaluate(() => window.location.hash), 'the address holds no secret').toBe('#/join')
+  const stored = await page.evaluate(() => JSON.stringify([Object.entries(localStorage), Object.entries(sessionStorage)]))
+  expect(stored.includes(secret), 'no storage holds the secret').toBe(false)
+  expect(sent.filter((r) => r.includes(secret) && !r.includes('/rpc/join ')), 'only join() sends the secret').toEqual([])
+  await page.getByRole('button', { name: 'See the status' }).click()
+  await expect(page.getByText('Stage 1 of 4')).toBeVisible()
 })

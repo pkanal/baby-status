@@ -1,43 +1,55 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { useSignIn, type ShownError } from '@/features/useSignIn'
-import { Button, CodeField, ErrorBox, Field, Page, Panel, Text, TextLink } from '@/ui'
+import { Button, CodeField, ErrorBox, Field, Page, Panel, TextLink } from '@/ui'
+import { JoinStopNotice } from './JoinStops'
 
 type SignInStepsProps = {
-  /** The email step's title, subtitle and the line under the form. */
+  /**
+   * `setup` asks for a name with the email. `join` asks for the email only, and checks it with
+   * check_email() before a code goes out. Join and sign-in ask for the name after the code.
+   */
+  kind: 'setup' | 'join'
+  /** The email step's title, subtitle and what goes under the form. */
   title: string
   subtitle: string
-  note: string
+  note: ReactNode
   /** The code step's submit button, for example "Start setup". */
   submitLabel: string
   /** Runs once the session starts, with the name from the email step. */
   onSignedIn: (name: string) => void
 }
 
-/** The email and code steps of every sign-in: Setup now, Join and SignIn later. */
-export function SignInSteps({ title, subtitle, note, submitLabel, onSignedIn }: SignInStepsProps) {
+/** The email and code steps of every sign-in: Setup, Join and SignIn. */
+export function SignInSteps({ kind, title, subtitle, note, submitLabel, onSignedIn }: SignInStepsProps) {
   const signIn = useSignIn()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
 
+  const setup = kind === 'setup'
+
+  if (signIn.step === 'removed') {
+    return <JoinStopNotice stop="removed" email={signIn.email} />
+  }
+
   if (signIn.step === 'email') {
     const submit = (e: FormEvent) => {
       e.preventDefault()
-      void signIn.sendCode(name, email)
+      void signIn.sendCode(name, email, !setup)
     }
     return (
       <Page title={title} subtitle={subtitle}>
         <form onSubmit={submit}>
           <Panel>
-            <Field label="Your name" type="text" autoComplete="name" value={name} onChange={setName} placeholder="Sam" hint="Everyone who visits the page sees this." required />
-            <Field label="Your email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" hint="Only other parents can see this." required />
+            {setup && <Field label="Your name" type="text" autoComplete="name" value={name} onChange={setName} placeholder="Sam" hint="Everyone who visits the page sees this." required />}
+            <Field label="Your email" type="email" autoComplete="email" value={email} onChange={setEmail} placeholder="you@example.com" hint={setup ? 'Only other parents can see this.' : 'Only the parents see your email.'} required />
             {signIn.error !== null && <Shown error={signIn.error} />}
             <Button type="submit" pending={signIn.pending}>
-              Email me a code
+              {setup ? 'Email me a code' : 'Send me a code'}
             </Button>
           </Panel>
         </form>
-        <Text>{note}</Text>
+        {note}
       </Page>
     )
   }
