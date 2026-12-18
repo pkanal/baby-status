@@ -22,18 +22,25 @@ const anHourLater = new Date(fixedTime.getTime() + 60 * 60 * 1000 + 1000).toISOS
 /** A made-up session token: a JWT shape with no real signature. */
 const fakeToken = ['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoiYXV0aGVudGljYXRlZCJ9', 'c2lnbmF0dXJl'].join('.')
 
+const session = {
+  access_token: fakeToken,
+  token_type: 'bearer',
+  expires_in: 3600,
+  refresh_token: 'fake-refresh-token',
+  user: { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', email: 'robin@example.com' },
+}
+
 /** The auth server's reply to a right code: a session. */
-const signedIn: ScreenState['auth'] = {
-  ...codeSent,
-  verify: {
-    body: {
-      access_token: fakeToken,
-      token_type: 'bearer',
-      expires_in: 3600,
-      refresh_token: 'fake-refresh-token',
-      user: { id: '00000000-0000-4000-8000-000000000001', aud: 'authenticated', email: 'robin@example.com' },
-    },
-  },
+const signedIn: ScreenState['auth'] = { ...codeSent, verify: { body: session } }
+
+/** A session saved before the page opens, as after a reload. */
+const savedSession = {
+  // No email in it: the fixture check reads this whole string as one value.
+  'baby-status-auth': JSON.stringify({
+    ...session,
+    user: { id: session.user.id, aud: 'authenticated' },
+    expires_at: Math.floor(fixedTime.getTime() / 1000) + 3600,
+  }),
 }
 
 /** A void SQL function replies 204 with no body. */
@@ -49,7 +56,12 @@ const toStages: Step[] = [
 ]
 const toDone: Step[] = [...toStages, { click: 'Next' }]
 
-const claimed: ScreenState['rpc'] = { ...open, claim_setup: done204, save_settings: done204, save_stages: done204 }
+const claimed: ScreenState['rpc'] = {
+  ...open,
+  claim_setup: { body: fixtureNames[0] },
+  save_settings: done204,
+  save_stages: done204,
+}
 
 /** Every route in src/app/routes.ts with its states and fake replies (F31). */
 export const states = {
@@ -85,6 +97,19 @@ export const states = {
         shows: 'error',
       },
       page: { rpc: claimed, auth: signedIn, steps: toPage, shows: 'filled', ready: 'Welcome!' },
+      'claim-closed': {
+        rpc: { ...open, claim_setup: { status: 400, body: { code: 'P0001', message: 'setup_closed' } } },
+        auth: signedIn,
+        steps: toPage,
+        shows: 'filled',
+        ready: 'This page is already set up',
+      },
+      resume: {
+        rpc: { setup_open: { body: false }, claim_setup: { body: fixtureNames[0] } },
+        storage: savedSession,
+        shows: 'filled',
+        ready: 'Welcome!',
+      },
       stages: { rpc: claimed, auth: signedIn, steps: toStages, shows: 'filled', ready: 'Guests see these stages in order.' },
       'too-few-stages': {
         rpc: { ...claimed, finish_setup: { status: 400, body: { code: 'P0001', message: 'too_few_stages' } } },

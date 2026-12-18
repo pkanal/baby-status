@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { claimSetup, finishSetup, saveSettings, saveStages, setupOpen } from '@/data/api'
+import { accessToken } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
+import { afterClaimError, afterSetupOpen } from './setupFlow'
 import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
 
 /** Where the person is in setup. `closed` means someone else is the first parent. */
@@ -18,6 +20,8 @@ export function useSetup() {
   const [you, setYou] = useState('')
   // True when the claim failed, so "Try again" claims again. Otherwise it checks setup_open again.
   const [claimFailed, setClaimFailed] = useState(false)
+  // The name from the email step, so a claim retry sends it again. Empty on a resume.
+  const [claimName, setClaimName] = useState('')
   // Saved values, so "Back" and the done step show them.
   const [settings, setSettings] = useState({ name: '', dueDate: '' })
   // A write in a step: its pending flag and the error it shows inline.
@@ -32,27 +36,37 @@ export function useSetup() {
     setStep('error')
   }, [])
 
-  const check = useCallback(() => {
-    setupOpen().then(
-      (open) => setStep(open ? 'signin' : 'closed'),
-      (err: unknown) => fail(err, false),
-    )
-  }, [fail])
-
-  useEffect(check, [check])
-
-  /** After the code step: claim the page with the name from the email step. */
+  /** After the code step, or on a resume with an empty name: claim the page. */
   const claim = useCallback(
     (name: string) => {
-      setYou(name)
+      setClaimName(name)
       setStep('loading')
       claimSetup(name).then(
-        () => setStep('page'),
-        (err: unknown) => (codeOf(err) === 'setup_closed' ? setStep('closed') : fail(err, true)),
+        (yours) => {
+          setYou(yours)
+          setStep('page')
+        },
+        (err: unknown) => {
+          if (afterClaimError(codeOf(err)) === 'closed') setStep('closed')
+          else fail(err, true)
+        },
       )
     },
     [fail],
   )
+
+  const check = useCallback(() => {
+    Promise.all([setupOpen(), accessToken()]).then(
+      ([open, token]) => {
+        const next = afterSetupOpen(open, token !== null)
+        if (next === 'resume') claim('')
+        else setStep(next)
+      },
+      (err: unknown) => fail(err, false),
+    )
+  }, [fail, claim])
+
+  useEffect(check, [check])
 
   /** Runs one write in a step: pending while it runs, an inline error if it fails. */
   const write = useCallback((run: () => Promise<void>, then: () => void) => {
@@ -108,10 +122,10 @@ export function useSetup() {
   }
 
   const retry = useCallback(() => {
-    if (claimFailed) return claim(you)
+    if (claimFailed) return claim(claimName)
     setStep('loading')
     check()
-  }, [claimFailed, claim, you, check])
+  }, [claimFailed, claim, claimName, check])
 
   return {
     step,
