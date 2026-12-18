@@ -11,6 +11,11 @@ describe('errorText', () => {
     expect(errorText('toString')).toBe('Something went wrong. Try again.')
   })
 
+  it('gives the setup texts', () => {
+    expect(errorText('setup_closed')).toBe('A parent already set up this page.')
+    expect(errorText('too_few_stages')).toBe('The page needs a name and at least 2 stages. Check them, then try again.')
+  })
+
   it('knows which codes it has', () => {
     expect(isErrorCode('unknown')).toBe(true)
     expect(isErrorCode('setup_closed_x')).toBe(false)
