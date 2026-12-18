@@ -62,7 +62,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
-│   │   ├── routes.ts              the one route table, lazy imports for Setup, People, Install
+│   │   ├── routes.ts              the one route table: links and event names, no screens
+│   │   ├── screens.ts             the screen for each route, lazy imports for Setup, People, Install
 │   │   └── useHashRoute.ts        a small hash router (about 30 lines)
 │   ├── screens/
 │   │   ├── Status.tsx             #/ the stage for everyone, Next stage and Back for parents
@@ -244,7 +245,7 @@ Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The p
 |---|---|
 | `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, `e2e/*.spec.ts`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
 | `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/` |
-| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
+| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
 
 Why these lines:
 

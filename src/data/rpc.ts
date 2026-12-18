@@ -12,7 +12,12 @@ type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never
  * A new function adds its line here, so rpc() never trusts a reply it did not check.
  */
 const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Returns'] } = {
+  claim_setup: (body) => typeof body === 'string',
+  finish_setup: (body) => typeof body === 'string',
   ping: (body) => typeof body === 'string',
+  save_settings: (body) => body === undefined,
+  save_stages: (body) => body === undefined,
+  setup_open: (body) => typeof body === 'boolean',
 }
 
 /** An error with a code from errors.ts. Screens show errorText(code), never the message. */
@@ -61,8 +66,12 @@ export async function rpc<N extends RpcName>(name: N, ...args: ArgList<N>): Prom
     throw fail('network')
   }
 
-  // A function that returns void replies 204 with no body. Its type is undefined.
-  if (res.status === 204) return undefined as Functions[N]['Returns']
+  // A function that returns void replies 204 with no body. Its guard accepts undefined.
+  const none: unknown = undefined
+  if (res.status === 204) {
+    if (isReply[name](none)) return none
+    throw fail('bad_reply')
+  }
   const body: unknown = await res.json().catch(() => undefined)
   if (!res.ok) {
     const code = codeFromReply(body)

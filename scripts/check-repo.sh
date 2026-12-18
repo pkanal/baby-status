@@ -94,7 +94,7 @@ type_of() {
 # Existing files that a feature PR can also edit. A new file in these paths is still tooling.
 editable() {
   case "$1" in
-    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/data/rpc.ts|src/data/auth.ts|e2e/*.spec.ts) return 0 ;;
+    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/data/rpc.ts|src/data/auth.ts|src/app/screens.ts|e2e/*.spec.ts) return 0 ;;
     *) return 1 ;;
   esac
 }

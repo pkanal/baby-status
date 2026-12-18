@@ -210,7 +210,7 @@ Later, not v1. Auto-approval means a bot approval. A person still merges, until 
 
 1. Every job that ran passes: `rules`, `e2e`, `pr` and `sql`.
 2. The PR has the `feature` label. `tooling` PRs never auto-approve at first, because they change shared parts or the checks themselves.
-3. Every changed file is in `src/screens/`, `src/features/`, `src/app/routes.ts`, `e2e/states.ts` or `e2e/fixtures/`, or is a test of those files. No `supabase/`, no `package.json`, no lock file, no `.github/`, no `scripts/`, no `rules/`, no config file.
+3. Every changed file is in `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/app/screens.ts`, `e2e/states.ts` or `e2e/fixtures/`, or is a test of those files. No `supabase/`, no `package.json`, no lock file, no `.github/`, no `scripts/`, no `rules/`, no config file.
 4. The diff has fewer than 300 changed lines.
 5. The screenshot comment exists. The owner reads it. If the screens are right, the owner adds the `looks-good` label. This covers P4, F4 and F39 for small feature PRs, so the owner can approve from the comment alone.
 

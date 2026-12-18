@@ -124,7 +124,10 @@ export function useSetup() {
   }
 
   const retry = useCallback(() => {
-    if (claimFailed) return claim(claimName)
+    if (claimFailed) {
+      claim(claimName)
+      return
+    }
     setStep('loading')
     check()
   }, [claimFailed, claim, claimName, check])
