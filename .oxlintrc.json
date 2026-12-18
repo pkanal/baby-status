@@ -41,7 +41,6 @@
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",
-    "typescript/consistent-return": "off",
     "no-unused-vars": "error",
     "import/no-cycle": "error",
     "react/react-in-jsx-scope": "off",
@@ -361,14 +360,6 @@
         "react/only-export-components": "off",
         "jsx-a11y/label-has-associated-control": "off",
         "jsx-a11y/prefer-tag-over-role": "off"
-      }
-    },
-    {
-      "files": [
-        "src/features/**"
-      ],
-      "rules": {
-        "typescript/no-unnecessary-type-assertion": "off"
       }
     }
   ]

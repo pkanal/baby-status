@@ -11,7 +11,7 @@ export type SignInFailure = 'wrong_code' | 'code_expired' | 'rate_limited' | 'ne
 type AuthFailure = { name?: string; status?: number; code?: string }
 
 function asFailure(err: unknown): AuthFailure {
-  return typeof err === 'object' && err !== null ? (err as AuthFailure) : {}
+  return typeof err === 'object' && err !== null ? err : {}
 }
 
 /**

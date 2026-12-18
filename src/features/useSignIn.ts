@@ -25,7 +25,7 @@ export function useSignIn() {
 
   // The resend countdown needs a new render each second, only on the code step.
   useEffect(() => {
-    if (step !== 'code') return
+    if (step !== 'code') return undefined
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [step])
