@@ -1,8 +1,7 @@
-import { useEffect } from 'react'
-import { routes } from '@/app/routes'
 import { useSetup } from '@/features/useSetup'
 import { ErrorBox, Loading, Notice, Page } from '@/ui'
 import { SignInSteps } from '@/screens/shared/SignInSteps'
+import { DoneStep } from './DoneStep'
 import { PageStep } from './PageStep'
 import { StagesStep } from './StagesStep'
 
@@ -13,14 +12,8 @@ const steps = 2
 export function Setup() {
   const setup = useSetup()
 
-  // Until the done step lands, the home route comes after step 2.
-  useEffect(() => {
-    if (setup.step === 'done') window.location.hash = routes.home.href
-  }, [setup.step])
-
   switch (setup.step) {
     case 'loading':
-    case 'done':
       return (
         <Page>
           <Loading label="Loading setup" rows={2} />
@@ -71,6 +64,8 @@ export function Setup() {
           onBack={setup.back}
         />
       )
+    case 'done':
+      return <DoneStep pageName={setup.settings.name} dueDate={setup.settings.dueDate} stages={setup.labels} you={setup.you} secret={setup.secret} />
     case 'signin':
       return (
         <SignInSteps

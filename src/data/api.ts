@@ -19,3 +19,8 @@ export async function saveSettings(name: string, dueDate: string): Promise<void>
 export async function saveStages(stages: string[]): Promise<void> {
   await rpc('save_stages', { stages })
 }
+
+/** Finishes setup and returns the first shared link secret. Raises too_few_stages. */
+export function finishSetup(): Promise<string> {
+  return rpc('finish_setup')
+}

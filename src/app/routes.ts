@@ -19,6 +19,11 @@ export const routes = {
   setup: { href: '#/setup', event: '/setup', screen: Setup },
 } satisfies Record<string, Route>
 
+/** The shared link for a join secret, on this page's own address. */
+export function joinLink(secret: string): string {
+  return `${window.location.origin}${window.location.pathname}#/join/${secret}`
+}
+
 /** The route for a hash path. An unknown path shows the home route. */
 export function findRoute(path: string): Route {
   const name = path.split('/')[1] ?? ''

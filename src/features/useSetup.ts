@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { claimSetup, saveSettings, saveStages, setupOpen } from '@/data/api'
+import { claimSetup, finishSetup, saveSettings, saveStages, setupOpen } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
@@ -11,7 +11,7 @@ function codeOf(err: unknown): string {
   return err instanceof AppError ? err.code : 'unknown'
 }
 
-/** The setup steps: check that setup is open, then make the signed-in person the first parent. */
+/** The setup steps: check that setup is open, claim it, save the page and stages, and finish. */
 export function useSetup() {
   const [step, setStep] = useState<SetupStep>('loading')
   const [error, setError] = useState<string | null>(null)
@@ -24,6 +24,7 @@ export function useSetup() {
   const [pending, setPending] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
   const [stages, setStages] = useState(() => toItems(defaultStages))
+  const [secret, setSecret] = useState('')
 
   const fail = useCallback((err: unknown, onClaim: boolean) => {
     setError(errorText(codeOf(err)))
@@ -83,10 +84,13 @@ export function useSetup() {
     [write],
   )
 
-  /** Step 2: save the stages. */
+  /** Step 2: save the stages, then finish setup and keep the first shared link secret. */
   const saveStageList = useCallback(() => {
     write(
-      () => saveStages(toLabels(stages)),
+      async () => {
+        await saveStages(toLabels(stages))
+        setSecret(await finishSetup())
+      },
       () => setStep('done'),
     )
   }, [write, stages])
@@ -116,6 +120,8 @@ export function useSetup() {
     you,
     settings,
     stages,
+    labels: toLabels(stages),
+    secret,
     canRemove: stages.length > minStages,
     pending,
     stepError,
