@@ -16,6 +16,11 @@ describe('errorText', () => {
     expect(errorText('too_few_stages')).toBe('The page needs a name and at least 2 stages. Check them, then try again.')
   })
 
+  it('gives the stage move texts', () => {
+    expect(errorText('at_last_stage')).toBe('The page is already at the last stage.')
+    expect(errorText('at_first_stage')).toBe('The page is already at the first stage.')
+  })
+
   it('gives the no_access text', () => {
     expect(errorText('no_access')).toBe('You no longer have access.')
   })

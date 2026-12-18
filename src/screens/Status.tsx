@@ -1,14 +1,19 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { routes } from '@/app/routes'
+import { canMoveStage } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
 
+// Guests never download the note field, the confirms or the dialog code. This keeps the main
+// chunk in its budget (F46).
+const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ default: m.ParentView })))
+
 /**
- * #/ the stage for every member. A parent sees the same view until "Move the stage" adds the
- * parent view. On a new copy with no parent yet, it sends people to setup.
+ * #/ the stage for every member. Parents also get the note field and the "Next
+ * stage" and "Back" buttons. On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, update, updated, retry } = useStatus()
+  const { data, loading, error, removed, toSetup, update, updated, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
@@ -47,14 +52,25 @@ export function Status() {
     )
   }
 
+  const parent = canMoveStage(data.role)
   return (
     <Page>
       {error !== null && (
         <ErrorBox title="Cannot reach the page" text="Showing the last status we saw. We will keep trying." />
       )}
-      <StageCard pageName={data.pageName} stage={data.stage} updated={updated} />
-      {data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
+      <StageCard
+        pageName={data.pageName}
+        stage={data.stage}
+        updated={updated}
+        by={parent && data.changedBy !== '' ? data.changedBy : undefined}
+      />
+      {!parent && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
       <StageList stages={data.stages} current={data.current} />
+      {parent && (
+        <Suspense fallback={null}>
+          <ParentView data={data} {...moves} />
+        </Suspense>
+      )}
     </Page>
   )
 }

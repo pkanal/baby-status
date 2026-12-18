@@ -127,8 +127,14 @@ isOneToOne: false
               "change_id": number,"changed_at": string,"changed_by": string,"current_index": number,"due_date": string,"note": string,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
             }[]
                            },
+"next_stage":
+{ Args: { "note"?: string }; Returns: undefined
+                           },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"previous_stage":
+{ Args: { "note"?: string }; Returns: undefined
                            },
 "save_settings":
 { Args: { "due_date"?: string,"name": string }; Returns: undefined

@@ -10,6 +10,8 @@ type TextAreaFieldProps = {
   /** Shows above the text box. */
   hint?: string
   placeholder?: string
+  /** For example "off", so the phone does not offer old text. */
+  autoComplete?: string
   /** The browser stops typing at this length. */
   maxLength?: number
   /** Shows a counter, for example "12 / 200 characters". */
@@ -19,7 +21,7 @@ type TextAreaFieldProps = {
 }
 
 /** A label, an optional hint, a text box for a few lines, an optional counter and an error line. */
-export function TextAreaField({ label, value, onChange, hint, placeholder, maxLength, max, error, disabled }: TextAreaFieldProps) {
+export function TextAreaField({ label, value, onChange, hint, placeholder, autoComplete, maxLength, max, error, disabled }: TextAreaFieldProps) {
   const id = useId()
   const countId = `${id}-count`
   const over = max !== undefined && value.length > max
@@ -30,6 +32,7 @@ export function TextAreaField({ label, value, onChange, hint, placeholder, maxLe
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
+        autoComplete={autoComplete}
         maxLength={maxLength}
         disabled={disabled}
         aria-invalid={error !== undefined || over ? true : undefined}
