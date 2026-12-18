@@ -102,13 +102,13 @@ export function joinStates(now: Date) {
         loading: { rpc: { get_status: hang }, storage: savedSession },
         error: { rpc: { get_status: offline }, storage: savedSession },
         filled: {
-          rpc: { get_status: { body: [asParent(labor)] }, get_share_link: { body: testSecret } },
+          rpc: { get_status: { body: [asParent(labor)] }, get_share_link: { body: testSecret }, list_people: { body: [] } },
           storage: savedSession,
           ready: 'Shared link',
           dialog: 'Add a parent',
         },
         add: {
-          rpc: { get_status: { body: [asParent(labor)] }, get_share_link: { body: testSecret } },
+          rpc: { get_status: { body: [asParent(labor)] }, get_share_link: { body: testSecret }, list_people: { body: [] } },
           storage: savedSession,
           steps: [{ click: 'Add a parent' }, { fill: 'Email', value: 'casey@example.com' }],
           shows: filled,

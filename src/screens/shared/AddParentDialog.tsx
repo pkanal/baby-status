@@ -2,10 +2,10 @@ import { useState, type FormEvent } from 'react'
 import { useAddParent } from '@/features/useAddParent'
 import { Button, ErrorBox, Field, FormDialog, notify, Stack } from '@/ui'
 
-type AddParentDialogProps = { open: boolean; onClose: () => void }
+type AddParentDialogProps = { open: boolean; onClose: () => void; onAdded: () => void }
 
 /** The "Add a parent" dialog on People: one email, then add_person with the role parent. */
-export function AddParentDialog({ open, onClose }: AddParentDialogProps) {
+export function AddParentDialog({ open, onClose, onAdded }: AddParentDialogProps) {
   const adding = useAddParent()
   const [email, setEmail] = useState('')
   const close = () => {
@@ -18,6 +18,7 @@ export function AddParentDialog({ open, onClose }: AddParentDialogProps) {
     adding.add(email, () => {
       notify('Parent added')
       close()
+      onAdded()
     })
   }
   return (

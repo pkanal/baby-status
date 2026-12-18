@@ -1,7 +1,24 @@
 import { useEffect, useState } from 'react'
 import { adminMenu, joinLink, routes } from '@/app/routes'
+import { onlyYou, toCards } from '@/features/peopleList'
 import { usePeople } from '@/features/usePeople'
-import { AdminNav, Button, CopyLink, Emoji, ErrorBox, Heading, Loading, notify, Page, Row } from '@/ui'
+import {
+  AdminNav,
+  Button,
+  CopyLink,
+  Emoji,
+  Empty,
+  ErrorBox,
+  Heading,
+  Loading,
+  notify,
+  Page,
+  PersonCard,
+  Row,
+  Stack,
+  Tag,
+  Text,
+} from '@/ui'
 import { AddParentDialog } from './shared/AddParentDialog'
 
 function copied(ok: boolean) {
@@ -9,9 +26,9 @@ function copied(ok: boolean) {
   else notify('Could not copy the link', 'error', 'Select the link and copy it by hand.')
 }
 
-/** #/people the admin menu, the shared link and "Add a parent". Later issues add the list and remove. */
+/** #/people the admin menu, the shared link, "Add a parent" and the list of people. */
 export function People() {
-  const { data, loading, error, home, retry } = usePeople()
+  const { data, loading, error, home, retry, reloadList } = usePeople()
   const [adding, setAdding] = useState(false)
 
   useEffect(() => {
@@ -26,6 +43,10 @@ export function People() {
     )
   }
 
+  const reload = () => {
+    reloadList().catch(() => notify('Could not load the list again', 'error', 'Reload the page to see the newest list.'))
+  }
+
   return (
     <Page top={<AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.people.href} />}>
       <CopyLink
@@ -36,12 +57,35 @@ export function People() {
         onCopied={copied}
       />
       <Row align="between">
-        <Heading level="section">People</Heading>
+        <Heading level="section">{`People (${data.people.length})`}</Heading>
         <Button width="fit" size="sm" onClick={() => setAdding(true)}>
           <Emoji>➕</Emoji> Add a parent
         </Button>
       </Row>
-      <AddParentDialog open={adding} onClose={() => setAdding(false)} />
+      <Text>Newest first.</Text>
+      <Stack gap="md">
+        {toCards(data.people, data.loadedAt).map((card) => (
+          <PersonCard
+            key={card.id}
+            name={card.name}
+            tags={
+              <>
+                {card.isNew && <Tag variant="strong">New</Tag>}
+                <Tag>{card.role}</Tag>
+              </>
+            }
+            email={card.email}
+            joined={card.joined}
+            actions={
+              <Button width="fill" size="sm" variant="neutral">
+                <Emoji>🗑️</Emoji> Remove
+              </Button>
+            }
+          />
+        ))}
+        {onlyYou(data.people) && <Empty title="No guests yet" text="Copy the shared link and send it to your family." />}
+      </Stack>
+      <AddParentDialog open={adding} onClose={() => setAdding(false)} onAdded={reload} />
     </Page>
   )
 }
