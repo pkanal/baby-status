@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getShareLink, getStatus, listPeople, type Person } from '@/data/api'
+import { getShareLink, getStatus, listPeople, removePerson, type Person } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { canMoveStage } from './moveStage'
@@ -44,5 +44,16 @@ export function usePeople() {
     setData((old) => (old === null ? old : { ...old, people: keepNew(old.people, people), loadedAt: Date.now() }))
   }, [])
 
-  return { data, loading: data === null && error === null, error, home, retry, reloadList }
+  /** Removes a person, and takes their card off the list. Resolves to an error text, or null when it worked. */
+  const remove = useCallback(async (person: Person): Promise<string | null> => {
+    try {
+      await removePerson(person.id)
+    } catch (err: unknown) {
+      return errorText(codeOf(err))
+    }
+    setData((old) => (old === null ? old : { ...old, people: old.people.filter((p) => p.id !== person.id) }))
+    return null
+  }, [])
+
+  return { data, loading: data === null && error === null, error, home, retry, reloadList, remove }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Person } from '@/data/api'
-import { cardName, keepNew, onlyYou, roleLabel, toCards } from './peopleList'
+import { cardName, isLastParent, keepNew, onlyYou, removeTexts, roleLabel, toCards } from './peopleList'
 
 const now = Date.parse('2026-12-01T10:00:00Z')
 
@@ -48,10 +48,36 @@ describe('keepNew', () => {
 
 describe('toCards', () => {
   it('gives each card its name, role, email and join line, in order', () => {
-    const cards = toCards([person({ id: 'b', isNew: true }), person({ id: 'a', role: 'parent', you: true })], now)
-    expect(cards).toEqual([
-      { id: 'b', name: 'Sam Sample', isNew: true, role: 'Guest', email: 'sam@example.com', joined: 'Joined 20 min ago' },
-      { id: 'a', name: 'Sam Sample (you)', isNew: false, role: 'Parent', email: 'sam@example.com', joined: 'Set up the page 20 min ago' },
+    const b = person({ id: 'b', isNew: true })
+    const a = person({ id: 'a', role: 'parent', you: true })
+    expect(toCards([b, a], now)).toEqual([
+      { person: b, name: 'Sam Sample', isNew: true, role: 'Guest', email: 'sam@example.com', joined: 'Joined 20 min ago', locked: false },
+      { person: a, name: 'Sam Sample (you)', isNew: false, role: 'Parent', email: 'sam@example.com', joined: 'Set up the page 20 min ago', locked: true },
     ])
+  })
+})
+
+describe('isLastParent', () => {
+  const parent = person({ id: 'p', role: 'parent' })
+  it('is true for the only joined parent, and a parent who has not joined does not count', () => {
+    const waiting = person({ id: 'w', role: 'parent', joinedAt: '' })
+    expect(isLastParent(parent, [parent, waiting, person({})])).toBe(true)
+    expect(isLastParent(waiting, [parent, waiting])).toBe(false)
+  })
+  it('is false with 2 joined parents', () => {
+    expect(isLastParent(parent, [parent, person({ id: 'q', role: 'parent' })])).toBe(false)
+  })
+})
+
+describe('removeTexts', () => {
+  it('names the person, or uses the email with no name', () => {
+    expect(removeTexts(person({ name: 'Cousin Max', email: 'max@example.com' }))).toEqual({
+      title: 'Remove Cousin Max?',
+      text: 'Cousin Max loses access right away. max@example.com cannot join again. With the shared link, they can still join with a different email.',
+      removed: 'Cousin Max removed',
+      removedText: 'max@example.com cannot open the page or join again.',
+      failed: 'Could not remove Cousin Max',
+    })
+    expect(removeTexts(person({ name: '', email: 'casey@example.com' })).title).toBe('Remove casey@example.com?')
   })
 })

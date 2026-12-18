@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { adminMenu, joinLink, routes } from '@/app/routes'
-import { onlyYou, toCards } from '@/features/peopleList'
+import { onlyYou, removeTexts, toCards, type Card } from '@/features/peopleList'
 import { usePeople } from '@/features/usePeople'
 import {
   AdminNav,
   Button,
+  ConfirmDialog,
   CopyLink,
   Emoji,
   Empty,
@@ -28,8 +29,11 @@ function copied(ok: boolean) {
 
 /** #/people the admin menu, the shared link, "Add a parent" and the list of people. */
 export function People() {
-  const { data, loading, error, home, retry, reloadList } = usePeople()
+  const { data, loading, error, home, retry, reloadList, remove } = usePeople()
   const [adding, setAdding] = useState(false)
+  // The person in the remove confirm. It stays set while the confirm closes, so its text stays.
+  const [removing, setRemoving] = useState<Card['person'] | null>(null)
+  const [confirming, setConfirming] = useState(false)
 
   useEffect(() => {
     if (home) window.location.replace(routes.home.href)
@@ -46,6 +50,21 @@ export function People() {
   const reload = () => {
     reloadList().catch(() => notify('Could not load the list again', 'error', 'Reload the page to see the newest list.'))
   }
+
+  const confirmRemove = (person: Card['person']) => {
+    setConfirming(false)
+    const texts = removeTexts(person)
+    void remove(person).then((failed) => {
+      if (failed !== null) {
+        notify(texts.failed, 'error', failed)
+        return
+      }
+      notify(texts.removed, 'success', texts.removedText)
+      // A parent who removes their own row has no access now. The status page says so.
+      if (person.you) window.location.replace(routes.home.href)
+    })
+  }
+  const confirm = removing === null ? null : removeTexts(removing)
 
   return (
     <Page top={<AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.people.href} />}>
@@ -66,7 +85,7 @@ export function People() {
       <Stack gap="md">
         {toCards(data.people, data.loadedAt).map((card) => (
           <PersonCard
-            key={card.id}
+            key={card.person.id}
             name={card.name}
             tags={
               <>
@@ -77,14 +96,26 @@ export function People() {
             email={card.email}
             joined={card.joined}
             actions={
-              <Button width="fill" size="sm" variant="neutral">
+              <Button width="fill" size="sm" variant="neutral" disabled={card.locked} onClick={() => {
+                  setRemoving(card.person)
+                  setConfirming(true)
+                }}>
                 <Emoji>🗑️</Emoji> Remove
               </Button>
             }
+            reason={card.locked ? 'This is the only parent. No one can remove them.' : undefined}
           />
         ))}
         {onlyYou(data.people) && <Empty title="No guests yet" text="Copy the shared link and send it to your family." />}
       </Stack>
+      <ConfirmDialog
+        open={confirming}
+        title={confirm?.title ?? ''}
+        text={confirm?.text ?? ''}
+        confirmLabel="Remove"
+        onConfirm={() => removing !== null && confirmRemove(removing)}
+        onCancel={() => setConfirming(false)}
+      />
       <AddParentDialog open={adding} onClose={() => setAdding(false)} onAdded={reload} />
     </Page>
   )
