@@ -4,6 +4,7 @@ const messages = {
   wrong_code: 'Make sure you’re using the code from our latest email, then try again.',
   code_expired: 'Codes expire after 1 hour. Tap “Resend code” to get a new one.',
   setup_closed: 'A parent already set up this page.',
+  no_access: 'You no longer have access.',
   too_few_stages: 'The page needs a name and at least 2 stages. Check them, then try again.',
   unknown: 'Something went wrong. Try again.',
 } as const

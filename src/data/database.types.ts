@@ -111,11 +111,21 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "claim_setup":
+            "check_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "change_id": number,"closed": boolean,"notes_changed_at": string
+            }[]
+                           },
+"claim_setup":
 { Args: { "name": string }; Returns: string
                            },
 "finish_setup":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"get_status":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "change_id": number,"changed_at": string,"changed_by": string,"current_index": number,"due_date": string,"note": string,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
+            }[]
                            },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: string

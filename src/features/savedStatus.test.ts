@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import type { Status } from '@/data/api'
+import { clearSaved, loadSaved, savedKey, saveStatus, type Store } from './savedStatus'
+
+const status: Status = {
+  changeId: 2,
+  notesChangedAt: '2030-01-01T10:00:00Z',
+  pageName: 'Baby Bean',
+  dueDate: '2030-06-01',
+  stages: ['Waiting', 'Labor started'],
+  current: 1,
+  stage: 'Labor started',
+  note: 'Heading out soon.',
+  changedAt: '2030-01-01T09:30:00Z',
+  changedBy: 'Robin Example',
+  you: 'Sam Sample',
+  role: 'guest',
+}
+
+function memory(): Store & { items: Map<string, string> } {
+  const items = new Map<string, string>()
+  return {
+    items,
+    getItem: (k) => items.get(k) ?? null,
+    setItem: (k, v) => void items.set(k, v),
+    removeItem: (k) => void items.delete(k),
+  }
+}
+
+const blocked: Store = {
+  getItem: () => {
+    throw new Error('blocked')
+  },
+  setItem: () => {
+    throw new Error('blocked')
+  },
+  removeItem: () => {
+    throw new Error('blocked')
+  },
+}
+
+describe('saved status', () => {
+  it('gives back what it saved', () => {
+    const store = memory()
+    saveStatus(store, status)
+    expect(loadSaved(store)).toEqual(status)
+  })
+
+  it('gives null when nothing is saved', () => {
+    expect(loadSaved(memory())).toBeNull()
+  })
+
+  it('gives null for text that does not parse or has the wrong shape', () => {
+    const store = memory()
+    store.setItem(savedKey, '{not json')
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, JSON.stringify({ ...status, stages: [1] }))
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, JSON.stringify({ ...status, stage: null }))
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, 'null')
+    expect(loadSaved(store)).toBeNull()
+  })
+
+  it('removes the saved status (F26)', () => {
+    const store = memory()
+    saveStatus(store, status)
+    clearSaved(store)
+    expect(store.items.has(savedKey)).toBe(false)
+    expect(loadSaved(store)).toBeNull()
+  })
+
+  it('works with blocked storage, and saves nothing', () => {
+    expect(() => saveStatus(blocked, status)).not.toThrow()
+    expect(() => clearSaved(blocked)).not.toThrow()
+    expect(loadSaved(blocked)).toBeNull()
+  })
+})

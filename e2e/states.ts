@@ -1,5 +1,6 @@
 import { fixedTime, type ScreenState, type Step, type States } from './harness'
 import { fixtureNames } from './fixtures/names'
+import { noAccess, saved, statusFixtures } from './fixtures/status'
 
 /** The email step, filled in and sent. */
 const toCode: Step[] = [
@@ -63,15 +64,38 @@ const claimed: ScreenState['rpc'] = {
   save_stages: done204,
 }
 
+const { minutesAgo, notesAt, waiting, labor } = statusFixtures(fixedTime)
+
 /** Every route in src/app/routes.ts with its states and fake replies (F31). */
 export const states = {
   home: {
     hash: '#/',
     list: false,
     states: {
-      loading: { rpc: { setup_open: 'hang' } },
-      error: { rpc: { setup_open: 'offline' } },
-      filled: { rpc: { setup_open: { body: false } }, ready: 'connected' },
+      loading: { rpc: { get_status: 'hang' }, storage: savedSession },
+      error: { rpc: { get_status: 'offline' }, storage: savedSession },
+      filled: { rpc: { get_status: { body: [waiting] } }, storage: savedSession, ready: 'Stage 1 of 4' },
+      note: { rpc: { get_status: { body: [labor] } }, storage: savedSession, shows: 'filled', ready: 'Note from Robin Example' },
+      'new-update': {
+        rpc: {
+          check_status: { body: [{ change_id: labor.change_id, notes_changed_at: notesAt, closed: false }] },
+          get_status: { body: [{ ...labor, changed_at: minutesAgo(0.5) }] },
+        },
+        storage: { ...savedSession, ...saved(waiting) },
+        shows: 'filled',
+        ready: 'New update!',
+      },
+      offline: {
+        rpc: { check_status: 'offline' },
+        storage: { ...savedSession, ...saved({ ...waiting, changed_at: minutesAgo(40) }) },
+        shows: 'error',
+      },
+      removed: {
+        rpc: { check_status: noAccess, setup_open: { body: false } },
+        storage: { ...savedSession, ...saved(waiting) },
+        shows: 'filled',
+        ready: 'You no longer have access',
+      },
     },
   },
   setup: {

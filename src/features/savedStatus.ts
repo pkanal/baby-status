@@ -1,0 +1,52 @@
+import type { Status } from '@/data/api'
+
+/** The local storage key of the last status this browser saw. */
+export const savedKey = 'baby-status-status'
+
+/** The part of local storage that the saved status uses, so tests can pass a plain object. */
+export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+
+const textFields = ['notesChangedAt', 'pageName', 'dueDate', 'stage', 'note', 'changedAt', 'changedBy', 'you', 'role'] as const
+
+function isStatus(value: unknown): value is Status {
+  if (typeof value !== 'object' || value === null) return false
+  const field = (name: string): unknown => Reflect.get(value, name)
+  const stages = field('stages')
+  return (
+    typeof field('changeId') === 'number' &&
+    typeof field('current') === 'number' &&
+    Array.isArray(stages) &&
+    stages.every((s) => typeof s === 'string') &&
+    textFields.every((name) => typeof field(name) === 'string')
+  )
+}
+
+/** The saved status, or null when there is none, it does not parse, or storage is blocked. */
+export function loadSaved(store: Store): Status | null {
+  try {
+    const text = store.getItem(savedKey)
+    if (text === null) return null
+    const value: unknown = JSON.parse(text)
+    return isStatus(value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+/** Saves the status, so the next open shows it at once (F24). A blocked storage saves nothing. */
+export function saveStatus(store: Store, status: Status): void {
+  try {
+    store.setItem(savedKey, JSON.stringify(status))
+  } catch {
+    // Private mode can refuse writes. The page still works, it only loads slower next time.
+  }
+}
+
+/** Removes the saved status, after a no_access error or a sign-out (F26). */
+export function clearSaved(store: Store): void {
+  try {
+    store.removeItem(savedKey)
+  } catch {
+    // Nothing was saved if storage is blocked.
+  }
+}

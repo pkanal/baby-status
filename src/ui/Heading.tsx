@@ -12,7 +12,8 @@ type HeadingProps = {
   children: ReactNode
 }
 
-const tags = { page: 'h1', section: 'h2', display: 'p' } as const
+// The stage is the main heading of the status page, which has no page title, so display is an h1 too.
+const tags = { page: 'h1', section: 'h2', display: 'h1' } as const
 
 /** A heading. `display` is the big stage text. */
 export function Heading({ level, children }: HeadingProps) {
