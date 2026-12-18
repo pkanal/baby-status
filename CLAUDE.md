@@ -82,7 +82,7 @@ PR rules:
 - **P4.** The PR does what the issue asks, and nothing more.
 - **P5.** The PR has exactly one type label, and its files match that type. Otherwise CI fails with "Split this PR: tooling and feature changes go in separate PRs."
 - **P6.** A PR that changes `src/screens/`, `src/features/`, `src/ui/` or `src/themes/` changes at least one screenshot. If it has no visual change, the PR body says "No visual change:" and a reason. CI posts the before and after screenshots in one PR comment. Until the browser checks issue merges, the PR author takes the screenshots, pushes them to the `screenshots` branch and links them in "Screenshots".
-- **P9.** A PR never turns a lint rule off. CI fails a PR that adds an `oxlint-disable` or `eslint-disable` comment, or sets a rule to `"off"` in `.oxlintrc.json`. Only the owner can allow it, with the `lint-exception` label. Fix the code instead.
+- **P9.** A PR never turns a lint rule off. CI fails a PR that adds an `oxlint-disable` or `eslint-disable` comment, or sets a rule to `"off"` in `.oxlintrc.json` that is on in `main`, by name or by its category. A PR that turns a category on can turn off a rule of that category that `main` never ran, for a false hit, with a reason in the PR. Only the owner can allow more, with the `lint-exception` label. Fix the code instead.
 
 Front-end rules F1 to F54 in `docs/frontend.md` are hard rules too. The ones agents break most:
 

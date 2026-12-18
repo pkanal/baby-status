@@ -155,19 +155,25 @@ pr_checks() {
 
   # P9: no new lint disable comment, and no rule set to off, unless the owner adds the lint-exception label.
   if [ -n "$(lint_offs)" ] && [[ "$labels" != *",lint-exception,"* ]]; then
-    row P9 "no lint rule turned off" FAIL "$(lint_offs | head -3 | tr '\n' ' ')needs the lint-exception label from the owner"
+    row P9 "no lint rule turned off" FAIL "$(lint_offs | head -3 | tr '\n' ';') needs the lint-exception label from the owner"
   else row P9 "no lint rule turned off" pass; fi
 }
 
-# Added lines that turn a lint rule off: a disable comment in code, or "off" or 0 in .oxlintrc.json.
+# Lines that turn a lint rule off: an added disable comment in code, or a rule that is on in main set to off.
 lint_offs() {
   { has_base && git diff -U0 "$BASE"...HEAD; git diff -U0 HEAD; } | awk '
     /^\+\+\+ / { f = substr($0, 7); next }
-    /^\+/ && f ~ /\.(ts|tsx|js|jsx|mjs|cjs)$/ && /(oxlint|eslint)-disable/ { print f ": " substr($0, 2) }
-    /^\+/ && f == ".oxlintrc.json" && /(:|\[)[[:space:]]*("off"|0)[[:space:]]*[,\]]?[[:space:]]*$/ { print f ": " substr($0, 2) }' \
+    /^\+/ && f ~ /\.(ts|tsx|js|jsx|mjs|cjs)$/ && /(oxlint|eslint)-disable/ { print f ": " substr($0, 2) }' \
     | sed -E 's/[[:space:]]+/ /g' | sort -u
+  has_base && git cat-file -e "$BASE:.oxlintrc.json" 2>/dev/null && ! git diff --quiet "$BASE" -- .oxlintrc.json || return 0
+  # The pr job has no node_modules, so it runs the pinned oxlint with npx to get each rule's category.
+  local tmp; tmp=$(mktemp -d)
+  git show "$BASE:.oxlintrc.json" > "$tmp/main.json"
+  local ox=node_modules/.bin/oxlint ver; ver=$(node -p 'require("./package.json").devDependencies.oxlint')
+  if [ -x "$ox" ]; then "$ox" --rules -f json > "$tmp/rules.json"; else npx --yes "oxlint@$ver" --rules -f json > "$tmp/rules.json"; fi
+  node scripts/lint-offs.mjs "$tmp/main.json" "$tmp/rules.json"
+  rm -rf "$tmp"
 }
-
 case "${1:-}" in
   --dist) dist_checks ;;
   --pr) pr_checks ;;

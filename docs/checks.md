@@ -115,7 +115,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | P4 | None | reviewer | Work the issue did not ask for, "Done when" not met | no |
 | P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. A `tooling` PR that changes `.oxlintrc.json` or `rules/` can edit existing `feature` files, but cannot add one. | yes |
 | P6 | Changed screenshot count, PR body line | Playwright, pixelmatch | A visual PR with no changed screenshot and no "No visual change:" line | yes |
-| P9 | Added lines in the diff, PR labels | `check-repo.sh --pr` | A new `oxlint-disable` or `eslint-disable` comment in code, or a rule set to `"off"` or `0` in `.oxlintrc.json`, with no `lint-exception` label | yes |
+| P9 | Added lines in the diff, `.oxlintrc.json` against `main`, PR labels | `check-repo.sh --pr`, `lint-offs.mjs` | A new `oxlint-disable` or `eslint-disable` comment in code. A rule set to `"off"` or `0` that `main` runs, by name or by its category (from `oxlint --rules`). A rule that `main` never ran can be off. The `lint-exception` label skips the check. | yes |
 
 ### Style rules
 
