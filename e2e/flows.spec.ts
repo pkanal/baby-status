@@ -22,3 +22,22 @@ test.describe('after a wrong code, a new code replaces the old one', () => {
     })
   }
 })
+
+test.describe('the toast code loads with the first message', () => {
+  const done = states.setup.states.done
+
+  test('the first message shows', async ({ page }, info) => {
+    test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    const toastFiles: string[] = []
+    page.on('request', (r) => {
+      if (r.url().includes('/ToastLayer-')) toastFiles.push(r.url())
+    })
+    await openState(page, states.setup.hash, done)
+    await expect(page.getByText('All set!')).toBeVisible()
+    expect(toastFiles, 'no toast code before the first message').toEqual([])
+    await page.getByRole('button', { name: 'Copy link' }).first().click()
+    await expect(page.getByText('Link copied')).toBeVisible()
+  })
+
+})
