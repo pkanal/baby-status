@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 import { fixtureNames } from './fixtures/names'
 import { asParent, statusFixtures } from './fixtures/status'
 import { fixedTime, openState } from './harness'
-import { reply, rpcCalls, setVisible } from './page-checks'
+import { reply, rpcCalls, setVisible } from './fixtures/flow'
 import { states } from './states'
 
 test.describe('after a wrong code, a new code replaces the old one', () => {
