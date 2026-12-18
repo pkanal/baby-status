@@ -51,8 +51,8 @@ describe('toCards', () => {
     const b = person({ id: 'b', isNew: true })
     const a = person({ id: 'a', role: 'parent', you: true })
     expect(toCards([b, a], now)).toEqual([
-      { person: b, name: 'Sam Sample', isNew: true, role: 'Guest', email: 'sam@example.com', joined: 'Joined 20 min ago', locked: false },
-      { person: a, name: 'Sam Sample (you)', isNew: false, role: 'Parent', email: 'sam@example.com', joined: 'Set up the page 20 min ago', locked: true },
+      { person: b, name: 'Sam Sample', removeName: 'Remove Sam Sample', isNew: true, role: 'Guest', email: 'sam@example.com', joined: 'Joined 20 min ago', locked: false },
+      { person: a, name: 'Sam Sample (you)', removeName: 'Remove Sam Sample', isNew: false, role: 'Parent', email: 'sam@example.com', joined: 'Set up the page 20 min ago', locked: true },
     ])
   })
 })
@@ -72,6 +72,7 @@ describe('isLastParent', () => {
 describe('removeTexts', () => {
   it('names the person, or uses the email with no name', () => {
     expect(removeTexts(person({ name: 'Cousin Max', email: 'max@example.com' }))).toEqual({
+      button: 'Remove Cousin Max',
       title: 'Remove Cousin Max?',
       text: 'Cousin Max loses access right away. max@example.com cannot join again. With the shared link, they can still join with a different email.',
       removed: 'Cousin Max removed',

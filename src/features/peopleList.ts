@@ -33,13 +33,14 @@ export function isLastParent(person: Person, people: readonly Person[]): boolean
 }
 
 /** What one `PersonCard` shows. `locked` is for the last parent, whose "Remove" is off. */
-export type Card = { person: Person; name: string; isNew: boolean; role: string; email: string; joined: string; locked: boolean }
+export type Card = { person: Person; name: string; removeName: string; isNew: boolean; role: string; email: string; joined: string; locked: boolean }
 
 /** The cards for the list, in the list's order. `now` is in ms. */
 export function toCards(people: readonly Person[], now: number): Card[] {
   return people.map((person) => ({
     person,
     name: cardName(person),
+    removeName: removeTexts(person).button,
     isNew: person.isNew,
     role: roleLabel(person.role),
     email: person.email,
@@ -52,6 +53,7 @@ export function toCards(people: readonly Person[], now: number): Card[] {
 export function removeTexts(person: Person) {
   const who = person.name === '' ? person.email : person.name
   return {
+    button: `Remove ${who}`,
     title: `Remove ${who}?`,
     text: `${who} loses access right away. ${person.email} cannot join again. With the shared link, they can still join with a different email.`,
     removed: `${who} removed`,

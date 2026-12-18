@@ -96,7 +96,12 @@ export function People() {
             email={card.email}
             joined={card.joined}
             actions={
-              <Button width="fill" size="sm" variant="neutral" disabled={card.locked} onClick={() => {
+              <Button
+                width="fill"
+                size="sm"
+                variant="neutral"
+                name={card.removeName}
+                disabled={card.locked} onClick={() => {
                   setRemoving(card.person)
                   setConfirming(true)
                 }}>
