@@ -37,9 +37,9 @@ export function peopleStates(now: Date) {
   const all = { ...top, list_people: { body: [...others, you] } }
   /** Only one parent has joined, so their "Remove" is off. */
   const lastParent = { ...top, list_people: { body: [...others.slice(0, 3), you] } }
-  /** One card only, because the step taps the one button named "Remove". */
-  const oneGuest = { ...top, list_people: { body: [others[1]] } }
-  const toConfirm = [{ click: 'Remove' }]
+  /** Cousin Max and you, the only joined parent, as in mockups 33a and 39. */
+  const maxAndYou = { ...top, list_people: { body: [others[1], you] } }
+  const toConfirm = [{ click: `Remove ${max}` }]
 
   return {
     people: {
@@ -51,9 +51,9 @@ export function peopleStates(now: Date) {
         empty: { rpc: { ...top, list_people: { body: [you] } }, storage: savedSession, ready: 'No guests yet' },
         filled: { rpc: all, storage: savedSession, ready: `${sam} (you)`, dialog: 'Add a parent' },
         'last-parent': { rpc: lastParent, storage: savedSession, shows: filled, ready: 'This is the only parent.' },
-        'remove-confirm': { rpc: oneGuest, storage: savedSession, steps: toConfirm, shows: filled, ready: `Remove ${max}?` },
+        'remove-confirm': { rpc: maxAndYou, storage: savedSession, steps: toConfirm, shows: filled, ready: `Remove ${max}?` },
         removed: {
-          rpc: { ...oneGuest, remove_person: done204 },
+          rpc: { ...maxAndYou, remove_person: done204 },
           storage: savedSession,
           steps: [...toConfirm, { click: 'Remove' }],
           shows: filled,
