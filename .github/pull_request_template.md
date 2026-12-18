@@ -12,6 +12,10 @@ Closes #
 
 <!-- At most 3 steps. -->
 
+## Decisions changed
+
+<!-- "None", or one line per decision in docs/decisions.md that this PR adds or changes. P8 fails if this section is missing, or if it is not "None" and the PR does not change docs/decisions.md. -->
+
 ## Decisions for you
 
 <!-- Only if the maintainer must choose something. At most 3 numbered questions. Delete this section if there are none. -->

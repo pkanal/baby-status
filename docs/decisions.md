@@ -1,0 +1,21 @@
+# Decisions
+
+The product and architecture decisions, one numbered line each, newest last. A PR that changes a decision changes this file, and P8 checks it.
+
+Sections named in a line are in [architecture.md](architecture.md).
+
+1. 2026-12-16. Stack: GitHub Pages + Supabase free plan.
+2. 2026-12-16. One family per copy. Each family copies the public repo and makes its own free Supabase project. One database holds one page. No table knows about other families.
+3. 2026-12-16. Setup happens in the app, with no SQL step. The first person to sign in on a new copy becomes the first parent. Then setup closes for good.
+4. 2026-12-16. Roles: Parent, Helper and Guest. Any number of parents. Each person types their own name. No "owner" and no "Mom".
+5. 2026-12-16. Powers: helpers and parents have equal powers, except for people. Helpers can remove only guests. Only a parent can remove or demote a helper or a parent. Only a parent can make a parent. No one can remove or demote the last parent.
+6. 2026-12-16. Access: one shared link for everyone. An admin can make a new shared link, and the old link stops working.
+7. 2026-12-16. Sign-in: everyone signs in with a 6-digit email code, guests and admins. No PINs.
+8. 2026-12-16. Removal: an admin can remove a person and restore them later. The app keeps a log of each removal and each restore. A restored person comes back as a guest. This is a default, and the owner can change it.
+9. 2026-12-16. A removed person's notes stay as they are. Admins can still hide them. This is a default, and the owner can change it.
+10. 2026-12-16. Notes: every member sees them. Admins can hide a note and show it again. The status page shows the newest 3. The full log shows 50 a page.
+11. 2026-12-16. Public and generic: the repo is public. The code holds no personal details. Each family's details live only in its own Supabase.
+12. 2026-12-16. PWA in the first version: people can add the page to the home screen.
+13. 2026-12-16. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Later: push".
+14. 2026-12-16. Telemetry and alerts: later. The code is ready for telemetry from the start. See "Telemetry hooks" and "Later: alerts".
+15. 2026-12-16. Photos: later. They come after the first version is live.
