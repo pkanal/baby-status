@@ -117,7 +117,9 @@ insert into public.people (email, user_id, name, role, joined_at)
 values (auth.jwt() ->> 'email', auth.uid(), name, 'parent', now());
 ```
 
-The primary key on `page.id` is the guard. If 2 people call it at the same time, Postgres lets only one insert win. The other caller gets "setup_closed". Because `claim_setup` makes the `page` row and the first parent together, "no `page` row" and "no parent" mean the same thing. After the first claim, the `page` row exists, so setup is closed for good. The last-parent rule keeps a parent on the list after that.
+The primary key on `page.id` is the guard. If 2 people call it at the same time, Postgres lets only one insert win. The other caller gets "setup_closed". Because `claim_setup` makes the `page` row and the first parent together, "no `page` row" and "no parent" mean the same thing. After the first claim, the `page` row exists, so setup is closed to everyone else for good. The last-parent rule keeps a parent on the list after that.
+
+The first parent can call `claim_setup` again until `finish_setup` runs, for example after a reload or a lost reply. Then it changes nothing and returns their name. The setup screen uses this: if `setup_open()` is false and the person is signed in, it calls `claim_setup` once more. If that works, setup goes on at step 1. Otherwise the page shows "This page is already set up". After `finish_setup`, `claim_setup` refuses everyone.
 
 Then the first parent:
 
@@ -269,7 +271,7 @@ Functions:
 | `ping()` | Anyone, no sign-in | Keeps the project awake. Called by the daily GitHub Actions job. |
 | `setup_open()` | Anyone, no sign-in | If no parent exists, returns true |
 | `check_email(email)` | Anyone, no sign-in | If the email belongs to a removed person, returns "removed". Otherwise returns "ok". The page calls it before it sends a code. |
-| `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step. If the `page` row exists, it refuses with "setup_closed". |
+| `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
 | `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
 | `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 notes, and the caller's name and role |

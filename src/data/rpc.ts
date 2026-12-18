@@ -61,6 +61,8 @@ export async function rpc<N extends RpcName>(name: N, ...args: ArgList<N>): Prom
     throw fail('network')
   }
 
+  // A function that returns void replies 204 with no body. Its type is undefined.
+  if (res.status === 204) return undefined as Functions[N]['Returns']
   const body: unknown = await res.json().catch(() => undefined)
   if (!res.ok) {
     const code = codeFromReply(body)
