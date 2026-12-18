@@ -113,7 +113,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | P2 | PR body sections and length | `check-repo.sh --pr` | A missing or empty "What changed", "Screenshots", "How to test", "Done when" or "New dependencies". Over 150 words above the Agent notes. | yes |
 | P3 | Branch protection on `main` | GitHub branch rules | A direct push or a merge without passing checks | yes |
 | P4 | None | reviewer | Work the issue did not ask for, "Done when" not met | no |
-| P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. | yes |
+| P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. A `tooling` PR that changes `.oxlintrc.json` or `rules/` can edit existing `feature` files, but cannot add one. | yes |
 | P6 | Changed screenshot count, PR body line | Playwright, pixelmatch | A visual PR with no changed screenshot and no "No visual change:" line | yes |
 
 ### Style rules

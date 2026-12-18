@@ -132,7 +132,10 @@ pr_checks() {
   elif [ "$types" -ne 1 ]; then
     row P5 "one type label, files match" FAIL "the PR needs exactly one label: tooling or feature"
   else
-    local other; other=$(printf '%s\n' "$paths" | while read -r f; do [ -n "$f" ] && t=$(pr_type_of "$f") && [ "$t" != either ] && [ "$t" != "$type" ] && echo "$f"; done)
+    # A tooling PR that changes a lint rule can edit existing feature files, to fix what the rule flags.
+    local lint=""; printf '%s\n' "$paths" | grep -qE '^(\.oxlintrc\.json|rules/.+)$' && lint=yes
+    local other; other=$(printf '%s\n' "$paths" | while read -r f; do [ -n "$f" ] && t=$(pr_type_of "$f") && [ "$t" != either ] && [ "$t" != "$type" ] \
+      && ! { [ "$type" = tooling ] && [ -n "$lint" ] && has_base && git cat-file -e "$BASE:$f" 2>/dev/null; } && echo "$f"; done)
     verdict P5 "one type label, files match" "${other:+Split this PR: tooling and feature changes go in separate PRs. $other}"
   fi
 

@@ -244,12 +244,13 @@ Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The p
 |---|---|
 | `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, `e2e/*.spec.ts`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
 | `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/` |
-| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. |
+| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
 
 Why these lines:
 
 - **Shared parts are tooling.** Every screen depends on them, and a new part needs a person's judgment (H15). So a feature PR that needs a new part waits for a small tooling PR first. This keeps feature PRs small enough to auto-approve later.
 - **Migrations split by name.** A `fn_` migration holds a feature's functions, and it can create that feature's own table. It travels with the feature and its tests. The `base` and `private` migrations hold what every function depends on, so they are tooling.
+- **A lint rule fixes its own hits.** A new lint rule must pass on `main` when it merges. So the `tooling` PR that adds it can fix the hits in existing feature files, and the rule never waits for a second PR.
 - **A test file follows the file it tests.** `refresh.test.ts` is `feature`, and `themes.test.ts` is `tooling`.
 
 A PR with files of both types fails: "Split this PR: tooling and feature changes go in separate PRs." Open the tooling PR first. After it merges, open the feature PR from the newest `main`.
