@@ -3,7 +3,7 @@
 # Prints one line per check: RULE<TAB>check<TAB>pass|FAIL|skip<TAB>detail
 #   check-repo.sh          repo facts (H1 H3 H7 H9 H10 H14 S2 F10 F19 F23 F40 F49-packages)
 #   check-repo.sh --dist   build output facts (F49-files), after vite build
-#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11 P9). Needs PR_BODY, PR_LABELS and BASE_REF.
+#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11 P7 P9). Needs PR_BODY, PR_LABELS, PR_TITLE and BASE_REF.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -152,6 +152,13 @@ pr_checks() {
   local undocumented; undocumented=$(comm -13 <(printf '%s\n' "$before" | sort -u) <(deps_of < package.json | sort -u) \
     | while read -r p; do [ -n "$p" ] && ! printf '%s\n' "$deps" | grep -qF "\`$p\`" && echo "$p"; done)
   verdict H11 "new packages listed" "${undocumented:+not in New dependencies: $(echo $undocumented)}"
+
+  # P7: the PR title matches the title of the issue it closes. Then a scope change updates the issue first.
+  local n it; n=$(body_text | grep -m1 -oE '^Closes #[0-9]+' | tr -dc '0-9')
+  if [ -z "${PR_TITLE:-}" ] || [ -z "$n" ]; then row P7 "PR title matches issue" skip "no PR_TITLE or no Closes #N"
+  elif ! it=$(gh issue view "$n" --json title -q .title 2>&1); then row P7 "PR title matches issue" FAIL "could not read issue #$n: $(printf '%s' "$it" | head -1)"
+  elif [ "$it" != "$PR_TITLE" ]; then row P7 "PR title matches issue" FAIL "P7: the PR title differs from issue #$n. If the scope changed, update the issue title and body first."
+  else row P7 "PR title matches issue" pass; fi
 
   # P9: no new lint disable comment, and no rule set to off, unless the owner adds the lint-exception label.
   if [ -n "$(lint_offs)" ] && [[ "$labels" != *",lint-exception,"* ]]; then

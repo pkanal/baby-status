@@ -2,7 +2,7 @@
 // The one runner. Runs the checks in parallel and prints one table by rule id (docs/checks.md).
 //   node scripts/check.mjs          the fast checks: npm run check
 //   node scripts/check.mjs --sql    pgTAP tests (needs Docker and `npm run db:start`)
-//   node scripts/check.mjs --pr     PR checks (CI sets PR_BODY, PR_LABELS and BASE_REF)
+//   node scripts/check.mjs --pr     PR checks (CI sets PR_BODY, PR_LABELS, PR_TITLE and BASE_REF)
 //   node scripts/check.mjs --e2e    Playwright on the built site, with time limits
 //   node scripts/check.mjs --all    the fast checks, pgTAP and Playwright
 import { spawn } from 'node:child_process'
@@ -178,7 +178,7 @@ const lines = [`${'Rule'.padEnd(6)}${'Check'.padEnd(width + 2)}Result`]
 for (const r of rows) lines.push(`${r.rule.padEnd(6)}${r.check.padEnd(width + 2)}${r.result.padEnd(6)}${r.detail ? `${r.detail}` : ''}`)
 const count = (result) => rows.filter((r) => r.result === result).length
 const seconds = ((Date.now() - started) / 1000).toFixed(1)
-const ciOnly = mode === '--fast' ? ', CI only: pgTAP (H2 H4 H5 H6 H7 H8), Playwright (npm run check:all), PR checks (P1 P2 P5 F15 H11 P9)' : ''
+const ciOnly = mode === '--fast' ? ', CI only: pgTAP (H2 H4 H5 H6 H7 H8), Playwright (npm run check:all), PR checks (P1 P2 P5 F15 H11 P7 P9)' : ''
 lines.push('', `${count('pass')} pass, ${count('FAIL')} fail, ${count('skip')} skip, in ${seconds} s${ciOnly}`)
 console.log(lines.join('\n'))
 
