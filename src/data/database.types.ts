@@ -111,8 +111,23 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "ping":
+            "claim_setup":
+{ Args: { "name": string }; Returns: string
+                           },
+"finish_setup":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"ping":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"save_settings":
+{ Args: { "due_date"?: string,"name": string }; Returns: undefined
+                           },
+"save_stages":
+{ Args: { "stages": (string)[] }; Returns: undefined
+                           },
+"setup_open":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            }
           }
           Enums: {

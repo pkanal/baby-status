@@ -9,10 +9,12 @@ type SignInStepsProps = {
   note: string
   /** The code step's submit button, for example "Start setup". */
   submitLabel: string
+  /** Runs once the session starts, with the name from the email step. */
+  onSignedIn: (name: string) => void
 }
 
 /** The email and code steps of every sign-in: Setup now, Join and SignIn later. */
-export function SignInSteps({ title, subtitle, note, submitLabel }: SignInStepsProps) {
+export function SignInSteps({ title, subtitle, note, submitLabel, onSignedIn }: SignInStepsProps) {
   const signIn = useSignIn()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -42,7 +44,9 @@ export function SignInSteps({ title, subtitle, note, submitLabel }: SignInStepsP
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    void signIn.verify(code)
+    void signIn.verify(code).then((ok) => {
+      if (ok) onSignedIn(signIn.name)
+    })
   }
   const resend = () => {
     setCode('')
