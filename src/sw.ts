@@ -9,7 +9,6 @@ declare const self: ServiceWorkerGlobalScope & { precacheList: (PrecacheEntry | 
 precacheAndRoute(self.precacheList)
 cleanupOutdatedCaches()
 
-// A new build takes over at once. An open page that asks for a screen file of the build before
-// gets it from the network: the deploy keeps the files of the deploy before (#29).
-self.addEventListener('install', () => void self.skipWaiting())
-self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()))
+// No skipWaiting(): a new build's worker waits until every page of the old build has closed, and takes
+// over on the next open. Until then the old worker keeps the old build's files, so an open page never
+// asks the network for a screen file that a later deploy has dropped.

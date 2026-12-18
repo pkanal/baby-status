@@ -38,12 +38,12 @@ export default defineConfig({
           { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      // Only the app shell: the files that index.html loads. Screen files load when a person opens
-      // the screen, so guests never download Setup or People (F45).
+      // Every file the app can load, so an old cached shell always finds its own screen files,
+      // even after the deploy step has dropped them (#29 keeps only the deploy before).
       // The list goes in at self.precacheList, not the default self.__WB_MANIFEST: oxlint bans the underscores.
       injectManifest: {
         injectionPoint: 'self.precacheList',
-        globPatterns: ['index.html', 'assets/{index,rolldown-runtime}-*.{js,css}', 'fonts/*.woff2'],
+        globPatterns: ['index.html', 'assets/*.{js,css}', 'fonts/*.woff2'],
       },
     }),
   ],

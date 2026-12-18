@@ -18,17 +18,22 @@ const cachedUrls = (page: Page) =>
     return urls
   })
 
-test('F43: the service worker caches no Supabase call', async ({ page }) => {
-  // The first load installs the worker. It then takes over the page, so the sign-in below passes through it.
+/** Opens the status page and waits until the worker has saved the app files and runs. */
+async function installWorker(page: Page) {
   await openState(page, states.home.hash, states.home.states.filled)
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready
-    if (navigator.serviceWorker.controller === null) {
-      await new Promise((done) => navigator.serviceWorker.addEventListener('controllerchange', done, { once: true }))
-    }
   })
+  // Leave the page, so the next open is a new load under the worker and not a hash change.
+  await page.goto('about:blank')
+}
+
+test('F43: the service worker caches no Supabase call', async ({ page }) => {
+  // The first load installs the worker. The next open is under it, so the sign-in below passes through it.
+  await installWorker(page)
   const setup = states.setup.states.page
   const opened = await openState(page, states.setup.hash, setup)
+  expect(await page.evaluate(() => navigator.serviceWorker.controller !== null), 'the worker runs the page').toBe(true)
   await expect(page.getByText('Welcome!')).toBeVisible()
   expect(opened.requests.some((u) => u.includes('/auth/v1/verify')), 'the sign-in ran').toBe(true)
   expect(opened.requests.some((u) => u.includes('/rest/v1/rpc/')), 'the RPC calls ran').toBe(true)
@@ -58,4 +63,13 @@ test('F44: the manifest has the fixed generic names', async ({ page }) => {
     const got = await page.request.get(icon)
     expect(got.headers()['content-type'], `the icon ${icon} is a PNG`).toBe('image/png')
   }
+})
+
+test('after later deploys drop the old files, the old page still opens its screens', async ({ page, context }) => {
+  await installWorker(page)
+  // A later deploy: the site has new file names, and none of the old build's files are left.
+  await context.route('http://localhost:4174/**', (route) => route.fulfill({ status: 404, body: 'gone' }))
+  // Setup is a screen file that this page has not opened yet. It comes from the worker's saved files.
+  await openState(page, states.setup.hash, states.setup.states.email)
+  await expect(page.getByText('Set up your page'), 'the page is not blank').toBeVisible()
 })
