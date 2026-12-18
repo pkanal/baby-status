@@ -82,3 +82,27 @@ export async function moveStage(move: 'next' | 'back', note: string): Promise<vo
   const args = note.trim() === '' ? {} : { note }
   await (move === 'next' ? rpc('next_stage', args) : rpc('previous_stage', args))
 }
+
+/** 'removed' when the email belongs to a removed person, otherwise 'ok'. Open to anyone, with no sign-in. */
+export async function checkEmail(email: string): Promise<'removed' | 'ok'> {
+  return (await rpc('check_email', { email })) === 'removed' ? 'removed' : 'ok'
+}
+
+/** After a join: the role, whether it was the first join, the person's name and the page name. */
+export type Joined = { role: string; first: boolean; you: string; pageName: string }
+
+/**
+ * Links the signed-in person to their row, or adds them as a guest with the shared link secret.
+ * The sign-in screen sends no secret. Raises name_needed when the person has no name yet, and
+ * removed, not_on_list, bad_link or not_ready when they cannot join.
+ */
+export async function join(secret: string | null, name: string | null): Promise<Joined> {
+  const [row] = await rpc('join', { ...(secret === null ? {} : { link_secret: secret }), ...(name === null ? {} : { name }) })
+  if (row === undefined) throw new AppError('unknown')
+  return { role: row.role, first: row.first_join, you: row.you, pageName: row.page_name }
+}
+
+/** The current shared link secret, for admins. */
+export function getShareLink(): Promise<string> {
+  return rpc('get_share_link')
+}

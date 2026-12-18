@@ -43,3 +43,13 @@ describe('errorTitle', () => {
     expect(errorTitle('no_such_code')).toBeUndefined()
   })
 })
+
+describe('the join codes', () => {
+  it('knows each join code', () => {
+    for (const code of ['removed', 'not_on_list', 'bad_link', 'not_ready', 'name_needed']) expect(isErrorCode(code)).toBe(true)
+  })
+
+  it('gives name_needed no text, because the name step shows instead', () => {
+    expect(errorText('name_needed')).toBe('')
+  })
+})

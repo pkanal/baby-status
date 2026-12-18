@@ -111,7 +111,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_status":
+            "check_email":
+{ Args: { "email": string }; Returns: string
+                           },
+"check_status":
 { Args: Record<PropertyKey, never>; Returns: {
               "change_id": number,"closed": boolean,"notes_changed_at": string
             }[]
@@ -122,9 +125,17 @@ isOneToOne: false
 "finish_setup":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"get_share_link":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "get_status":
 { Args: Record<PropertyKey, never>; Returns: {
               "change_id": number,"changed_at": string,"changed_by": string,"current_index": number,"due_date": string,"note": string,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
+            }[]
+                           },
+"join":
+{ Args: { "link_secret"?: string,"name"?: string }; Returns: {
+              "first_join": boolean,"page_name": string,"role": string,"you": string
             }[]
                            },
 "next_stage":

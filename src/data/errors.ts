@@ -8,6 +8,12 @@ const messages = {
   at_last_stage: 'The page is already at the last stage.',
   at_first_stage: 'The page is already at the first stage.',
   too_few_stages: 'The page needs a name and at least 2 stages. Check them, then try again.',
+  removed: 'An admin removed this email from this page.',
+  not_on_list: 'This email is not on the list. To join, ask the parents for the shared link.',
+  bad_link: 'This link does not work. Please ask the parents for the current link.',
+  not_ready: 'This page is not ready yet. Please try again later.',
+  // The page shows the name step for this code, so it has no text.
+  name_needed: '',
   unknown: 'Something went wrong. Try again.',
 } as const
 
