@@ -3,7 +3,7 @@
 # Prints one line per check: RULE<TAB>check<TAB>pass|FAIL|skip<TAB>detail
 #   check-repo.sh          repo facts (H1 H3 H7 H9 H10 H14 S2 F10 F19 F23 F40 F49-packages)
 #   check-repo.sh --dist   build output facts (F49-files), after vite build
-#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11 P7 P9). Needs PR_BODY, PR_LABELS, PR_TITLE and BASE_REF.
+#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11 P7 P8 P9). Needs PR_BODY, PR_LABELS, PR_TITLE and BASE_REF.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -159,6 +159,12 @@ pr_checks() {
   elif ! it=$(gh issue view "$n" --json title -q .title 2>&1); then row P7 "PR title matches issue" FAIL "could not read issue #$n: $(printf '%s' "$it" | head -1)"
   elif [ "$it" != "$PR_TITLE" ]; then row P7 "PR title matches issue" FAIL "P7: the PR title differs from issue #$n. If the scope changed, update the issue title and body first."
   else row P7 "PR title matches issue" pass; fi
+
+  # P8: "Decisions changed" says None, or the PR changes docs/decisions.md.
+  local dec; dec=$(PR_BODY="$(people_part)" section "Decisions changed" | tr -d '[:space:].')
+  if [ -z "$dec" ]; then row P8 "changed decisions logged" FAIL "P8: add \"Decisions changed\" above the Agent notes: None, or one line per changed decision."
+  elif [ "$dec" != None ] && ! printf '%s\n' "$paths" | grep -qx docs/decisions.md; then row P8 "changed decisions logged" FAIL "P8: this PR changes a decision. Add it to docs/decisions.md."
+  else row P8 "changed decisions logged" pass; fi
 
   # P9: no new lint disable comment, and no rule set to off, unless the owner adds the lint-exception label.
   if [ -n "$(lint_offs)" ] && [[ "$labels" != *",lint-exception,"* ]]; then
