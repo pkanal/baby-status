@@ -20,7 +20,7 @@ describe('rpc', () => {
     vi.mocked(fetch).mockResolvedValue(reply(200, 'ok'))
     await expect(rpc('ping')).resolves.toBe('ok')
     const [address, init] = vi.mocked(fetch).mock.calls[0] ?? []
-    expect(String(address)).toMatch(/\/rest\/v1\/rpc\/ping$/)
+    expect(address instanceof Request ? address.url : String(address)).toMatch(/\/rest\/v1\/rpc\/ping$/)
     expect(init?.method).toBe('POST')
     expect(track).not.toHaveBeenCalled()
   })
@@ -51,6 +51,12 @@ describe('rpc', () => {
 
   it('reports an empty success reply as bad_reply', async () => {
     vi.mocked(fetch).mockResolvedValue(reply(200, undefined))
+    await expect(rpc('ping')).rejects.toMatchObject({ code: 'unknown' })
+    expect(track).toHaveBeenCalledWith('rpc_error', expect.objectContaining({ error_code: 'bad_reply' }))
+  })
+
+  it('reports a reply of the wrong type as bad_reply', async () => {
+    vi.mocked(fetch).mockResolvedValue(reply(200, { not: 'a string' }))
     await expect(rpc('ping')).rejects.toMatchObject({ code: 'unknown' })
     expect(track).toHaveBeenCalledWith('rpc_error', expect.objectContaining({ error_code: 'bad_reply' }))
   })

@@ -20,7 +20,7 @@ export function classify(news, mains, differs) {
     else out.same.push(file)
   }
   out.removed = [...mains.keys()].filter((f) => !news.has(f))
-  for (const list of Object.values(out)) list.sort()
+  for (const list of Object.values(out)) list.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
   return out
 }
 

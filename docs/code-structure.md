@@ -62,7 +62,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
-│   │   ├── routes.ts              the one route table, lazy imports for Setup, People, Install
+│   │   ├── routes.ts              the one route table: links and event names, no screens
+│   │   ├── screens.ts             the screen for each route, lazy imports for Setup, People, Install
 │   │   └── useHashRoute.ts        a small hash router (about 30 lines)
 │   ├── screens/
 │   │   ├── Status.tsx             #/ the stage for everyone, Next stage and Back for parents
@@ -178,7 +179,7 @@ Base files for v1: button, card, input, textarea, label, input-otp, badge, progr
 
 `src/data/` is the only place that talks to Supabase (H2, H3, F21).
 
-- `rpc.ts` holds one function: `rpc(name, args)`. It sends one `fetch` POST to `<VITE_SUPABASE_URL>/rest/v1/rpc/<name>`, with the publishable key and the session token. It is the one place for errors. It turns each failure into an `AppError` with a code. For an unknown error, it calls `track('rpc_error', { rpc, error_code, duration_ms })`.
+- `rpc.ts` holds one function: `rpc(name, args)`. It sends one `fetch` POST to `<VITE_SUPABASE_URL>/rest/v1/rpc/<name>`, with the publishable key and the session token. It is the one place for errors. It turns each failure into an `AppError` with a code. For an unknown error, it calls `track('rpc_error', { rpc, error_code, duration_ms })`. It also holds one type guard per SQL function in `isReply`. A reply that fails its guard is a `bad_reply` error. A feature PR that adds a SQL function adds its guard line.
 - `api.ts` holds one typed function per SQL function, for example `nextStage(note)` and `getShareLink()`. Its types come from `database.types.ts`. Hooks call `api.ts`, never `rpc()`.
 - `errors.ts` maps each error code to simple English text. A SQL function raises a short code, for example `raise exception 'setup_closed'`. An unknown code shows "Something went wrong. Try again."
 - `auth.ts` sets up `@supabase/auth-js` with `persistSession` and `autoRefreshToken` on. The session lives in local storage and refreshes itself. A person signs in once on each browser. The iPhone home screen app has its own storage, so it needs one more sign-in.
@@ -244,12 +245,13 @@ Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The p
 |---|---|
 | `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, `e2e/*.spec.ts`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
 | `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/` |
-| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. |
+| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
 
 Why these lines:
 
 - **Shared parts are tooling.** Every screen depends on them, and a new part needs a person's judgment (H15). So a feature PR that needs a new part waits for a small tooling PR first. This keeps feature PRs small enough to auto-approve later.
 - **Migrations split by name.** A `fn_` migration holds a feature's functions, and it can create that feature's own table. It travels with the feature and its tests. The `base` and `private` migrations hold what every function depends on, so they are tooling.
+- **A lint rule fixes its own hits.** A new lint rule must pass on `main` when it merges. So the `tooling` PR that adds it can fix the hits in existing feature files, and the rule never waits for a second PR.
 - **A test file follows the file it tests.** `refresh.test.ts` is `feature`, and `themes.test.ts` is `tooling`.
 
 A PR with files of both types fails: "Split this PR: tooling and feature changes go in separate PRs." Open the tooling PR first. After it merges, open the feature PR from the newest `main`.
@@ -287,7 +289,7 @@ Budgets. The owner approved these numbers on 2026-12-16. A PR that misses one sa
 
 ## Review checklist
 
-The checklist is the rule table in `docs/checks.md`, one row per rule: 79 rules. 69 have a fully deterministic check, and 5 have a partly deterministic check. 5 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling), F39 (color alone) and F52 (one part per kind). A reviewer reads those 5 rules, plus the human half of the 5 partly checked rules (H9, H11, H12, H13, F53). CI checks the rest.
+The checklist is the rule table in `docs/checks.md`, one row per rule: 81 rules. 71 have a fully deterministic check, and 5 have a partly deterministic check. 5 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling), F39 (color alone) and F52 (one part per kind). A reviewer reads those 5 rules, plus the human half of the 5 partly checked rules (H9, H11, H12, H13, F53). CI checks the rest.
 
 ## Path to automated reviews
 

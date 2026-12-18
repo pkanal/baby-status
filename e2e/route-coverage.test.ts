@@ -6,6 +6,7 @@ import { states } from './states'
 
 const names: readonly string[] = fixtureNames
 const all: States = states
+const isRoute = (key: string): key is keyof typeof routes => Object.hasOwn(routes, key)
 
 test('F31: every route in src/app/routes.ts has an entry in e2e/states.ts', () => {
   const missing = Object.keys(routes).filter((key) => !Object.hasOwn(states, key))
@@ -14,7 +15,7 @@ test('F31: every route in src/app/routes.ts has an entry in e2e/states.ts', () =
 
 test('F31: each entry opens its route and shows error and filled, loading if it loads, and empty for a list', () => {
   const problems = Object.entries(all).flatMap(([key, entry]) => {
-    const route: { href: string } | undefined = Object.hasOwn(routes, key) ? routes[key as keyof typeof routes] : undefined
+    const route: { href: string } | undefined = isRoute(key) ? routes[key] : undefined
     const out: string[] = []
     if (route === undefined) out.push(`${key} is not in routes.ts`)
     else if (!entry.hash.startsWith(route.href)) out.push(`${key} opens ${entry.hash}, not ${route.href}`)

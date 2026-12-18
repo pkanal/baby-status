@@ -36,11 +36,12 @@ export type ScreenState = {
 }
 
 const kinds: readonly string[] = ['loading', 'error', 'empty', 'filled'] satisfies StateKind[]
+const isKind = (name: string): name is StateKind => kinds.includes(name)
 
 /** The kind of a state: its `shows`, or its name when the name is a kind. */
 export function kindOf(name: string, state: ScreenState): StateKind | undefined {
   if (state.shows !== undefined) return state.shows
-  return kinds.includes(name) ? (name as StateKind) : undefined
+  return isKind(name) ? name : undefined
 }
 
 /** The states of one route in e2e/states.ts (F31). */

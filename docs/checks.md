@@ -2,7 +2,7 @@
 
 How CI checks each rule in `CLAUDE.md` (H, P, S) and `docs/frontend.md` (F). A **deterministic** check gives the same result on the same code every time, with no person in the loop.
 
-Count: 79 rules. 69 have a fully deterministic check. 5 have a partly deterministic check. 5 are reviewer only.
+Count: 81 rules. 71 have a fully deterministic check. 5 have a partly deterministic check. 5 are reviewer only.
 
 ## Tools
 
@@ -11,7 +11,7 @@ The fewest tools that cover the most rules. Each tool covers one kind of fact, a
 | Tool | What it checks | Why this tool | Runs in |
 |---|---|---|---|
 | `tsc --noEmit` (TypeScript 7) | Types, strict mode, required props, unused code | Already needed. The native compiler is fast. | `check` |
-| oxlint | Import layers, TypeScript rules, React hook rules, `jsx-a11y` rules | One fast linter. The mockups already use it. | `check` |
+| oxlint | Import layers, import loops, TypeScript rules, type-aware promise rules, React hook rules, `jsx-a11y` rules, the "correctness" and "suspicious" groups | One fast linter. The mockups already use it. Type-aware mode uses the pinned `oxlint-tsgolint` package. | `check` |
 | ast-grep | Code patterns: `style=`, `className` in screens, `.from(`, `dark:`, raw colors, `#/` strings, lazy imports | Matches the syntax tree, so comments and strings in the wrong place give no false hits. Rules are short YAML files. It runs in well under a second. | `check` |
 | `scripts/check-repo.sh` | Facts outside the code: git history, file lists, `package.json`, build output, PR labels and body | Plain shell and `git`. No dependency. | `check`, and `--pr` in CI |
 | Vitest | Plain logic, theme files, coverage | Shares the Vite config. Fast in the `node` environment. | `check` |
@@ -35,7 +35,7 @@ F46   size-limit main-chunk         pass  96 KB of 120 KB
 ```
 
 - Each ast-grep rule file has the rule id in its name, for example `rules/F5-no-style-prop.yml`. So the runner maps each hit to a rule id.
-- `npm run check` stays under 30 seconds: tsc, oxlint, ast-grep, the repo script, Vitest, build and size-limit.
+- `npm run check` stays under 30 seconds: tsc, oxlint, ast-grep, the repo script, Vitest, build and size-limit. oxlint runs in type-aware mode there too, because it adds well under a second.
 - Too slow for `check`, so CI only: pgTAP (needs a Postgres container), Playwright (needs a browser and a build), and the PR checks (need the PR's labels and body). `npm run check:all` runs pgTAP and Playwright locally too.
 
 ## CI jobs
@@ -47,7 +47,7 @@ One workflow, `pr.yml`. A first `changes` job reads the changed paths. Then thes
 | `rules` | the same checks as `npm run check` | only `docs/` changed | 1 min |
 | `sql` | pgTAP on `supabase db start` | `supabase/` has no change | 2 min |
 | `e2e` | Playwright on the built site, screenshots, the screenshot comment | no change in `src/`, `e2e/` or `index.html` | 2.5 to 3 min |
-| `pr` | labels, work type paths, PR body sections, new dependency lines | never | 15 s |
+| `pr` | labels, work type paths, PR body sections, new dependency lines, lint rules turned off | never | 15 s |
 
 The wall time is the slowest job, so `e2e` sets it.
 
@@ -113,8 +113,9 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | P2 | PR body sections and length | `check-repo.sh --pr` | A missing or empty "What changed", "Screenshots", "How to test", "Done when" or "New dependencies". Over 150 words above the Agent notes. | yes |
 | P3 | Branch protection on `main` | GitHub branch rules | A direct push or a merge without passing checks | yes |
 | P4 | None | reviewer | Work the issue did not ask for, "Done when" not met | no |
-| P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. | yes |
+| P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. A `tooling` PR that changes `.oxlintrc.json` or `rules/` can edit existing `feature` files, but cannot add one. | yes |
 | P6 | Changed screenshot count, PR body line | Playwright, pixelmatch | A visual PR with no changed screenshot and no "No visual change:" line | yes |
+| P9 | Added lines in the diff, `.oxlintrc.json` against `main`, PR labels | `check-repo.sh --pr`, `lint-offs.mjs` | A new `oxlint-disable` or `eslint-disable` comment in code. A rule set to `"off"` or `0` that `main` runs, by name or by its category (from `oxlint --rules`). A rule that `main` never ran can be off. The `lint-exception` label skips the check. | yes |
 
 ### Style rules
 
@@ -124,6 +125,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | S2 | Line count | `check-repo.sh` | A file over 200 lines | yes |
 | S3 | `noUnusedLocals`, `noUnusedParameters`, `no-unused-vars` | tsc, oxlint | Unused variables, imports, parameters | yes |
 | S4 | Comment pattern | ast-grep | `TODO` without `(#N)` | yes |
+| S5 | `typescript/no-floating-promises`, `typescript/no-misused-promises`, `typescript/await-thenable`, `import/no-cycle` | oxlint | A promise that nobody awaits or handles, a promise where a plain value goes, `await` on a value that is not a promise, an import loop | yes |
 
 ### Front-end rules (`docs/frontend.md`)
 
@@ -208,7 +210,7 @@ Later, not v1. Auto-approval means a bot approval. A person still merges, until 
 
 1. Every job that ran passes: `rules`, `e2e`, `pr` and `sql`.
 2. The PR has the `feature` label. `tooling` PRs never auto-approve at first, because they change shared parts or the checks themselves.
-3. Every changed file is in `src/screens/`, `src/features/`, `src/app/routes.ts`, `e2e/states.ts` or `e2e/fixtures/`, or is a test of those files. No `supabase/`, no `package.json`, no lock file, no `.github/`, no `scripts/`, no `rules/`, no config file.
+3. Every changed file is in `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/app/screens.ts`, `e2e/states.ts` or `e2e/fixtures/`, or is a test of those files. No `supabase/`, no `package.json`, no lock file, no `.github/`, no `scripts/`, no `rules/`, no config file.
 4. The diff has fewer than 300 changed lines.
 5. The screenshot comment exists. The owner reads it. If the screens are right, the owner adds the `looks-good` label. This covers P4, F4 and F39 for small feature PRs, so the owner can approve from the comment alone.
 

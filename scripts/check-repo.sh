@@ -3,7 +3,7 @@
 # Prints one line per check: RULE<TAB>check<TAB>pass|FAIL|skip<TAB>detail
 #   check-repo.sh          repo facts (H1 H3 H7 H9 H10 H14 S2 F10 F19 F23 F40 F49-packages)
 #   check-repo.sh --dist   build output facts (F49-files), after vite build
-#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11). Needs PR_BODY, PR_LABELS and BASE_REF.
+#   check-repo.sh --pr     PR facts (P1 P2 P5 F15 H11 P9). Needs PR_BODY, PR_LABELS and BASE_REF.
 set -u
 cd "$(dirname "$0")/.."
 
@@ -94,7 +94,7 @@ type_of() {
 # Existing files that a feature PR can also edit. A new file in these paths is still tooling.
 editable() {
   case "$1" in
-    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/data/rpc.ts|src/data/auth.ts|e2e/*.spec.ts) return 0 ;;
+    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/data/rpc.ts|src/data/auth.ts|src/app/screens.ts|e2e/*.spec.ts) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -132,7 +132,10 @@ pr_checks() {
   elif [ "$types" -ne 1 ]; then
     row P5 "one type label, files match" FAIL "the PR needs exactly one label: tooling or feature"
   else
-    local other; other=$(printf '%s\n' "$paths" | while read -r f; do [ -n "$f" ] && t=$(pr_type_of "$f") && [ "$t" != either ] && [ "$t" != "$type" ] && echo "$f"; done)
+    # A tooling PR that changes a lint rule can edit existing feature files, to fix what the rule flags.
+    local lint=""; printf '%s\n' "$paths" | grep -qE '^(\.oxlintrc\.json|rules/.+)$' && lint=yes
+    local other; other=$(printf '%s\n' "$paths" | while read -r f; do [ -n "$f" ] && t=$(pr_type_of "$f") && [ "$t" != either ] && [ "$t" != "$type" ] \
+      && ! { [ "$type" = tooling ] && [ -n "$lint" ] && has_base && git cat-file -e "$BASE:$f" 2>/dev/null; } && echo "$f"; done)
     verdict P5 "one type label, files match" "${other:+Split this PR: tooling and feature changes go in separate PRs. $other}"
   fi
 
@@ -149,8 +152,28 @@ pr_checks() {
   local undocumented; undocumented=$(comm -13 <(printf '%s\n' "$before" | sort -u) <(deps_of < package.json | sort -u) \
     | while read -r p; do [ -n "$p" ] && ! printf '%s\n' "$deps" | grep -qF "\`$p\`" && echo "$p"; done)
   verdict H11 "new packages listed" "${undocumented:+not in New dependencies: $(echo $undocumented)}"
+
+  # P9: no new lint disable comment, and no rule set to off, unless the owner adds the lint-exception label.
+  if [ -n "$(lint_offs)" ] && [[ "$labels" != *",lint-exception,"* ]]; then
+    row P9 "no lint rule turned off" FAIL "$(lint_offs | head -3 | tr '\n' ';') needs the lint-exception label from the owner"
+  else row P9 "no lint rule turned off" pass; fi
 }
 
+# Lines that turn a lint rule off: an added disable comment in code, or a rule that is on in main set to off.
+lint_offs() {
+  { has_base && git diff -U0 "$BASE"...HEAD; git diff -U0 HEAD; } | awk '
+    /^\+\+\+ / { f = substr($0, 7); next }
+    /^\+/ && f ~ /\.(ts|tsx|js|jsx|mjs|cjs)$/ && /(oxlint|eslint)-disable/ { print f ": " substr($0, 2) }' \
+    | sed -E 's/[[:space:]]+/ /g' | sort -u
+  has_base && git cat-file -e "$BASE:.oxlintrc.json" 2>/dev/null && ! git diff --quiet "$BASE" -- .oxlintrc.json || return 0
+  # The pr job has no node_modules, so it runs the pinned oxlint with npx to get each rule's category.
+  local tmp; tmp=$(mktemp -d)
+  git show "$BASE:.oxlintrc.json" > "$tmp/main.json"
+  local ox=node_modules/.bin/oxlint ver; ver=$(node -p 'require("./package.json").devDependencies.oxlint')
+  if [ -x "$ox" ]; then "$ox" --rules -f json > "$tmp/rules.json"; else npx --yes "oxlint@$ver" --rules -f json > "$tmp/rules.json"; fi
+  node scripts/lint-offs.mjs "$tmp/main.json" "$tmp/rules.json"
+  rm -rf "$tmp"
+}
 case "${1:-}" in
   --dist) dist_checks ;;
   --pr) pr_checks ;;

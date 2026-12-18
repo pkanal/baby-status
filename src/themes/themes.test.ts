@@ -49,7 +49,8 @@ const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055
 
 /** The color of `fg` at `alpha` over `bg`. Browsers mix in gamma sRGB. */
 function blend(fg: Rgb, bg: Rgb, alpha: number): Rgb {
-  return fg.map((c, i) => toLinear(toGamma(c) * alpha + toGamma(bg[i] ?? 0) * (1 - alpha))) as Rgb
+  const mix = (f: number, b: number) => toLinear(toGamma(f) * alpha + toGamma(b) * (1 - alpha))
+  return [mix(fg[0], bg[0]), mix(fg[1], bg[1]), mix(fg[2], bg[2])]
 }
 
 const luminance = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b
