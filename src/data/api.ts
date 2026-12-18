@@ -14,3 +14,8 @@ export async function claimSetup(name: string): Promise<void> {
 export async function saveSettings(name: string, dueDate: string): Promise<void> {
   await rpc('save_settings', dueDate === '' ? { name } : { name, due_date: dueDate })
 }
+
+/** Replaces the stage list with these labels, in order. */
+export async function saveStages(stages: string[]): Promise<void> {
+  await rpc('save_stages', { stages })
+}

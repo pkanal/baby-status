@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { claimSetup, saveSettings, setupOpen } from '@/data/api'
+import { claimSetup, saveSettings, saveStages, setupOpen } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
+import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
 
 /** Where the person is in setup. `closed` means someone else is the first parent. */
-export type SetupStep = 'loading' | 'error' | 'closed' | 'signin' | 'page' | 'stages'
+export type SetupStep = 'loading' | 'error' | 'closed' | 'signin' | 'page' | 'stages' | 'done'
 
 function codeOf(err: unknown): string {
   return err instanceof AppError ? err.code : 'unknown'
@@ -22,6 +23,7 @@ export function useSetup() {
   // A write in a step: its pending flag and the error it shows inline.
   const [pending, setPending] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
+  const [stages, setStages] = useState(() => toItems(defaultStages))
 
   const fail = useCallback((err: unknown, onClaim: boolean) => {
     setError(errorText(codeOf(err)))
@@ -51,15 +53,14 @@ export function useSetup() {
     [fail],
   )
 
-  /** Step 1: save the page name and the due date, then go to the stages. */
-  const savePage = useCallback((name: string, dueDate: string) => {
+  /** Runs one write in a step: pending while it runs, an inline error if it fails. */
+  const write = useCallback((run: () => Promise<void>, then: () => void) => {
     setPending(true)
     setStepError(null)
-    saveSettings(name, dueDate).then(
+    run().then(
       () => {
-        setSettings({ name, dueDate })
         setPending(false)
-        setStep('stages')
+        then()
       },
       (err: unknown) => {
         setPending(false)
@@ -68,11 +69,61 @@ export function useSetup() {
     )
   }, [])
 
+  /** Step 1: save the page name and the due date, then go to the stages. */
+  const savePage = useCallback(
+    (name: string, dueDate: string) => {
+      write(
+        () => saveSettings(name, dueDate),
+        () => {
+          setSettings({ name, dueDate })
+          setStep('stages')
+        },
+      )
+    },
+    [write],
+  )
+
+  /** Step 2: save the stages. */
+  const saveStageList = useCallback(() => {
+    write(
+      () => saveStages(toLabels(stages)),
+      () => setStep('done'),
+    )
+  }, [write, stages])
+
+  const back = useCallback(() => {
+    setStepError(null)
+    setStep('page')
+  }, [])
+
+  const edit = {
+    rename: useCallback((i: number, label: string) => setStages((list) => renameStage(list, i, label)), []),
+    move: useCallback((i: number, by: -1 | 1) => setStages((list) => moveStage(list, i, by)), []),
+    remove: useCallback((i: number) => setStages((list) => removeStage(list, i)), []),
+    add: useCallback((label: string) => setStages((list) => addStage(list, label)), []),
+  }
+
   const retry = useCallback(() => {
     if (claimFailed) return claim(you)
     setStep('loading')
     check()
   }, [claimFailed, claim, you, check])
 
-  return { step, loading: step === 'loading', error, you, settings, pending, stepError, claim, savePage, retry }
+  return {
+    step,
+    loading: step === 'loading',
+    error,
+    you,
+    settings,
+    stages,
+    canRemove: stages.length > minStages,
+    pending,
+    stepError,
+    claim,
+    savePage,
+    saveStageList,
+    back,
+    edit,
+    retry,
+  }
 }
