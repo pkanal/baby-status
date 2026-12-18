@@ -1,5 +1,5 @@
 import { cva } from 'class-variance-authority'
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
 import { Button as BaseButton } from '@/components/ui/button'
 
 const button = cva('font-heading', {
@@ -21,6 +21,8 @@ type Common = {
   disabled?: boolean
   /** While `pending`, the button is disabled. */
   pending?: boolean
+  /** For a screen that moves focus to the button, for example after a move hides the opener. */
+  ref?: Ref<HTMLButtonElement>
 }
 
 type ButtonProps = Common &
@@ -42,11 +44,12 @@ type ButtonProps = Common &
   )
 
 /** The one button part. Text, an emoji and text, or an icon only, in 3 sizes and 3 widths. */
-export function Button({ children, variant, size, width, label, type = 'button', onClick, disabled, pending }: ButtonProps) {
+export function Button({ children, variant, size, width, label, type = 'button', onClick, disabled, pending, ref }: ButtonProps) {
   const shape = label === undefined ? 'text' : 'icon'
   const w = shape === 'icon' ? 'fit' : (width ?? 'full')
   return (
     <BaseButton
+      ref={ref}
       variant="noShadow"
       data-part="button"
       data-width={w}

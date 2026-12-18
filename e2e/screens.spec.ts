@@ -30,7 +30,7 @@ async function checkDialog(page: Page, opener: string) {
   const button = page.getByRole('button', { name: opener })
   await button.click()
   const inside = () => page.evaluate(() => document.activeElement?.closest('[role="alertdialog"], [role="dialog"]') != null)
-  await expect.soft.poll(inside, `F37: focus moves into the dialog that "${opener}" opens`).toBe(true)
+  await expect.soft.poll(inside, { message: `F37: focus moves into the dialog that "${opener}" opens`, timeout: 1_000 }).toBe(true)
   await page.keyboard.press('Escape')
   await expect.soft(button, `F37: focus goes back to "${opener}"`).toBeFocused()
 }

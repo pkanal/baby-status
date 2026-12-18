@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { lastUpdated, moveTarget, type Move } from '@/features/moveStage'
 import type { StageUpdate, useStatus } from '@/features/useStatus'
 import { Button, ConfirmDialog, ErrorBox, notify, Panel, Text, TextAreaField } from '@/ui'
@@ -23,12 +23,20 @@ export function ParentView({ data, ago, note, setNote, move, moving, moveError, 
   const [asking, setAsking] = useState<Move | null>(null)
   const next = moveTarget(data.stages, data.current, 'next')
   const back = moveTarget(data.stages, data.current, 'back')
+  const nextButton = useRef<HTMLButtonElement>(null)
+  const backButton = useRef<HTMLButtonElement>(null)
+  // The last move, so focus goes back to its button, or to the other one when an end hides it.
+  const last = useRef<Move>('next')
 
   useEffect(() => {
-    if (moved !== null) notify('Stage moved', 'success', `Everyone now sees: ${moved.stage}`)
+    if (moved === null) return
+    notify('Stage moved', 'success', `Everyone now sees: ${moved.stage}`)
+    const [same, other] = last.current === 'next' ? [nextButton, backButton] : [backButton, nextButton]
+    ;(same.current ?? other.current)?.focus()
   }, [moved])
 
   const confirm = (which: Move) => {
+    last.current = which
     setAsking(null)
     move(which)
   }
@@ -46,12 +54,12 @@ export function ParentView({ data, ago, note, setNote, move, moving, moveError, 
           autoComplete="off"
         />
         {next !== undefined && (
-          <Button variant="main" size="lg" pending={moving} onClick={() => setAsking('next')}>
+          <Button ref={nextButton} variant="main" size="lg" pending={moving} onClick={() => setAsking('next')}>
             Next stage: {next}
           </Button>
         )}
         {back !== undefined && (
-          <Button variant="neutral" size="sm" pending={moving} onClick={() => setAsking('back')}>
+          <Button ref={backButton} variant="neutral" size="sm" pending={moving} onClick={() => setAsking('back')}>
             Back to: {back}
           </Button>
         )}
