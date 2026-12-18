@@ -111,7 +111,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "check_email":
+            "add_person":
+{ Args: { "email": string,"name": string,"role": string }; Returns: undefined
+                           },
+"check_email":
 { Args: { "email": string }; Returns: string
                            },
 "check_status":

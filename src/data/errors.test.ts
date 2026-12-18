@@ -21,6 +21,10 @@ describe('errorText', () => {
     expect(errorText('at_first_stage')).toBe('The page is already at the first stage.')
   })
 
+  it('gives the add a parent text', () => {
+    expect(errorText('duplicate_email')).toBe('This email is already on the list.')
+  })
+
   it('gives the no_access text', () => {
     expect(errorText('no_access')).toBe('You no longer have access.')
   })

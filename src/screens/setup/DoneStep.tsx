@@ -6,8 +6,8 @@ type DoneStepProps = {
   pageName: string
   dueDate: string
   stages: string[]
-  /** The first parent's name. "Add a parent" adds the others. */
-  you: string
+  /** The first parent's name, then each added parent's email. */
+  parents: string
   secret: string
 }
 
@@ -21,13 +21,13 @@ function goHome() {
 }
 
 /** The done step: a summary and the first shared link. */
-export function DoneStep({ pageName, dueDate, stages, you, secret }: DoneStepProps) {
+export function DoneStep({ pageName, dueDate, stages, parents, secret }: DoneStepProps) {
   return (
     <Page title="All set!" subtitle="Your page is ready. Send the shared link to your family.">
       <List label="Summary">
         <ListRow label="Page" detail={pageLine(pageName, dueDate)} />
         <ListRow label="Stages" detail={stagesLine(stages)} />
-        <ListRow label="Parents" detail={you} />
+        <ListRow label="Parents" detail={parents} />
       </List>
       <CopyLink
         label="Shared link"

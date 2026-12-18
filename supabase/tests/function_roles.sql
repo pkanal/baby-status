@@ -15,4 +15,5 @@ insert into function_roles (fn, min_role) values
   ('get_status()', 'guest'),
   ('next_stage(text)', 'helper'),
   ('previous_stage(text)', 'helper'),
-  ('get_share_link()', 'helper');
+  ('get_share_link()', 'helper'),
+  ('add_person(text,text,text)', 'helper');

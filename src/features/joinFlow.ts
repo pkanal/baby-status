@@ -1,13 +1,15 @@
 import type { Joined } from '@/data/api'
+import { canMoveStage } from './moveStage'
 
 /** The join errors that end the flow on a screen of their own. */
 export type JoinStop = 'removed' | 'not_on_list' | 'bad_link' | 'not_ready'
 
 /**
  * Where join and sign-in are. `setup` sends a visitor with no session on a new copy to setup.
- * `welcome` greets a guest after their first join. `home` goes to the status.
+ * `welcome` greets a guest after their first join, and `welcome-parent` an added parent.
+ * `home` goes to the status.
  */
-export type JoinStep = 'loading' | 'error' | 'setup' | 'signin' | 'name' | 'welcome' | 'home' | JoinStop
+export type JoinStep = 'loading' | 'error' | 'setup' | 'signin' | 'name' | 'welcome' | 'welcome-parent' | 'home' | JoinStop
 
 const stops: readonly JoinStop[] = ['removed', 'not_on_list', 'bad_link', 'not_ready']
 
@@ -17,9 +19,14 @@ export function afterJoinError(code: string): 'name' | 'error' | JoinStop {
   return stops.find((stop) => stop === code) ?? 'error'
 }
 
-/** A guest's first join shows the welcome. "Add a parent" adds the parent welcome. Others go home. */
-export function afterJoin(joined: Joined): 'welcome' | 'home' {
-  return joined.first && joined.role === 'guest' ? 'welcome' : 'home'
+/**
+ * A first join shows a welcome: the parent welcome for a role with the parent screens, the guest
+ * welcome for a guest. Anyone else, and every later join, goes home.
+ */
+export function afterJoin(joined: Joined): 'welcome' | 'welcome-parent' | 'home' {
+  if (!joined.first) return 'home'
+  if (canMoveStage(joined.role)) return 'welcome-parent'
+  return joined.role === 'guest' ? 'welcome' : 'home'
 }
 
 /**

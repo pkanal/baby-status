@@ -29,7 +29,7 @@ export function JoinFlow({ secret, title, subtitle, note, submitLabel }: JoinFlo
     if (step === 'home') go(routes.home.href)
     else if (step === 'setup') go(routes.setup.href)
     // F42: after a join, the address holds no secret. The welcome stays on this route.
-    else if (step === 'welcome' && secret !== null) go(routes.join.href)
+    else if ((step === 'welcome' || step === 'welcome-parent') && secret !== null) go(routes.join.href)
   }, [step, secret])
 
   switch (step) {
@@ -53,6 +53,8 @@ export function JoinFlow({ secret, title, subtitle, note, submitLabel }: JoinFlo
       return <NameStep email={join.email} pending={join.pending} error={join.nameError} onJoin={join.submitName} />
     case 'welcome':
       return <Welcome you={join.joined?.you ?? ''} pageName={join.joined?.pageName ?? ''} />
+    case 'welcome-parent':
+      return <ParentWelcome you={join.joined?.you ?? ''} pageName={join.joined?.pageName ?? ''} email={join.email} />
     default:
       return <JoinStopNotice stop={step} email={join.email} />
   }
@@ -92,6 +94,21 @@ function Welcome({ you, pageName }: { you: string; pageName: string }) {
         <Text variant="lead">This page shows the latest news about {pageName}. Check it any time, no need to text.</Text>
         <Callout title="Tip">Add this page to your home screen so it is one tap away. On iPhone, you sign in once more in the app.</Callout>
         <Button onClick={() => go(routes.home.href)}>See the status</Button>
+      </Panel>
+    </Page>
+  )
+}
+
+/** The welcome after a first join as a parent that another parent added. */
+function ParentWelcome({ you, pageName, email }: { you: string; pageName: string; email: string }) {
+  return (
+    <Page variant="center">
+      <Panel>
+        <Emoji size="lg">👋</Emoji>
+        <Heading level="page">Hi {you}</Heading>
+        <Text variant="lead">You are a parent on the {pageName} page. You can move the stage and manage people.</Text>
+        <Text>A parent added {email}, so you got this role when you joined.</Text>
+        <Button onClick={() => go(routes.home.href)}>Go to admin home</Button>
       </Panel>
     </Page>
   )

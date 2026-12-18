@@ -7,13 +7,13 @@ import { afterClaimError, afterSetupOpen, afterStagesError } from './setupFlow'
 import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
 
 /** Where the person is in setup. `closed` means someone else is the first parent. */
-export type SetupStep = 'loading' | 'error' | 'closed' | 'signin' | 'page' | 'stages' | 'done'
+export type SetupStep = 'loading' | 'error' | 'closed' | 'signin' | 'page' | 'stages' | 'parents' | 'done'
 
 function codeOf(err: unknown): string {
   return err instanceof AppError ? err.code : 'unknown'
 }
 
-/** The setup steps: check that setup is open, claim it, save the page and stages, and finish. */
+/** The setup steps: check that setup is open, claim it, save the page and stages, add parents, and finish. */
 export function useSetup() {
   const [step, setStep] = useState<SetupStep>('loading')
   const [error, setError] = useState<string | null>(null)
@@ -29,6 +29,8 @@ export function useSetup() {
   const [stepError, setStepError] = useState<string | null>(null)
   const [stages, setStages] = useState(() => toItems(defaultStages))
   const [secret, setSecret] = useState('')
+  // The emails added as parents in step 3, in order.
+  const [parents, setParents] = useState<string[]>([])
 
   const fail = useCallback((err: unknown, onClaim: boolean) => {
     setError(errorText(codeOf(err)))
@@ -98,18 +100,27 @@ export function useSetup() {
     [write],
   )
 
-  /** Step 2: save the stages, then finish setup and keep the first shared link secret. */
+  /** Step 2: save the stages, then go to the parents. */
   const saveStageList = useCallback(() => {
     write(
-      async () => {
-        await saveStages(toLabels(stages)).catch((err: unknown) => {
+      () =>
+        saveStages(toLabels(stages)).catch((err: unknown) => {
           if (afterStagesError(codeOf(err)) === 'error') throw err
-        })
-        setSecret(await finishSetup())
-      },
-      () => setStep('done'),
+        }),
+      () => setStep('parents'),
     )
   }, [write, stages])
+
+  /** Step 3: keep each added parent's email for the list and the done step. */
+  const addedParent = useCallback((email: string) => setParents((list) => [...list, email]), [])
+
+  /** Step 3: finish setup and keep the first shared link secret. */
+  const finish = useCallback(() => {
+    write(
+      async () => setSecret(await finishSetup()),
+      () => setStep('done'),
+    )
+  }, [write])
 
   const back = useCallback(() => {
     setStepError(null)
@@ -141,12 +152,15 @@ export function useSetup() {
     stages,
     labels: toLabels(stages),
     secret,
+    parents,
     canRemove: stages.length > minStages,
     pending,
     stepError,
     claim,
     savePage,
     saveStageList,
+    addedParent,
+    finish,
     back,
     edit,
     retry,

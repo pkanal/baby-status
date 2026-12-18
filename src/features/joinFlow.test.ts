@@ -23,9 +23,17 @@ describe('afterJoin', () => {
     expect(afterJoin(joined)).toBe('welcome')
   })
 
-  it('sends a returning person and a parent home', () => {
+  it('welcomes an added parent on the first join', () => {
+    expect(afterJoin({ ...joined, role: 'parent' })).toBe('welcome-parent')
+  })
+
+  it('sends a returning person home', () => {
     expect(afterJoin({ ...joined, first: false })).toBe('home')
-    expect(afterJoin({ ...joined, role: 'parent' })).toBe('home')
+    expect(afterJoin({ ...joined, role: 'parent', first: false })).toBe('home')
+  })
+
+  it('sends a helper home, because helpers get no parent screens in v1', () => {
+    expect(afterJoin({ ...joined, role: 'helper' })).toBe('home')
   })
 })
 
