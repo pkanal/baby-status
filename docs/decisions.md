@@ -19,3 +19,4 @@ Sections named in a line are in [architecture.md](architecture.md).
 13. 2026-12-16. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Later: push".
 14. 2026-12-16. Telemetry and alerts: later. The code is ready for telemetry from the start. See "Telemetry hooks" and "Later: alerts".
 15. 2026-12-16. Photos: later. They come after the first version is live.
+16. 2026-12-22. Flow tests live in `e2e/flows/`, one file per area. A new or edited file there is a `feature` path (P5), so a feature PR adds its own flow tests.
