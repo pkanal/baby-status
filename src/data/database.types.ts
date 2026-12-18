@@ -141,6 +141,11 @@ isOneToOne: false
               "first_join": boolean,"page_name": string,"role": string,"you": string
             }[]
                            },
+"list_people":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "added_by": string,"email": string,"id": string,"is_new": boolean,"is_you": boolean,"joined_at": string,"name": string,"role": string
+            }[]
+                           },
 "next_stage":
 { Args: { "note"?: string }; Returns: undefined
                            },
@@ -149,6 +154,9 @@ isOneToOne: false
                            },
 "previous_stage":
 { Args: { "note"?: string }; Returns: undefined
+                           },
+"remove_person":
+{ Args: { "person_id": string }; Returns: undefined
                            },
 "save_settings":
 { Args: { "due_date"?: string,"name": string }; Returns: undefined

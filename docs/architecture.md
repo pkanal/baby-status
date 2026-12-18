@@ -268,11 +268,11 @@ Functions:
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
 | `hide_note(note_id)`, `show_note(note_id)` | Admin | Hides a note, or shows it again |
 | `export_notes()` | Admin | Returns all notes, hidden ones included. The page turns them into a download. |
-| `list_people()` | Admin | Returns each member and pre-approval with name, email, role and join time. A null join time shows as "Not joined yet". People who joined after the caller's `people_seen_at` get a "new" mark, and the reply holds their count for the banner. Then it sets the caller's `people_seen_at` to now. |
+| `list_people()` | Admin | Returns each member and pre-approval with name, email, role, join time and who added them, pre-approvals first, then newest join. A null join time shows as "Not joined yet". People who joined after the caller's `people_seen_at` get a "new" mark. On the caller's first look, it counts from the caller's own join. Then it sets the caller's `people_seen_at` to now. The banner counts the marks. |
 | `list_removed()` | Admin | Returns each removed or restored person with their `people_events` history: removed by whom and when, restored by whom and when |
 | `add_person(name, email, role)` | Admin, within the role rules | Pre-approves an email with a role. `name` is optional. Only a parent can add a parent. Refuses a removed email. |
 | `set_role(person_id, role)` | Admin, within the role rules | Changes a person's role. A helper can only change Guest to Helper. Only a parent can demote a helper or a parent. Refuses to demote the last parent. |
-| `remove_person(person_id)` | Admin, within the role rules | Sets `removed_at` and adds a `removed` event. A helper can remove only guests. Only a parent can remove a helper or a parent. Refuses to remove the last parent. |
+| `remove_person(person_id)` | Admin, within the role rules | Sets `removed_at` and adds a `removed` event. A helper can remove only guests. Only a parent can remove a helper or a parent. Refuses to remove the last joined parent with `last_parent`. A person who is already removed is left as is. |
 | `restore_person(person_id)` | Admin | Clears `removed_at`, sets the role to Guest and adds a `restored` event |
 | `get_share_link()` | Admin | Returns the current shared link secret, so the People screen can show and copy the link |
 | `make_new_link()` | Admin | Makes a new secret, stores it in place of the old one and returns it. The old link stops working. People who already joined keep access. |
