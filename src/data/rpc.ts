@@ -7,6 +7,14 @@ type Functions = Database['public']['Functions']
 type ArgsOf<N extends RpcName> = Functions[N]['Args']
 type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never>] ? [] : [args: ArgsOf<N>]
 
+/**
+ * One type guard per SQL function: does the reply have the type in database.types.ts?
+ * A new function adds its line here, so rpc() never trusts a reply it did not check.
+ */
+const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Returns'] } = {
+  ping: (body) => typeof body === 'string',
+}
+
 /** An error with a code from errors.ts. Screens show errorText(code), never the message. */
 export class AppError extends Error {
   readonly code: ErrorCode
@@ -59,8 +67,6 @@ export async function rpc<N extends RpcName>(name: N, ...args: ArgList<N>): Prom
     if (code !== null) throw new AppError(code)
     throw fail(body === undefined ? 'http' : 'unknown_code')
   }
-  if (body === undefined) throw fail('bad_reply')
-  // The reply is JSON from the server, so no type guard can check it. database.types.ts is the contract.
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  return body as Functions[N]['Returns']
+  if (body === undefined || !isReply[name](body)) throw fail('bad_reply')
+  return body
 }

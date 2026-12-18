@@ -54,6 +54,12 @@ describe('rpc', () => {
     await expect(rpc('ping')).rejects.toMatchObject({ code: 'unknown' })
     expect(track).toHaveBeenCalledWith('rpc_error', expect.objectContaining({ error_code: 'bad_reply' }))
   })
+
+  it('reports a reply of the wrong type as bad_reply', async () => {
+    vi.mocked(fetch).mockResolvedValue(reply(200, { not: 'a string' }))
+    await expect(rpc('ping')).rejects.toMatchObject({ code: 'unknown' })
+    expect(track).toHaveBeenCalledWith('rpc_error', expect.objectContaining({ error_code: 'bad_reply' }))
+  })
 })
 
 describe('codeFromReply', () => {

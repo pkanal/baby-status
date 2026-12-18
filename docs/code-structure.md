@@ -178,7 +178,7 @@ Base files for v1: button, card, input, textarea, label, input-otp, badge, progr
 
 `src/data/` is the only place that talks to Supabase (H2, H3, F21).
 
-- `rpc.ts` holds one function: `rpc(name, args)`. It sends one `fetch` POST to `<VITE_SUPABASE_URL>/rest/v1/rpc/<name>`, with the publishable key and the session token. It is the one place for errors. It turns each failure into an `AppError` with a code. For an unknown error, it calls `track('rpc_error', { rpc, error_code, duration_ms })`.
+- `rpc.ts` holds one function: `rpc(name, args)`. It sends one `fetch` POST to `<VITE_SUPABASE_URL>/rest/v1/rpc/<name>`, with the publishable key and the session token. It is the one place for errors. It turns each failure into an `AppError` with a code. For an unknown error, it calls `track('rpc_error', { rpc, error_code, duration_ms })`. It also holds one type guard per SQL function in `isReply`. A reply that fails its guard is a `bad_reply` error. A feature PR that adds a SQL function adds its guard line.
 - `api.ts` holds one typed function per SQL function, for example `nextStage(note)` and `getShareLink()`. Its types come from `database.types.ts`. Hooks call `api.ts`, never `rpc()`.
 - `errors.ts` maps each error code to simple English text. A SQL function raises a short code, for example `raise exception 'setup_closed'`. An unknown code shows "Something went wrong. Try again."
 - `auth.ts` sets up `@supabase/auth-js` with `persistSession` and `autoRefreshToken` on. The session lives in local storage and refreshes itself. A person signs in once on each browser. The iPhone home screen app has its own storage, so it needs one more sign-in.
