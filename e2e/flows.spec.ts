@@ -1,5 +1,5 @@
 // Flow tests. Each feature issue adds its own here: the refresh timer (F24, F25, F26),
-// the join secret (F42) and the cache (F43, F44). Use openState() from ./harness.
+// the join secret (F42). The cache checks (F43, F44) are in pwa.spec.ts. Use openState() from ./harness.
 import { expect, test } from '@playwright/test'
 import { fixtureNames } from './fixtures/names'
 import { asParent, statusFixtures } from './fixtures/status'
