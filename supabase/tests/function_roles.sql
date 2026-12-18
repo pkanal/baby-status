@@ -10,4 +10,6 @@
 insert into function_roles (fn, min_role) values
   ('save_settings(text,date)', 'helper'),
   ('save_stages(text[])', 'helper'),
-  ('finish_setup()', 'parent');
+  ('finish_setup()', 'parent'),
+  ('check_status()', 'guest'),
+  ('get_status()', 'guest');
