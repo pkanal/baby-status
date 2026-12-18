@@ -9,7 +9,7 @@ export type Route = {
 
 /**
  * The one route table. Screens import it for their links, so it imports no screen.
- * `screens.ts` maps each route to its screen. The status page issue replaces the placeholder.
+ * `screens.ts` maps each route to its screen.
  */
 export const routes = {
   home: { href: '#/', event: '/' },

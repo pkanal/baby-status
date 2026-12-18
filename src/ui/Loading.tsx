@@ -17,7 +17,8 @@ export function Loading({ label = 'Loading', variant = 'rows', rows = 3 }: Loadi
     return (
       <output data-part="loading" aria-label={label} className="flex flex-col gap-5">
         <Panel>
-            <p className="text-lg">{label}…</p>
+            {/* The status page has no title, so this line is its heading until the stage shows. */}
+            <h1 className="text-lg font-heading">{label}…</h1>
             <Skeleton className="h-14 w-4/5" />
             <Skeleton className="h-7 w-2/5" />
         </Panel>
