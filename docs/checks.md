@@ -2,7 +2,7 @@
 
 How CI checks each rule in `CLAUDE.md` (H, P, S) and `docs/frontend.md` (F). A **deterministic** check gives the same result on the same code every time, with no person in the loop.
 
-Count: 81 rules. 71 have a fully deterministic check. 5 have a partly deterministic check. 5 are reviewer only.
+Count: 83 rules. 73 have a fully deterministic check. 5 have a partly deterministic check. 5 are reviewer only.
 
 ## Tools
 
@@ -47,7 +47,7 @@ One workflow, `pr.yml`. A first `changes` job reads the changed paths. Then thes
 | `rules` | the same checks as `npm run check` | only `docs/` changed | 1 min |
 | `sql` | pgTAP on `supabase db start` | `supabase/` has no change | 2 min |
 | `e2e` | Playwright on the built site, screenshots, the screenshot comment | no change in `src/`, `e2e/` or `index.html` | 2.5 to 3 min |
-| `pr` | labels, work type paths, PR body sections, new dependency lines, lint rules turned off | never | 15 s |
+| `pr` | labels, work type paths, PR body sections, the issue title, the decisions log, new dependency lines, lint rules turned off | never | 15 s |
 
 The wall time is the slowest job, so `e2e` sets it.
 
@@ -115,6 +115,8 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | P4 | None | reviewer | Work the issue did not ask for, "Done when" not met | no |
 | P5 | Labels and changed paths | `check-repo.sh --pr` | Zero or 2 type labels. Files outside the label's paths. A `tooling` PR that changes `.oxlintrc.json` or `rules/` can edit existing `feature` files, but cannot add one. | yes |
 | P6 | Changed screenshot count, PR body line | Playwright, pixelmatch | A visual PR with no changed screenshot and no "No visual change:" line | yes |
+| P7 | PR title against the issue title, from `gh issue view` | `check-repo.sh --pr` | A PR title that differs from the title of the issue in `Closes #N` | yes |
+| P8 | "Decisions changed" in the PR body, changed paths | `check-repo.sh --pr` | No "Decisions changed" above the Agent notes. A section that is not "None" in a PR that does not change `docs/decisions.md`. | yes |
 | P9 | Added lines in the diff, `.oxlintrc.json` against `main`, PR labels | `check-repo.sh --pr`, `lint-offs.mjs` | A new `oxlint-disable` or `eslint-disable` comment in code. A rule set to `"off"` or `0` that `main` runs, by name or by its category (from `oxlint --rules`). A rule that `main` never ran can be off. The `lint-exception` label skips the check. | yes |
 
 ### Style rules

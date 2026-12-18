@@ -2,21 +2,9 @@
 
 ## Decisions
 
-1. Stack: GitHub Pages + Supabase free plan.
-2. One family per copy. Each family copies the public repo and makes its own free Supabase project. One database holds one page. No table knows about other families.
-3. Setup happens in the app, with no SQL step. The first person to sign in on a new copy becomes the first parent. Then setup closes for good.
-4. Roles: Parent, Helper and Guest. Any number of parents. Each person types their own name. No "owner" and no "Mom".
-5. Powers: helpers and parents have equal powers, except for people. Helpers can remove only guests. Only a parent can remove or demote a helper or a parent. Only a parent can make a parent. No one can remove or demote the last parent.
-6. Access: one shared link for everyone. An admin can make a new shared link, and the old link stops working.
-7. Sign-in: everyone signs in with a 6-digit email code, guests and admins. No PINs.
-8. Removal: an admin can remove a person and restore them later. The app keeps a log of each removal and each restore. A restored person comes back as a guest. This is a default, and the owner can change it.
-9. A removed person's notes stay as they are. Admins can still hide them. This is a default, and the owner can change it.
-10. Notes: every member sees them. Admins can hide a note and show it again. The status page shows the newest 3. The full log shows 50 a page.
-11. Public and generic: the repo is public. The code holds no personal details. Each family's details live only in its own Supabase.
-12. PWA in the first version: people can add the page to the home screen.
-13. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Later: push".
-14. Telemetry and alerts: later. The code is ready for telemetry from the start. See "Telemetry hooks" and "Later: alerts".
-15. Photos: later. They come after the first version is live.
+The decisions log is [decisions.md](decisions.md). It lists each decision with its date, newest last.
+
+## Terms
 
 Terms used in this doc:
 

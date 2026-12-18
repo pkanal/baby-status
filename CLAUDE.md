@@ -11,6 +11,7 @@ Docs in the repo:
 - `docs/architecture.md`: data model, SQL functions, roles, sign-in, refresh rule, PWA.
 - `docs/code-structure.md`: repo tree, layers, shared parts, SQL layout, work types, speed.
 - `docs/frontend.md`: front-end rules F1 to F54, themes, page load budgets.
+- `docs/decisions.md`: the product and architecture decisions, with dates, newest last.
 - `docs/checks.md`: the check for every rule, the `rules` CI job, the path to auto-approval.
 
 If a doc and the code disagree, stop and say so in the PR. Do not guess.
@@ -48,6 +49,7 @@ npm run db:types    # regenerate src/data/database.types.ts
    - "What changed": 1 to 3 plain sentences. Say what a person can see or do now, not which files changed.
    - "Screenshots": before and after images, light and dark. Or "No visual change:" and a reason.
    - "How to test": at most 3 steps.
+   - "Decisions changed": "None", or one line per decision that the PR changes. A changed decision also goes in `docs/decisions.md`.
    - "Decisions for you": only if the maintainer must choose something. At most 3 numbered questions.
    - The people part has at most 150 words, not counting image markup.
    - `<details><summary>Agent notes</summary>`: "Done when", results, points for the reviewer, "New dependencies", follow-ups.
@@ -82,6 +84,8 @@ PR rules:
 - **P4.** The PR does what the issue asks, and nothing more.
 - **P5.** The PR has exactly one type label, and its files match that type. Otherwise CI fails with "Split this PR: tooling and feature changes go in separate PRs."
 - **P6.** A PR that changes `src/screens/`, `src/features/`, `src/ui/` or `src/themes/` changes at least one screenshot. If it has no visual change, the PR body says "No visual change:" and a reason. CI posts the before and after screenshots in one PR comment. Until the browser checks issue merges, the PR author takes the screenshots, pushes them to the `screenshots` branch and links them in "Screenshots".
+- **P7.** The PR title is the title of the issue it closes. If the scope changes, update the issue title and body first. Otherwise CI fails.
+- **P8.** The PR body has "Decisions changed" above the Agent notes. It says "None", or the PR also changes `docs/decisions.md`. Otherwise CI fails.
 - **P9.** A PR never turns a lint rule off. CI fails a PR that adds an `oxlint-disable` or `eslint-disable` comment, or sets a rule to `"off"` in `.oxlintrc.json` that is on in `main`, by name or by its category. A PR that turns a category on can turn off a rule of that category that `main` never ran, for a false hit, with a reason in the PR. Only the owner can allow more, with the `lint-exception` label. Fix the code instead.
 
 Front-end rules F1 to F54 in `docs/frontend.md` are hard rules too. The ones agents break most:

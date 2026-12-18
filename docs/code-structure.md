@@ -289,7 +289,7 @@ Budgets. The owner approved these numbers on 2026-12-16. A PR that misses one sa
 
 ## Review checklist
 
-The checklist is the rule table in `docs/checks.md`, one row per rule: 81 rules. 71 have a fully deterministic check, and 5 have a partly deterministic check. 5 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling), F39 (color alone) and F52 (one part per kind). A reviewer reads those 5 rules, plus the human half of the 5 partly checked rules (H9, H11, H12, H13, F53). CI checks the rest.
+The checklist is the rule table in `docs/checks.md`, one row per rule: 83 rules. 73 have a fully deterministic check, and 5 have a partly deterministic check. 5 are reviewer only: H15 (reuse a part), P4 (scope), F4 (prop drilling), F39 (color alone) and F52 (one part per kind). A reviewer reads those 5 rules, plus the human half of the 5 partly checked rules (H9, H11, H12, H13, F53). CI checks the rest.
 
 ## Path to automated reviews
 
