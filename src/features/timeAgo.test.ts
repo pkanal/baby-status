@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { timeAgo } from './timeAgo'
+import { ago, timeAgo } from './timeAgo'
 
 const at = '2030-01-01T10:00:00Z'
 const later = (minutes: number) => Date.parse(at) + minutes * 60_000
@@ -25,5 +25,12 @@ describe('timeAgo', () => {
 
   it('says 1 min for a time it cannot read', () => {
     expect(timeAgo('not a time', later(5))).toBe('updated 1 min ago')
+  })
+})
+
+describe('ago', () => {
+  it('gives the time with no "updated" in front', () => {
+    expect(ago(at, later(20))).toBe('20 min ago')
+    expect(ago(at, later(120))).toBe('2 hr ago')
   })
 })

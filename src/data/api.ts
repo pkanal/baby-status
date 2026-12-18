@@ -73,3 +73,12 @@ export async function getStatus(): Promise<Status> {
     role: row.role,
   }
 }
+
+/**
+ * Moves the page to the next stage, or back one stage, with an optional note. An empty note
+ * saves none. Raises at_last_stage or at_first_stage at the ends of the list.
+ */
+export async function moveStage(move: 'next' | 'back', note: string): Promise<void> {
+  const args = note.trim() === '' ? {} : { note }
+  await (move === 'next' ? rpc('next_stage', args) : rpc('previous_stage', args))
+}
