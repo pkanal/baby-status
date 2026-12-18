@@ -14,3 +14,11 @@ export function afterSetupOpen(open: boolean, signedIn: boolean): OpenStep {
 export function afterClaimError(code: string): 'closed' | 'error' {
   return code === 'setup_closed' ? 'closed' : 'error'
 }
+
+/**
+ * After a failed stages save on "Next". setup_closed means an earlier finish_setup already
+ * worked and only its reply was lost, so setup goes on to finish_setup, which returns the link.
+ */
+export function afterStagesError(code: string): 'finish' | 'error' {
+  return code === 'setup_closed' ? 'finish' : 'error'
+}

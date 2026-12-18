@@ -117,6 +117,17 @@ export const states = {
         steps: toDone,
         shows: 'error',
       },
+      'done-after-retry': {
+        rpc: {
+          ...claimed,
+          save_stages: { status: 400, body: { code: 'P0001', message: 'setup_closed' } },
+          finish_setup: { body: 'Qm7xFakeSecretForScreenshots0123456789abcde' },
+        },
+        auth: signedIn,
+        steps: toDone,
+        shows: 'filled',
+        ready: 'All set!',
+      },
       done: {
         rpc: { ...claimed, finish_setup: { body: 'Qm7xFakeSecretForScreenshots0123456789abcde' } },
         auth: signedIn,

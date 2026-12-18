@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { afterClaimError, afterSetupOpen } from './setupFlow'
+import { afterClaimError, afterSetupOpen, afterStagesError } from './setupFlow'
 
 describe('afterSetupOpen', () => {
   it('signs in while setup is open, signed in or not', () => {
@@ -21,5 +21,12 @@ describe('afterClaimError', () => {
     expect(afterClaimError('setup_closed')).toBe('closed')
     expect(afterClaimError('network')).toBe('error')
     expect(afterClaimError('unknown')).toBe('error')
+  })
+})
+
+describe('afterStagesError', () => {
+  it('goes on to finish when setup is already done, and shows anything else', () => {
+    expect(afterStagesError('setup_closed')).toBe('finish')
+    expect(afterStagesError('network')).toBe('error')
   })
 })

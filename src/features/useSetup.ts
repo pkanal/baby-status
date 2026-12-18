@@ -3,7 +3,7 @@ import { claimSetup, finishSetup, saveSettings, saveStages, setupOpen } from '@/
 import { accessToken } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
-import { afterClaimError, afterSetupOpen } from './setupFlow'
+import { afterClaimError, afterSetupOpen, afterStagesError } from './setupFlow'
 import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
 
 /** Where the person is in setup. `closed` means someone else is the first parent. */
@@ -102,7 +102,9 @@ export function useSetup() {
   const saveStageList = useCallback(() => {
     write(
       async () => {
-        await saveStages(toLabels(stages))
+        await saveStages(toLabels(stages)).catch((err: unknown) => {
+          if (afterStagesError(codeOf(err)) === 'error') throw err
+        })
         setSecret(await finishSetup())
       },
       () => setStep('done'),
