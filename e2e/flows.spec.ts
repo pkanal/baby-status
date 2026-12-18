@@ -24,6 +24,41 @@ test.describe('after a wrong code, a new code replaces the old one', () => {
   }
 })
 
+test.describe('the toast code loads with the first message', () => {
+  const done = states.setup.states.done
+
+  test('the first message shows', async ({ page }, info) => {
+    test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    const toastFiles: string[] = []
+    page.on('request', (r) => {
+      if (r.url().includes('/ToastLayer-')) toastFiles.push(r.url())
+    })
+    await openState(page, states.setup.hash, done)
+    await expect(page.getByText('All set!')).toBeVisible()
+    expect(toastFiles, 'no toast code before the first message').toEqual([])
+    await page.getByRole('button', { name: 'Copy link' }).first().click()
+    await expect(page.getByText('Link copied')).toBeVisible()
+  })
+
+  test('a failed load keeps the page', async ({ page }, info) => {
+    test.skip(info.project.name !== 'light', 'The flow is the same in both themes.')
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.route('**/ToastLayer-*.js', (route) => route.abort('internetdisconnected'))
+    await openState(page, states.setup.hash, done)
+    const failed = page.waitForEvent('requestfailed', (r) => r.url().includes('/ToastLayer-'))
+    await page.getByRole('button', { name: 'Copy link' }).first().click()
+    const errors: string[] = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    await failed
+    // Without the catch, React drops the whole tree a few frames after the failed import.
+    await page.waitForTimeout(300)
+    expect(errors, 'the failed import does not crash the app').toEqual([])
+    await expect(page.getByText('All set!')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Copy link' }).first()).toBeVisible()
+  })
+})
+
 /** The SQL functions that the page calls, in order. Only POSTs, so CORS preflights do not count. */
 function rpcCalls(page: Page): string[] {
   const calls: string[] = []
