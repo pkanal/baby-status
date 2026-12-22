@@ -11,3 +11,11 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 )
+
+// The service worker registers on the first load, for every visitor. The dev server has no worker.
+// If the browser refuses it, the page still works: it only loses the saved app files.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => undefined)
+  })
+}

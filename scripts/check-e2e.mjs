@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const rules = ['F13', 'F18', 'F20', 'F31', 'F33', 'F34', 'F35', 'F36', 'F37', 'F47', 'F48', 'F51']
+const rules = ['F13', 'F18', 'F20', 'F31', 'F33', 'F34', 'F35', 'F36', 'F37', 'F43', 'F44', 'F47', 'F48', 'F51']
 
 /** Seconds the whole run may take. CI sets E2E_BUDGET_S, because its machine is slower. */
 const budget = Number(process.env.E2E_BUDGET_S ?? 60)
