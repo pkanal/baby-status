@@ -58,7 +58,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker
 │   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
-│   ├── sw.ts                      service worker: precache the app shell. Push handlers go here later.
+│   ├── sw.ts                      service worker: precache every built file. Push handlers go here later.
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
@@ -80,11 +80,13 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── refresh.ts             plain functions for the refresh rule, with refresh.test.ts
 │   │   ├── savedStatus.ts         last known status in local storage, with savedStatus.test.ts
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
+│   │   ├── joinLine.ts            "Joined 2 hours ago" on a People card, with joinLine.test.ts
+│   │   ├── peopleList.ts          People cards, the last parent, the remove texts, with peopleList.test.ts
 │   │   ├── useSetup.ts            setup steps and finish_setup
 │   │   ├── usePeople.ts           list_people, remove_person, get_share_link
 │   │   ├── useAddParent.ts        add_person with the parent role, for setup step 3 and People
 │   │   ├── newLink.ts             the steps of "Make a new link", with newLink.test.ts
-│   │   ├── useNewLink.ts          make_new_link, for People
+│   │   ├── useNewLink.ts          make_new_link, for usePeople
 │   │   └── useAction.ts           runs one write: pending flag and error
 │   ├── data/
 │   │   ├── auth.ts                @supabase/auth-js client: send code, verify code, session, sign out
@@ -200,7 +202,8 @@ supabase/migrations/
   <timestamp>_fn_access.sql      ping, check_email, join, get_share_link
   <timestamp>_fn_link.sql        make_new_link
   <timestamp>_fn_status.sql      check_status, get_status, next_stage, previous_stage
-  <timestamp>_fn_people.sql      list_people, add_person, remove_person
+  <timestamp>_fn_people.sql      add_person
+  <timestamp>_fn_people_list.sql list_people, remove_person
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below)
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
@@ -247,9 +250,9 @@ Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The p
 
 | Type | Paths |
 |---|---|
-| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, `e2e/*.spec.ts`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
-| `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/` |
-| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
+| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, top-level `e2e/*.spec.ts` only. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
+| `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/`, `e2e/flows/*.spec.ts` |
+| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and top-level `e2e/*.spec.ts` only. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
 
 Why these lines:
 
@@ -277,7 +280,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 The owner wants build, tests and page load to be fast.
 
-1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint.
+1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint. Babel as a dependency of a build plugin is OK, but our code never runs through it.
 2. **Test layers.** Most tests are Vitest unit tests on plain functions, with no network, no database and the `node` environment. pgTAP covers the SQL rules. Playwright covers the run-time rules, on the built site, with fake RPC replies and no network.
 3. **Local Postgres.** CI and local runs use `supabase db start`, which starts only the Postgres container, with Supabase's roles and `auth` schema. It is faster than `supabase start`, which starts about 10 services. Plain Postgres needs extra setup for the `auth` schema and the `anon` and `authenticated` roles, so it is not faster in total. The bootstrap ticket checks that `auth.uid()` works under `supabase db start`. If it does not, CI uses `supabase start` with every service except the database turned off (`-x`).
 4. **CI.** One workflow, `pr.yml`, with parallel jobs. Path filters skip jobs that a PR cannot affect. `actions/setup-node` caches npm. `concurrency` with `cancel-in-progress: true` stops older runs on the same branch. `docs/checks.md` lists the jobs.

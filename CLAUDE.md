@@ -104,7 +104,7 @@ These are targets. A PR that misses one says so.
 - PR CI finishes in under 3 minutes, wall time.
 - Bundle budgets are in `docs/frontend.md` (F46). `size-limit` fails the PR over budget.
 - Unit tests use no network, no database and no real timers.
-- Use only the chosen tools: Vite, Vitest, `tsc`, oxlint, ast-grep, size-limit, pgTAP, Playwright. No Jest, no Babel, no ESLint.
+- Use only the chosen tools: Vite, Vitest, `tsc`, oxlint, ast-grep, size-limit, pgTAP, Playwright. No Jest, no Babel, no ESLint. Babel as a dependency of a build plugin is OK, but our code never runs through it.
 
 ## Style
 

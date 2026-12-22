@@ -5,13 +5,13 @@ import { AppError } from '@/data/rpc'
 import { newLinkStep, noNewLink, topSecret } from './newLink'
 
 /**
- * "Make a new link" on People: the confirm, make_new_link, and the new link dialog. `onFailed`
- * gets the error text when make_new_link fails. `top(loaded)` is the secret for the top part.
+ * "Make a new link" on People: the confirm, make_new_link, and the new link dialog. `make` calls
+ * `onFailed` with the error text when make_new_link fails. `top(loaded)` is the secret for the top part.
  */
-export function useNewLink(onFailed: (text: string) => void) {
+export function useNewLink() {
   const [state, send] = useReducer(newLinkStep, noNewLink)
 
-  const make = useCallback(() => {
+  const make = useCallback((onFailed: (text: string) => void) => {
     send({ type: 'make' })
     makeNewLink().then(
       (secret) => send({ type: 'made', secret }),
@@ -20,7 +20,7 @@ export function useNewLink(onFailed: (text: string) => void) {
         onFailed(errorText(err instanceof AppError ? err.code : 'unknown'))
       },
     )
-  }, [onFailed])
+  }, [])
 
   return {
     confirming: state.step === 'confirm',

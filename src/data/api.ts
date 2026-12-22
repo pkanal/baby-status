@@ -119,3 +119,33 @@ export function makeNewLink(): Promise<string> {
 export async function addParent(email: string): Promise<void> {
   await rpc('add_person', { name: '', email, role: 'parent' })
 }
+
+/** One person on the People list. Empty strings stand for no name, not joined yet and no adder. */
+export type Person = {
+  id: string
+  name: string
+  email: string
+  role: string
+  joinedAt: string
+  addedBy: string
+  you: boolean
+}
+
+/** Everyone on the list who is not removed, newest first. */
+export async function listPeople(): Promise<Person[]> {
+  const rows = await rpc('list_people')
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    joinedAt: row.joined_at,
+    addedBy: row.added_by,
+    you: row.is_you,
+  }))
+}
+
+/** Removes a person. They lose access on their next call. Raises last_parent for the last joined parent. */
+export async function removePerson(id: string): Promise<void> {
+  await rpc('remove_person', { person_id: id })
+}
