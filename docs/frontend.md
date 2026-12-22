@@ -146,7 +146,7 @@ Targets for a mid-range phone on 4G. They are targets, not rules, until Lighthou
 
 Repeat visits are fast because the service worker serves the shell (F43) and the saved status shows at once (F24). Sign-in and RPC use `@supabase/auth-js` plus plain `fetch`, because the full `supabase-js` also bundles 4 clients that v1 does not use. The bootstrap ticket measures both and records the sizes in its PR.
 
-- **F45.** `Setup`, `People` and `Install` load only through `lazy()`. No file imports them directly. Guests never download them.
+- **F45.** `Setup`, `People` and `Install` load only through `lazy()`. No file imports them directly. Guests never load them when the page opens. The service worker can save them in the background after the page shows.
 - **F46.** Bundle budgets, checked by `size-limit`: main JS chunk 120 KB gzip, each lazy chunk 30 KB gzip, CSS 15 KB gzip, first load (HTML, JS, CSS, font) 200 KB.
 - **F47.** The page sends requests only to its own origin and to the Supabase URL. No font server, no outside script.
 - **F48.** The built `index.html` preloads the one Lexend `woff2` file, and its `@font-face` sets `font-display: swap`.
