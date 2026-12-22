@@ -42,7 +42,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── page-checks.ts             the page measures that screens.spec.ts uses: sizes, focus, requests
 │   ├── route-coverage.test.ts     Vitest: every route has states, fixture names come from names.ts
 │   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
-│   └── flows.spec.ts              refresh timer, writes, join secret, cache, requests
+│   └── flows/                     one flow test file per area: sign-in, toast, status, stage, join
 ├── public/
 │   ├── icons/                     icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
 │   ├── fonts/                     lexend-latin-wght.woff2 and its OFL license
