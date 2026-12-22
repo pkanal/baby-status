@@ -22,6 +22,12 @@ test('an icon-only button is a 48 px square with a name for screen readers', () 
   expect(classes(out)).not.toContain('w-full')
 })
 
+test('a text button can have a longer name for screen readers', () => {
+  const out = html({ children: 'Remove', name: 'Remove Cousin Max' })
+  expect(out).toContain('aria-label="Remove Cousin Max"')
+  expect(out).toContain('data-width="full"')
+})
+
 test('pending disables the button and marks it busy', () => {
   const out = html({ children: 'Save', pending: true })
   expect(out).toContain('disabled')

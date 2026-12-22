@@ -33,6 +33,11 @@ type ButtonProps = Common &
         /** `full` fills its container (F35). `fit` is as wide as its text. `fill` grows to fill its row. */
         width?: 'full' | 'fit' | 'fill'
         label?: never
+        /**
+         * A longer name for screen readers, when many buttons share one text. It starts with the
+         * text, for example "Remove Cousin Max" on a "Remove" button.
+         */
+        name?: string
       }
     | {
         /** An icon-only button: one `<Emoji>`. */
@@ -40,11 +45,12 @@ type ButtonProps = Common &
         /** The button's name for screen readers, because it shows no text. */
         label: string
         width?: never
+        name?: never
       }
   )
 
 /** The one button part. Text, an emoji and text, or an icon only, in 3 sizes and 3 widths. */
-export function Button({ children, variant, size, width, label, type = 'button', onClick, disabled, pending, ref }: ButtonProps) {
+export function Button({ children, variant, size, width, label, name, type = 'button', onClick, disabled, pending, ref }: ButtonProps) {
   const shape = label === undefined ? 'text' : 'icon'
   const w = shape === 'icon' ? 'fit' : (width ?? 'full')
   return (
@@ -57,7 +63,7 @@ export function Button({ children, variant, size, width, label, type = 'button',
       onClick={onClick}
       disabled={disabled === true || pending === true}
       aria-busy={pending === true ? true : undefined}
-      aria-label={label}
+      aria-label={label ?? name}
       className={button({ variant, size: shape === 'icon' ? 'sm' : size, width: w, shape })}
     >
       {children}
