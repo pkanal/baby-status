@@ -92,7 +92,7 @@ select is((select email from public.people where user_id = '00000000-0000-4000-8
 update public.page set closed_at = now();
 set local role authenticated;
 select pg_temp.sign_in(1);
-select throws_ok($$ select * from public.join(null, null) $$, 'P0001', 'no_access', 'a closed page refuses everyone');
+select throws_ok($$ select * from public.join(null, null) $$, 'P0001', 'closed', 'a closed page refuses everyone with closed');
 reset role;
 
 select * from finish();

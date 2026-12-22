@@ -83,6 +83,11 @@ export async function moveStage(move: 'next' | 'back', note: string): Promise<vo
   await (move === 'next' ? rpc('next_stage', args) : rpc('previous_stage', args))
 }
 
+/** Closes the page. Nobody new can join and nothing changes after that. A second close changes nothing. */
+export async function closePage(): Promise<void> {
+  await rpc('close_page')
+}
+
 /** 'removed' when the email belongs to a removed person, otherwise 'ok'. Open to anyone, with no sign-in. */
 export async function checkEmail(email: string): Promise<'removed' | 'ok'> {
   return (await rpc('check_email', { email })) === 'removed' ? 'removed' : 'ok'

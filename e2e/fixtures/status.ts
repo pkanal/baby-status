@@ -19,6 +19,8 @@ export function statusFixtures(now: Date) {
     changed_by: fixtureNames[0],
     you: fixtureNames[1],
     role: 'guest',
+    arrived_at: '',
+    closed: false,
   }
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
