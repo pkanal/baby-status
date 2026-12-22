@@ -1,13 +1,15 @@
 import { useSetup } from '@/features/useSetup'
 import { routes } from '@/app/routes'
+import { parentsLine } from '@/features/setupSummary'
 import { ErrorBox, Loading, Notice, Page, Stack, Text, TextLink } from '@/ui'
 import { SignInSteps } from '@/screens/shared/SignInSteps'
 import { DoneStep } from './DoneStep'
 import { PageStep } from './PageStep'
+import { ParentsStep } from './ParentsStep'
 import { StagesStep } from './StagesStep'
 
-/** Setup has 2 steps. "Add a parent" adds step 3. */
-const steps = 2
+/** Setup has 3 steps: the page, the stages and the parents. */
+const steps = 3
 
 /** #/setup: the first person on a new copy signs in and becomes the first parent. */
 export function Setup() {
@@ -70,8 +72,27 @@ export function Setup() {
           onBack={setup.back}
         />
       )
+    case 'parents':
+      return (
+        <ParentsStep
+          parents={setup.parents}
+          total={steps}
+          pending={setup.pending}
+          error={setup.stepError}
+          onAdded={setup.addedParent}
+          onFinish={setup.finish}
+        />
+      )
     case 'done':
-      return <DoneStep pageName={setup.settings.name} dueDate={setup.settings.dueDate} stages={setup.labels} you={setup.you} secret={setup.secret} />
+      return (
+        <DoneStep
+          pageName={setup.settings.name}
+          dueDate={setup.settings.dueDate}
+          stages={setup.labels}
+          parents={parentsLine(setup.you, setup.parents)}
+          secret={setup.secret}
+        />
+      )
     case 'signin':
       return (
         <SignInSteps

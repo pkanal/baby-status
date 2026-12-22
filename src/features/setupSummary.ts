@@ -12,3 +12,8 @@ export function stagesLine(labels: readonly string[]): string {
   const first = labels[0]
   return first === undefined ? '0' : `${labels.length}, starting at "${first}"`
 }
+
+/** "Jordan, riley@example.com": the first parent's name, then each added parent's email. */
+export function parentsLine(you: string, added: readonly string[]): string {
+  return [you, ...added].filter((part) => part !== '').join(', ')
+}

@@ -26,6 +26,7 @@ function oneRow<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[
  * A new function adds its line here, so rpc() never trusts a reply it did not check.
  */
 const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Returns'] } = {
+  add_person: (body) => body === undefined,
   check_email: (body) => body === 'removed' || body === 'ok',
   check_status: (body) =>
     oneRow<RowOf<'check_status'>>(body, { change_id: 'number', notes_changed_at: 'string', closed: 'boolean' }),

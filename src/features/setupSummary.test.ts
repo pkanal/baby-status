@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { pageLine, stagesLine } from './setupSummary'
+import { pageLine, parentsLine, stagesLine } from './setupSummary'
 
 describe('pageLine', () => {
   it('adds the due date with the short month and the day', () => {
@@ -20,5 +20,15 @@ describe('stagesLine', () => {
 
   it('shows 0 for no stages', () => {
     expect(stagesLine([])).toBe('0')
+  })
+})
+
+describe('parentsLine', () => {
+  it('lists the first parent, then each added email', () => {
+    expect(parentsLine('Robin Example', ['riley@example.com', 'casey@example.com'])).toBe('Robin Example, riley@example.com, casey@example.com')
+  })
+
+  it('shows the first parent alone when no one was added', () => {
+    expect(parentsLine('Robin Example', [])).toBe('Robin Example')
   })
 })
