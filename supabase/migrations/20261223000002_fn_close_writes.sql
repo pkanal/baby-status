@@ -93,7 +93,8 @@ begin
   if caller is null or caller_email is null then
     raise exception 'no_access';
   end if;
-  select * into pg from public.page p where p.id = 1;
+  -- The lock makes a join in the same second as a close wait for it, and then see closed.
+  select * into pg from public.page p where p.id = 1 for update;
 
   select * into person from public.people p where p.email = caller_email for update;
   pre_approved := found;

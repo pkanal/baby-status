@@ -6,17 +6,19 @@
 -- says never edit their files.
 
 -- Raises closed when the page is closed. Each write function calls it right after its role check,
--- so a caller with no access still gets no_access first. It locks the page row, so a close and a
--- write that run at the same time happen one after the other.
+-- so a caller with no access still gets no_access first. It always locks the page row, for an
+-- open page too, so a write in the same second as a close waits for it and then sees closed.
 create or replace function private.require_open()
 returns void
 language plpgsql
 security definer
 set search_path = ''
 as $$
+declare
+  closed timestamptz;
 begin
-  perform 1 from public.page pg where pg.id = 1 and pg.closed_at is not null for update;
-  if found then
+  select pg.closed_at into closed from public.page pg where pg.id = 1 for update;
+  if closed is not null then
     raise exception 'closed';
   end if;
 end;
