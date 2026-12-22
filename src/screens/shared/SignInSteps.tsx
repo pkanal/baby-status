@@ -13,6 +13,10 @@ type SignInStepsProps = {
   title: string
   subtitle: string
   note: ReactNode
+  /** Above the email step's title, for example the note in the iPhone app. */
+  top?: ReactNode
+  /** Under the code step's form. */
+  codeNote?: ReactNode
   /** The code step's submit button, for example "Start setup". */
   submitLabel: string
   /** Runs once the session starts, with the name from the email step. */
@@ -20,7 +24,7 @@ type SignInStepsProps = {
 }
 
 /** The email and code steps of every sign-in: Setup, Join and SignIn. */
-export function SignInSteps({ kind, title, subtitle, note, submitLabel, onSignedIn }: SignInStepsProps) {
+export function SignInSteps({ kind, title, subtitle, note, top, codeNote, submitLabel, onSignedIn }: SignInStepsProps) {
   const signIn = useSignIn()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -38,7 +42,7 @@ export function SignInSteps({ kind, title, subtitle, note, submitLabel, onSigned
       void signIn.sendCode(name, email, !setup)
     }
     return (
-      <Page title={title} subtitle={subtitle}>
+      <Page title={title} subtitle={subtitle} top={top}>
         <form onSubmit={submit}>
           <Panel>
             {setup && <Field label="Your name" type="text" autoComplete="name" value={name} onChange={setName} placeholder="Sam" hint="Everyone who visits the page sees this." required />}
@@ -82,6 +86,7 @@ export function SignInSteps({ kind, title, subtitle, note, submitLabel, onSigned
           </Button>
         </Panel>
       </form>
+      {codeNote}
       <TextLink onClick={signIn.back}>Wrong email? Change it</TextLink>
     </Page>
   )
