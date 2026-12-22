@@ -28,7 +28,21 @@ export function statusFixtures(now: Date) {
   /** The move after that, to "At the hospital", with no note. */
   const hospital = { ...labor, change_id: 3, current_index: 2, stage: 'At the hospital', note: '' }
 
-  return { minutesAgo, notesAt, waiting, labor, hospital }
+  /** The last stage, "Baby is here!", 10 minutes ago, with a note, as in mockup 03. */
+  const born = {
+    ...hospital,
+    change_id: 4,
+    current_index: 3,
+    stage: 'Baby is here!',
+    note: 'Everyone is healthy and sleepy. Thank you for all the love!',
+    changed_at: minutesAgo(10),
+    arrived_at: minutesAgo(10),
+  }
+
+  /** The same page after a parent closed it, 3 days later, as in mockup 26. */
+  const closed = { ...born, changed_at: minutesAgo(3 * 24 * 60), arrived_at: minutesAgo(3 * 24 * 60), closed: true }
+
+  return { minutesAgo, notesAt, waiting, labor, hospital, born, closed }
 }
 
 type StatusRow = ReturnType<typeof statusFixtures>['waiting']
