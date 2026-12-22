@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { adminMenu, routes } from '@/app/routes'
-import { canMoveStage } from '@/features/moveStage'
+import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { AdminNav, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
 
@@ -13,7 +13,7 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
  * stage" and "Back" buttons. On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, signedOut, update, updated, retry, ...moves } = useStatus()
+  const { data, loading, error, removed, toSetup, signedOut, update, updated, arrived, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
@@ -54,6 +54,9 @@ export function Status() {
   }
 
   const parent = canMoveStage(data.role)
+  // At the last stage, everyone sees the celebrate card with the arrival time.
+  const last = moveTarget(data.stages, data.current, 'next') === undefined
+  const celebrate = last ? { emoji: '🎉', line: arrived } : undefined
   const menu = parent ? <AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.home.href} /> : undefined
   return (
     <Page top={menu}>
@@ -65,6 +68,7 @@ export function Status() {
         stage={data.stage}
         updated={updated}
         by={parent && data.changedBy !== '' ? data.changedBy : undefined}
+        celebrate={celebrate}
       />
       {!parent && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
       <StageList stages={data.stages} current={data.current} />
