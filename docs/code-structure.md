@@ -80,6 +80,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── refresh.ts             plain functions for the refresh rule, with refresh.test.ts
 │   │   ├── savedStatus.ts         last known status in local storage, with savedStatus.test.ts
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
+│   │   ├── arrivedAt.ts           "Baby Bean arrived on Jun 3 at 4:12 AM." with Intl, with arrivedAt.test.ts
 │   │   ├── useSetup.ts            setup steps and finish_setup
 │   │   ├── usePeople.ts           list_people, remove_person, get_share_link
 │   │   ├── useAddParent.ts        add_person with the parent role, for setup step 3 and People
@@ -198,6 +199,7 @@ supabase/migrations/
   <timestamp>_fn_access.sql      ping, check_email, join, get_share_link, make_new_link
   <timestamp>_fn_status.sql      check_status, get_status, next_stage, previous_stage
   <timestamp>_fn_people.sql      list_people, add_person, remove_person
+  <timestamp>_fn_close.sql       private.require_open, close_page, get_status with arrived_at and closed
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below)
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
