@@ -130,7 +130,7 @@ User-facing text follows H12 in `CLAUDE.md`.
 
 ## PWA
 
-The service worker is our own `src/sw.ts`, built by `vite-plugin-pwa` with `injectManifest`. It precaches the app shell. Push handlers come later, in the same file.
+The service worker is our own `src/sw.ts`, built by `vite-plugin-pwa` with `injectManifest`. It precaches every built file: `index.html`, every JS and CSS file in `assets/`, the font and the icons. So an open page of an old build always finds its own screen files. Push handlers come later, in the same file.
 
 - **F43.** After sign-in and RPC calls, Cache Storage holds no URL with `/rest/v1/` or `/auth/v1/`. The precache list holds no Supabase URL.
 - **F44.** The built manifest has the fixed generic `name` and `short_name` from `vite.config.ts`. It never holds a family's page name.
