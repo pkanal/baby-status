@@ -48,6 +48,8 @@ export function saved(row: StatusRow): Record<string, string> {
     changedBy: row.changed_by,
     you: row.you,
     role: row.role,
+    arrivedAt: row.arrived_at,
+    closed: row.closed,
   }
   return { 'baby-status-status': JSON.stringify(status) }
 }

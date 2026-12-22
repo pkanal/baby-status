@@ -3,10 +3,13 @@ import type { Status, StatusCheck } from '@/data/api'
 /** How often an open, visible page calls check_status() (F24). */
 export const refreshMs = 30_000
 
-/** True when the page needs get_status(): nothing is saved, or the check shows a change (F24). */
+/**
+ * True when the page needs get_status(): nothing is saved, or the check shows a change (F24).
+ * A close is a change too, so every member sees the closed view on the next check.
+ */
 export function needsFull(saved: Status | null, check: StatusCheck): boolean {
   if (saved === null) return true
-  return saved.changeId !== check.changeId || saved.notesChangedAt !== check.notesChangedAt
+  return saved.changeId !== check.changeId || saved.notesChangedAt !== check.notesChangedAt || saved.closed !== check.closed
 }
 
 /** The new stage when a refresh finds a new move, for the "New update!" toast. Otherwise null. */
