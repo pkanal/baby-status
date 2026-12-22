@@ -1,5 +1,6 @@
 import { authFixtures } from './auth'
 import { fixtureNames } from './names'
+import { newLinkStates } from './newLink'
 import { asParent, statusFixtures } from './status'
 
 /** A made-up shared link secret. */
@@ -114,6 +115,7 @@ export function joinStates(now: Date) {
           shows: filled,
           ready: 'When they sign in with this email',
         },
+        ...newLinkStates(now, testSecret),
       },
     },
   }
