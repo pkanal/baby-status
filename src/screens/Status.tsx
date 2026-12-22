@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
-import { AdminNav, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
+import { AdminNav, Callout, Emoji, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
 // chunk in its budget (F46).
@@ -10,7 +10,8 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
 
 /**
  * #/ the stage for every member. Parents also get the note field and the "Next
- * stage" and "Back" buttons. On a new copy with no parent yet, it sends people to setup.
+ * stage" and "Back" buttons. After close, everyone sees the last status with "This page is
+ * closed". On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
   const { data, loading, error, removed, toSetup, signedOut, update, updated, arrived, retry, ...moves } = useStatus()
@@ -53,7 +54,8 @@ export function Status() {
     )
   }
 
-  const parent = canMoveStage(data.role)
+  // After close, a parent sees what everyone sees: no admin menu, no panels and no buttons.
+  const parent = canMoveStage(data.role) && !data.closed
   // At the last stage, everyone sees the celebrate card with the arrival time.
   const last = moveTarget(data.stages, data.current, 'next') === undefined
   const celebrate = last ? { emoji: '🎉', line: arrived } : undefined
@@ -70,6 +72,13 @@ export function Status() {
         by={parent && data.changedBy !== '' ? data.changedBy : undefined}
         celebrate={celebrate}
       />
+      {data.closed && (
+        <Callout title="This page is closed">
+          Thanks for following along with {data.pageName}!
+          <br />
+          <Emoji>💙</Emoji>
+        </Callout>
+      )}
       {(!parent || last) && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
       <StageList stages={data.stages} current={data.current} />
       {parent && (

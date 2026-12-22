@@ -9,7 +9,7 @@ describe('afterJoinError', () => {
   })
 
   it('gives each join stop its own screen', () => {
-    for (const code of ['removed', 'not_on_list', 'bad_link', 'not_ready']) expect(afterJoinError(code)).toBe(code)
+    for (const code of ['removed', 'not_on_list', 'bad_link', 'not_ready', 'closed']) expect(afterJoinError(code)).toBe(code)
   })
 
   it('shows an error for any other code', () => {

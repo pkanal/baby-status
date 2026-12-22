@@ -2,7 +2,7 @@ import type { Joined } from '@/data/api'
 import { canMoveStage } from './moveStage'
 
 /** The join errors that end the flow on a screen of their own. */
-export type JoinStop = 'removed' | 'not_on_list' | 'bad_link' | 'not_ready'
+export type JoinStop = 'removed' | 'not_on_list' | 'bad_link' | 'not_ready' | 'closed'
 
 /**
  * Where join and sign-in are. `setup` sends a visitor with no session on a new copy to setup.
@@ -11,7 +11,7 @@ export type JoinStop = 'removed' | 'not_on_list' | 'bad_link' | 'not_ready'
  */
 export type JoinStep = 'loading' | 'error' | 'setup' | 'signin' | 'name' | 'welcome' | 'welcome-parent' | 'home' | JoinStop
 
-const stops: readonly JoinStop[] = ['removed', 'not_on_list', 'bad_link', 'not_ready']
+const stops: readonly JoinStop[] = ['removed', 'not_on_list', 'bad_link', 'not_ready', 'closed']
 
 /** The step after a failed join: the name step, a screen of its own, or an error. */
 export function afterJoinError(code: string): 'name' | 'error' | JoinStop {
