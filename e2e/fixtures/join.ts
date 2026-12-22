@@ -95,5 +95,12 @@ export function joinStates(now: Date) {
         removed: { rpc: { ...setUp, check_email: { body: 'removed' } }, steps: toCode, shows: filled, ready: 'This email cannot join' },
       },
     },
+    install: {
+      hash: '#/install',
+      list: false,
+      loads: false,
+      fails: false,
+      states: { filled: { rpc: {}, ready: 'Android (Chrome)' } },
+    },
   }
 }

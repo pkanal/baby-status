@@ -18,6 +18,7 @@ export const routes = {
   join: { href: '#/join', event: '/join' },
   signin: { href: '#/signin', event: '/signin' },
   people: { href: '#/people', event: '/people' },
+  install: { href: '#/install', event: '/install' },
 } satisfies Record<string, Route>
 
 /** The admin menu on the parent view and on People. */
@@ -42,7 +43,7 @@ export function joinSecret(hash: string): string | null {
 /** The route for a hash path. An unknown path shows the home route. */
 export function findRoute(path: string): { key: RouteKey; event: RouteName } {
   const name = path.split('/')[1] ?? ''
-  for (const key of ['setup', 'join', 'signin', 'people'] as const) {
+  for (const key of ['setup', 'join', 'signin', 'people', 'install'] as const) {
     if (name === key) return { key, ...routes[key] }
   }
   return name === '' ? { key: 'home', ...routes.home } : { key: 'home', event: '/unknown' }
