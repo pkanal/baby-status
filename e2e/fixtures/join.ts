@@ -23,6 +23,9 @@ const toCode = [{ fill: 'Your email', value: 'robin@example.com' }, { click: 'Se
 /** The email step, then a code, then the code step's button. */
 const withCode = (button: string, code = '615204') => [...toCode, { fill: 'Enter your code', value: code }, { click: button }]
 
+/** The page opened from the iPhone home screen. */
+const inApp = { standalone: true } as const
+
 /** The sign-in screen first checks that setup is done. */
 const setUp = { setup_open: { body: false } }
 
@@ -93,6 +96,17 @@ export function joinStates(now: Date) {
           ready: 'You are not on this page yet',
         },
         removed: { rpc: { ...setUp, check_email: { body: 'removed' } }, steps: toCode, shows: filled, ready: 'This email cannot join' },
+        'app-email': { rpc: setUp, ...inApp, shows: filled, ready: 'You opened the home screen app' },
+        'app-code': { rpc: { ...setUp, ...emailOk }, auth: codeSent, ...inApp, steps: toCode, shows: filled, ready: 'Your name does not change.' },
+        // The status page after a sign-in in the iPhone app, with the toast (mockup 53).
+        'app-welcome-back': {
+          rpc: { ...setUp, ...emailOk, join: returning, get_status: { body: [waiting] } },
+          auth: signedIn,
+          ...inApp,
+          steps: withCode('Sign in'),
+          shows: filled,
+          ready: `Welcome back, ${fixtureNames[1]}`,
+        },
       },
     },
     install: {
