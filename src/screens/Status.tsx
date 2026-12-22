@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
-import { AdminNav, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote } from '@/ui'
+import { AdminNav, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
 // chunk in its budget (F46).
@@ -73,6 +73,7 @@ export function Status() {
           <ParentView data={data} {...moves} />
         </Suspense>
       )}
+      <TextLink href={routes.install.href}>Add to home screen</TextLink>
     </Page>
   )
 }

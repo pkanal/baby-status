@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { routes } from '@/app/routes'
 import { useJoin } from '@/features/useJoin'
-import { Button, Callout, Emoji, ErrorBox, Field, Heading, Loading, Page, Panel, Text } from '@/ui'
+import { Button, Callout, Emoji, ErrorBox, Field, Heading, Loading, Page, Panel, Text, TextLink } from '@/ui'
 import { JoinStopNotice } from './JoinStops'
 import { SignInSteps } from './SignInSteps'
 
@@ -84,7 +84,7 @@ function NameStep({ email, pending, error, onJoin }: NameStepProps) {
   )
 }
 
-/** The guest welcome after a first join. "PWA install and push-ready" adds "Show me how". */
+/** The guest welcome after a first join. "Show me how" opens the home screen steps. */
 function Welcome({ you, pageName }: { you: string; pageName: string }) {
   return (
     <Page variant="center">
@@ -92,7 +92,10 @@ function Welcome({ you, pageName }: { you: string; pageName: string }) {
         <Emoji size="lg">👋</Emoji>
         <Heading level="page">Hi {you}, you are in!</Heading>
         <Text variant="lead">This page shows the latest news about {pageName}. Check it any time, no need to text.</Text>
-        <Callout title="Tip">Add this page to your home screen so it is one tap away. On iPhone, you sign in once more in the app.</Callout>
+        <Callout title="Tip">
+          Add this page to your home screen so it is one tap away. On iPhone, you sign in once more in the app.
+          <TextLink href={routes.install.href}>Show me how</TextLink>
+        </Callout>
         <Button onClick={() => go(routes.home.href)}>See the status</Button>
       </Panel>
     </Page>
