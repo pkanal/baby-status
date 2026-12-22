@@ -1,7 +1,9 @@
 -- Rules of close_page and the closed page: a guest cannot close it. get_status gives arrived_at,
 -- the time of the move to the last stage, and an empty string before it. After close_page,
 -- get_status and check_status give the last status with closed = true, a second close changes
--- nothing, the write functions raise closed, and join with the right secret raises closed.
+-- nothing, and the write functions raise closed. join still lets in a joined member and a
+-- pre-approved person. A new email with the right secret raises closed, and a removed email
+-- raises removed.
 -- generic_roles.test.sql covers removed callers and people not on the list.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -17,7 +19,9 @@ delete from public.page;
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000061', 'parent@example.com'),
   ('00000000-0000-4000-8000-000000000062', 'guest@example.com'),
-  ('00000000-0000-4000-8000-000000000063', 'stranger@example.com');
+  ('00000000-0000-4000-8000-000000000063', 'stranger@example.com'),
+  ('00000000-0000-4000-8000-000000000064', 'added@example.com'),
+  ('00000000-0000-4000-8000-000000000065', 'removed@example.com');
 
 insert into public.page (id, name, setup_done_at, join_secret)
 values (1, 'Baby Example', now(), 'right-secret');
@@ -25,11 +29,15 @@ values (1, 'Baby Example', now(), 'right-secret');
 insert into public.people (id, email, user_id, name, role, joined_at) values
   ('00000000-0000-4000-8000-0000000000e1', 'parent@example.com', '00000000-0000-4000-8000-000000000061', 'Robin Example', 'parent', now()),
   ('00000000-0000-4000-8000-0000000000e2', 'guest@example.com', '00000000-0000-4000-8000-000000000062', 'Sam Sample', 'guest', now());
+insert into public.people (email, name, role, joined_at, removed_at) values
+  ('added@example.com', null, 'helper', null, null),
+  ('removed@example.com', 'Sam Sample', 'guest', now(), now());
 
 create function pg_temp.sign_in(n int) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object(
     'sub', '00000000-0000-4000-8000-00000000006' || n,
-    'email', case n when 1 then 'parent@example.com' when 2 then 'guest@example.com' else 'stranger@example.com' end,
+    'email', case n when 1 then 'parent@example.com' when 2 then 'guest@example.com' when 3 then 'stranger@example.com'
+      when 4 then 'added@example.com' else 'removed@example.com' end,
     'role', 'authenticated')::text, true);
 $$;
 grant execute on function pg_temp.sign_in(int) to authenticated;
@@ -88,7 +96,16 @@ select is((select stage from public.get_status()), 'Baby is here!', 'after close
 
 select pg_temp.sign_in(3);
 select throws_ok($$ select * from public.join('right-secret', 'Sam Sample') $$, 'P0001', 'closed',
-  'after close, join with the right secret raises closed');
+  'after close, a new email with the right secret raises closed');
+select pg_temp.sign_in(5);
+select throws_ok($$ select * from public.join('right-secret', null) $$, 'P0001', 'removed',
+  'after close, a removed email is refused');
+select pg_temp.sign_in(2);
+select results_eq($$ select role, first_join, you from public.join(null, null) $$,
+  $$ values ('guest', false, 'Sam Sample') $$, 'after close, a joined member gets back in, for example on a new phone');
+select pg_temp.sign_in(4);
+select results_eq($$ select role, first_join, you from public.join(null, 'Sam Sample') $$,
+  $$ values ('helper', true, 'Sam Sample') $$, 'after close, a pre-approved person gets in');
 reset role;
 select is((select count(*) from public.people where email = 'stranger@example.com'), 0::bigint, 'after close, nobody new joins');
 select is((select count(*) from public.people where email = 'new@example.com'), 0::bigint, 'after close, nobody new is added');

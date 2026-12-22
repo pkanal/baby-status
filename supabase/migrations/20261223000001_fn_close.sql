@@ -1,6 +1,7 @@
 -- End the page: close_page, the closed error, and the arrival time at the last stage.
 -- After close, get_status and check_status keep working, so everyone keeps the last status.
--- join and every write function raise closed. v1 has no function that opens the page again.
+-- join lets in only people on the list, and every write function raises closed. v1 has no
+-- function that opens the page again.
 -- The write functions on main are redefined in full here and in _fn_close_writes.sql, because H1
 -- says never edit their files.
 

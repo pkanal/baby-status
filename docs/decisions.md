@@ -22,3 +22,4 @@ Sections named in a line are in [architecture.md](architecture.md).
 16. 2026-12-17. Babel as a dependency of a build plugin is OK, for example `vite-plugin-pwa` through `workbox-build`. Our code never runs through it.
 17. 2026-12-22. The guests' service worker saves the Setup and People files (5.6 kB gzip) in the background. So a parent's old saved copy never misses a file after 2 deploys.
 18. 2026-12-22. Flow tests live in `e2e/flows/`, one file per area. A new or edited file there is a `feature` path (P5), so a feature PR adds its own flow tests.
+19. 2026-12-22. A closed page locks out nobody on the list for good. A joined member on a new phone and a pre-approved person can still sign in. Only people not on the list cannot join. See `join` in "How the server part works".

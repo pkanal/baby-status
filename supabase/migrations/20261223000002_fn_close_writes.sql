@@ -72,7 +72,9 @@ exception
 end;
 $$;
 
--- join, as in _fn_join.sql, except that a closed page raises closed in place of no_access.
+-- join, as in _fn_join.sql, except for a closed page. Then a person on the list who is not
+-- removed still gets in: a joined member on a new phone, or a pre-approved person. Nobody new
+-- joins, so a caller with no row raises closed. A removed email still raises removed.
 create or replace function public."join"(link_secret text default null, name text default null)
 returns table (role text, first_join boolean, you text, page_name text)
 language plpgsql
@@ -92,9 +94,6 @@ begin
     raise exception 'no_access';
   end if;
   select * into pg from public.page p where p.id = 1;
-  if pg.closed_at is not null then
-    raise exception 'closed';
-  end if;
 
   select * into person from public.people p where p.email = caller_email for update;
   pre_approved := found;
@@ -112,6 +111,9 @@ begin
     where p.id = person.id
     returning p.* into person;
   else
+    if pg.closed_at is not null then
+      raise exception 'closed';
+    end if;
     if pg.setup_done_at is null then
       raise exception 'not_ready';
     end if;
