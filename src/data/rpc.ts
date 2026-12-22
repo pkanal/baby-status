@@ -49,6 +49,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       role: 'string',
     }),
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
+  make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
   previous_stage: (body) => body === undefined,

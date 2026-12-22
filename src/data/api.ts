@@ -107,6 +107,11 @@ export function getShareLink(): Promise<string> {
   return rpc('get_share_link')
 }
 
+/** Replaces the shared link secret and returns the new one. The old link stops working. */
+export function makeNewLink(): Promise<string> {
+  return rpc('make_new_link')
+}
+
 /**
  * Pre-approves an email as a parent. When that person signs in, they become a parent and type
  * their own name. Raises removed for a removed email and duplicate_email for one on the list.

@@ -141,6 +141,9 @@ isOneToOne: false
               "first_join": boolean,"page_name": string,"role": string,"you": string
             }[]
                            },
+"make_new_link":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "next_stage":
 { Args: { "note"?: string }; Returns: undefined
                            },
