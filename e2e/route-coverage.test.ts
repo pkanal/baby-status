@@ -13,8 +13,9 @@ test('F31: every route in src/app/routes.ts has an entry in e2e/states.ts', () =
   expect(missing, 'add these routes to e2e/states.ts').toEqual([])
 })
 
-test('F31: each entry opens its route and shows error and filled, loading if it loads, and empty for a list', () => {
-  const problems = Object.entries(all).flatMap(([key, entry]) => {
+/** What is missing or wrong in each entry, against src/app/routes.ts (F31). */
+function coverageProblems(entries: States): string[] {
+  return Object.entries(entries).flatMap(([key, entry]) => {
     const route: { href: string } | undefined = isRoute(key) ? routes[key] : undefined
     const out: string[] = []
     if (route === undefined) out.push(`${key} is not in routes.ts`)
@@ -26,12 +27,25 @@ test('F31: each entry opens its route and shows error and filled, loading if it 
       else shown.add(kind)
       if (kind === 'filled' && (state.ready ?? '') === '') out.push(`${key}: ${name} is filled, so it needs ready text`)
       if (name.includes('.')) out.push(`${key}: ${name} has a dot, which breaks the screenshot file name`)
+      // fails: false skips the error state, so it holds only for a route that calls no server.
+      const calls = Object.keys(state.rpc).length + Object.keys(state.auth ?? {}).length
+      if (entry.fails === false && calls > 0) out.push(`${key}: ${name} has a fake server reply, so the route needs an error state, not fails: false`)
     }
     const needs = [...(entry.fails === false ? [] : ['error']), 'filled', ...(entry.loads === false ? [] : ['loading']), ...(entry.list ? ['empty'] : [])]
     for (const kind of needs) if (!shown.has(kind)) out.push(`${key} has no ${kind} state`)
     return out
   })
-  expect(problems).toEqual([])
+}
+
+test('F31: each entry opens its route and shows error and filled, loading if it loads, and empty for a list', () => {
+  expect(coverageProblems(all)).toEqual([])
+})
+
+test('F31: fails: false fails the check for a route with a fake server reply', () => {
+  const calls: States = {
+    home: { hash: '#/', list: false, loads: false, fails: false, states: { filled: { rpc: { get_status: { body: [] } }, ready: 'Stage 1 of 4' } } },
+  }
+  expect(coverageProblems(calls)).toEqual(['home: filled has a fake server reply, so the route needs an error state, not fails: false'])
 })
 
 /** Every string in the fixtures, with the key that holds it. */
