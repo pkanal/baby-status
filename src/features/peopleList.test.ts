@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Person } from '@/data/api'
-import { cardName, isLastParent, keepNew, onlyYou, removeTexts, roleLabel, toCards } from './peopleList'
+import { cardName, isLastParent, onlyYou, removeTexts, roleLabel, toCards } from './peopleList'
 
 const now = Date.parse('2026-12-01T10:00:00Z')
 
@@ -12,7 +12,6 @@ const person = (fields: Partial<Person>): Person => ({
   joinedAt: '2026-12-01T09:40:00Z',
   addedBy: '',
   you: false,
-  isNew: false,
   ...fields,
 })
 
@@ -38,21 +37,13 @@ describe('onlyYou', () => {
   })
 })
 
-describe('keepNew', () => {
-  it('keeps the "New" marks of the list before a reload', () => {
-    const before = [person({ id: 'a', isNew: true }), person({ id: 'b' })]
-    const after = [person({ id: 'c' }), person({ id: 'a' }), person({ id: 'b' })]
-    expect(keepNew(before, after).map((p) => p.isNew)).toEqual([false, true, false])
-  })
-})
-
 describe('toCards', () => {
   it('gives each card its name, role, email and join line, in order', () => {
-    const b = person({ id: 'b', isNew: true })
+    const b = person({ id: 'b' })
     const a = person({ id: 'a', role: 'parent', you: true })
     expect(toCards([b, a], now)).toEqual([
-      { person: b, name: 'Sam Sample', removeName: 'Remove Sam Sample', isNew: true, role: 'Guest', email: 'sam@example.com', joined: 'Joined 20 min ago', locked: false },
-      { person: a, name: 'Sam Sample (you)', removeName: 'Remove Sam Sample', isNew: false, role: 'Parent', email: 'sam@example.com', joined: 'Set up the page 20 min ago', locked: true },
+      { person: b, name: 'Sam Sample', removeName: 'Remove Sam Sample', role: 'Guest', email: 'sam@example.com', joined: 'Joined 20 min ago', locked: false },
+      { person: a, name: 'Sam Sample (you)', removeName: 'Remove Sam Sample', role: 'Parent', email: 'sam@example.com', joined: 'Set up the page 20 min ago', locked: true },
     ])
   })
 })

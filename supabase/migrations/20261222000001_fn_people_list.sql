@@ -3,9 +3,7 @@
 
 -- Every person on the list who is not removed, newest first: people who have not joined yet,
 -- then the newest join. joined_at is an ISO time in UTC. Empty strings stand for no name, no adder
--- and not joined yet, so each column has one type.
--- `is_new` marks people who joined after the caller last opened the list. On the first open it
--- counts from the caller's own join. Then it sets the caller's people_seen_at to now.
+-- and not joined yet, so each column has one type. It only reads. The "new" mark comes later.
 create or replace function public.list_people()
 returns table (
   id uuid,
@@ -14,16 +12,15 @@ returns table (
   role text,
   joined_at text,
   added_by text,
-  is_you boolean,
-  is_new boolean
+  is_you boolean
 )
 language plpgsql
+stable
 security definer
 set search_path = ''
 as $$
 declare
   me public.people := private.require_role('helper');
-  seen timestamptz := coalesce(me.people_seen_at, me.joined_at);
 begin
   return query
   select
@@ -33,14 +30,11 @@ begin
     p.role,
     coalesce(to_char(p.joined_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), ''),
     coalesce(adder.name, ''),
-    p.id = me.id,
-    p.id <> me.id and p.joined_at is not null and (seen is null or p.joined_at > seen)
+    p.id = me.id
   from public.people p
   left join public.people adder on adder.id = p.added_by
   where p.removed_at is null
   order by p.joined_at desc nulls first, p.email;
-
-  update public.people set people_seen_at = now() where people.id = me.id;
 end;
 $$;
 

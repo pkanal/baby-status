@@ -143,7 +143,7 @@ isOneToOne: false
                            },
 "list_people":
 { Args: Record<PropertyKey, never>; Returns: {
-              "added_by": string,"email": string,"id": string,"is_new": boolean,"is_you": boolean,"joined_at": string,"name": string,"role": string
+              "added_by": string,"email": string,"id": string,"is_you": boolean,"joined_at": string,"name": string,"role": string
             }[]
                            },
 "next_stage":

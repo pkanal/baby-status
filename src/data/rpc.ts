@@ -66,7 +66,6 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       joined_at: 'string',
       added_by: 'string',
       is_you: 'boolean',
-      is_new: 'boolean',
     }),
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',

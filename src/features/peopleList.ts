@@ -17,15 +17,6 @@ export function onlyYou(people: readonly Person[]): boolean {
   return people.every((person) => person.you)
 }
 
-/**
- * The list after a reload. A reload marks the list as seen, so it has no "New" marks. The people
- * who were new before stay new until the next visit.
- */
-export function keepNew(before: readonly Person[], after: Person[]): Person[] {
-  const wasNew = new Set(before.filter((person) => person.isNew).map((person) => person.id))
-  return after.map((person) => (wasNew.has(person.id) ? { ...person, isNew: true } : person))
-}
-
 /** True when this person is the only parent who joined. No one can remove them. */
 export function isLastParent(person: Person, people: readonly Person[]): boolean {
   const joined = people.filter((p) => p.role === 'parent' && p.joinedAt !== '')
@@ -33,7 +24,7 @@ export function isLastParent(person: Person, people: readonly Person[]): boolean
 }
 
 /** What one `PersonCard` shows. `locked` is for the last parent, whose "Remove" is off. */
-export type Card = { person: Person; name: string; removeName: string; isNew: boolean; role: string; email: string; joined: string; locked: boolean }
+export type Card = { person: Person; name: string; removeName: string; role: string; email: string; joined: string; locked: boolean }
 
 /** The cards for the list, in the list's order. `now` is in ms. */
 export function toCards(people: readonly Person[], now: number): Card[] {
@@ -41,7 +32,6 @@ export function toCards(people: readonly Person[], now: number): Card[] {
     person,
     name: cardName(person),
     removeName: removeTexts(person).button,
-    isNew: person.isNew,
     role: roleLabel(person.role),
     email: person.email,
     joined: joinLine(person, now),

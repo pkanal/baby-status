@@ -87,12 +87,7 @@ export function People() {
           <PersonCard
             key={card.person.id}
             name={card.name}
-            tags={
-              <>
-                {card.isNew && <Tag variant="strong">New</Tag>}
-                <Tag>{card.role}</Tag>
-              </>
-            }
+            tags={<Tag>{card.role}</Tag>}
             email={card.email}
             joined={card.joined}
             actions={

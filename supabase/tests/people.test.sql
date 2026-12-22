@@ -1,8 +1,8 @@
 -- Rules of add_person: it stores a lowercase email with added_by, refuses a removed email and a
 -- duplicate, and only a parent can add a parent. An added parent who joins gets the role parent
 -- and the name they typed.
--- Rules of list_people: it lists everyone not removed, pre-approvals first, marks the caller and
--- people who joined since the caller last looked, then sets people_seen_at. Rules of remove_person:
+-- Rules of list_people: it lists everyone not removed, pre-approvals first, and marks the caller.
+-- Rules of remove_person:
 -- one removed event, the removed person loses access and cannot join again, a helper removes only
 -- guests, and the last joined parent stays. generic_roles.test.sql covers removed callers and guests.
 begin;
@@ -68,10 +68,10 @@ select results_eq($$ select role, first_join, you from public.join(null, ' Sam S
   $$ values ('parent', true, 'Sam Sample') $$, 'an added parent who joins gets the role parent and the name they typed');
 reset role;
 
--- list_people. Robin last looked 1 day ago. Sam the guest joined after that, Sam the helper before.
+-- list_people, newest join first.
 insert into public.people (id, email, name, role, added_by) values
   ('00000000-0000-4000-8000-0000000000d6', 'casey@example.com', null, 'parent', '00000000-0000-4000-8000-0000000000d1');
-update public.people set joined_at = now() - interval '3 days', people_seen_at = now() - interval '1 day' where email = 'parent@example.com';
+update public.people set joined_at = now() - interval '3 days' where email = 'parent@example.com';
 update public.people set joined_at = now() - interval '2 days' where email = 'helper@example.com';
 update public.people set joined_at = now() - interval '2 hours' where email = 'guest@example.com';
 update public.people set joined_at = now() - interval '1 hour' where email = 'riley@example.com';
@@ -80,19 +80,16 @@ select set_config('test.riley', (select id::text from public.people where email 
 set local role authenticated;
 select pg_temp.sign_in(1);
 select results_eq(
-  $$ select email, name, role, added_by, is_you, is_new from public.list_people() $$,
+  $$ select email, name, role, added_by, is_you from public.list_people() $$,
   $$ values
-    ('casey@example.com', '', 'parent', 'Robin Example', false, false),
-    ('riley@example.com', 'Sam Sample', 'parent', 'Robin Example', false, true),
-    ('guest@example.com', 'Sam Sample', 'guest', '', false, true),
-    ('helper@example.com', 'Sam Sample', 'helper', '', false, false),
-    ('parent@example.com', 'Robin Example', 'parent', '', true, false) $$,
-  'list_people: pre-approvals first, then newest join, no removed people, the caller and the new marks'
+    ('casey@example.com', '', 'parent', 'Robin Example', false),
+    ('riley@example.com', 'Sam Sample', 'parent', 'Robin Example', false),
+    ('guest@example.com', 'Sam Sample', 'guest', '', false),
+    ('helper@example.com', 'Sam Sample', 'helper', '', false),
+    ('parent@example.com', 'Robin Example', 'parent', '', true) $$,
+  'list_people: pre-approvals first, then newest join, no removed people, and the caller'
 );
-select is((select count(*) from public.list_people() where is_new), 0::bigint, 'a second look has no new marks');
 reset role;
-select ok((select people_seen_at > now() - interval '1 minute' from public.people where email = 'parent@example.com'),
-  'list_people sets the caller''s people_seen_at');
 
 set local role authenticated;
 select pg_temp.sign_in(2);

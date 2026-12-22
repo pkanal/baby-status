@@ -3,7 +3,6 @@ import { getShareLink, getStatus, listPeople, removePerson, type Person } from '
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { canMoveStage } from './moveStage'
-import { keepNew } from './peopleList'
 
 /** `loadedAt` is when the list came, in ms, for the join lines. */
 type PeopleData = { pageName: string; you: string; secret: string; people: Person[]; loadedAt: number }
@@ -38,10 +37,10 @@ export function usePeople() {
     load()
   }, [load])
 
-  /** Loads the list again, for example after "Add a parent". The "New" marks stay. Rejects on a failure. */
+  /** Loads the list again, for example after "Add a parent". Rejects on a failure. */
   const reloadList = useCallback(async () => {
     const people = await listPeople()
-    setData((old) => (old === null ? old : { ...old, people: keepNew(old.people, people), loadedAt: Date.now() }))
+    setData((old) => (old === null ? old : { ...old, people, loadedAt: Date.now() }))
   }, [])
 
   /** Removes a person, and takes their card off the list. Resolves to an error text, or null when it worked. */

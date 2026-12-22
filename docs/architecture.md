@@ -268,7 +268,7 @@ Functions:
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
 | `hide_note(note_id)`, `show_note(note_id)` | Admin | Hides a note, or shows it again |
 | `export_notes()` | Admin | Returns all notes, hidden ones included. The page turns them into a download. |
-| `list_people()` | Admin | Returns each member and pre-approval with name, email, role, join time and who added them, pre-approvals first, then newest join. A null join time shows as "Not joined yet". People who joined after the caller's `people_seen_at` get a "new" mark. On the caller's first look, it counts from the caller's own join. Then it sets the caller's `people_seen_at` to now. The banner counts the marks. |
+| `list_people()` | Admin | Returns each member and pre-approval with name, email, role, join time and who added them, pre-approvals first, then newest join. A null join time shows as "Not joined yet". It only reads. The "new" mark and its `people_seen_at` update come later. |
 | `list_removed()` | Admin | Returns each removed or restored person with their `people_events` history: removed by whom and when, restored by whom and when |
 | `add_person(name, email, role)` | Admin, within the role rules | Pre-approves an email with a role. `name` is optional. Only a parent can add a parent. Refuses a removed email. |
 | `set_role(person_id, role)` | Admin, within the role rules | Changes a person's role. A helper can only change Guest to Helper. Only a parent can demote a helper or a parent. Refuses to demote the last parent. |

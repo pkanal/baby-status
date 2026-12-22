@@ -16,7 +16,7 @@ const [filled, hang, offline] = ['filled', 'hang', 'offline'] as const
 export function peopleStates(now: Date) {
   const { done204, savedSession } = authFixtures(now)
   const { labor, minutesAgo } = statusFixtures(now)
-  const row = (id: number, name: string, role: string, joinedMinutesAgo: number, isNew = false) => ({
+  const row = (id: number, name: string, role: string, joinedMinutesAgo: number) => ({
     id: `00000000-0000-4000-8000-0000000000${String(id).padStart(2, '0')}`,
     name,
     email: `${name.split(' ').at(-1)?.toLowerCase() ?? 'person'}@example.com`,
@@ -24,12 +24,11 @@ export function peopleStates(now: Date) {
     joined_at: minutesAgo(joinedMinutesAgo),
     added_by: name === sam ? robin : sam,
     is_you: name === sam,
-    is_new: isNew,
   })
   const you = row(1, sam, 'parent', 14 * 24 * 60)
   const others = [
-    row(2, parks, 'guest', 20, true),
-    row(3, max, 'guest', 120, true),
+    row(2, parks, 'guest', 20),
+    row(3, max, 'guest', 120),
     row(4, aunt, 'guest', 25 * 60),
     row(5, robin, 'parent', 3 * 24 * 60),
   ]

@@ -124,10 +124,9 @@ export type Person = {
   joinedAt: string
   addedBy: string
   you: boolean
-  isNew: boolean
 }
 
-/** Everyone on the list who is not removed, newest first. It also marks the list as seen. */
+/** Everyone on the list who is not removed, newest first. */
 export async function listPeople(): Promise<Person[]> {
   const rows = await rpc('list_people')
   return rows.map((row) => ({
@@ -138,7 +137,6 @@ export async function listPeople(): Promise<Person[]> {
     joinedAt: row.joined_at,
     addedBy: row.added_by,
     you: row.is_you,
-    isNew: row.is_new,
   }))
 }
 
