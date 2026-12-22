@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { checkEmail, checkStatus, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
+import { checkEmail, checkStatus, closePage, getStatus, moveStage, setupOpen, type Status } from '@/data/api'
 import { accessToken, endSession, sessionEmail } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
@@ -163,6 +163,19 @@ export function useStatus() {
     [load, fail, note],
   )
 
+  /** Closes the page, then calls get_status() once (F25). It shares the move's pending and error. */
+  const close = useCallback(() => {
+    setMoving(true)
+    setMoveError(null)
+    const reload = () => load(true).catch(fail)
+    closePage()
+      .then(reload, (err: unknown) => {
+        setMoveError(errorText(codeOf(err)))
+        return reload()
+      })
+      .finally(() => setMoving(false))
+  }, [load, fail])
+
   const { data, error, removed, toSetup, signedOut, update, moved } = state
   return {
     data,
@@ -174,7 +187,6 @@ export function useStatus() {
     update,
     updated: data === null ? '' : timeAgo(data.changedAt, now),
     ago: data === null ? '' : ago(data.changedAt, now),
-    /** "Baby Bean arrived on Jun 3 at 4:12 AM.", or empty before the last stage. */
     arrived: data === null ? '' : arrivedLine(data.pageName, data.arrivedAt),
     retry,
     note,
@@ -183,5 +195,6 @@ export function useStatus() {
     moving,
     moveError,
     moved,
+    close,
   }
 }

@@ -70,7 +70,7 @@ export function Status() {
         by={parent && data.changedBy !== '' ? data.changedBy : undefined}
         celebrate={celebrate}
       />
-      {!parent && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
+      {(!parent || last) && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
       <StageList stages={data.stages} current={data.current} />
       {parent && (
         <Suspense fallback={null}>
