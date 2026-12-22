@@ -84,7 +84,7 @@ type_of() {
   case "$1" in
     docs/*|README.md|CLAUDE.md|LICENSE|.gitignore|.env.example|src/data/database.types.ts) echo either ;;
     src/screens/*|src/features/*|src/app/routes.ts|src/data/api.ts|src/data/errors.ts|src/data/errors.test.ts) echo feature ;;
-    supabase/migrations/*_fn_*.sql|supabase/tests/function_roles.sql|supabase/seed.sql|e2e/states.ts|e2e/fixtures/*) echo feature ;;
+    supabase/migrations/*_fn_*.sql|supabase/tests/function_roles.sql|supabase/seed.sql|e2e/states.ts|e2e/fixtures/*|e2e/flows/*.spec.ts) echo feature ;;
     supabase/tests/locked_tables.test.sql|supabase/tests/generic_roles.test.sql) echo tooling ;;
     supabase/tests/*) echo feature ;;
     *) echo tooling ;;

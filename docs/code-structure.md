@@ -58,7 +58,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker
 │   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
-│   ├── sw.ts                      service worker: precache the app shell. Push handlers go here later.
+│   ├── sw.ts                      service worker: precache every built file. Push handlers go here later.
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
@@ -247,9 +247,9 @@ Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The p
 
 | Type | Paths |
 |---|---|
-| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, `e2e/*.spec.ts`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
-| `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/` |
-| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and `e2e/*.spec.ts`. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
+| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, top-level `e2e/*.spec.ts` only. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
+| `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/`, `e2e/flows/*.spec.ts` |
+| either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and top-level `e2e/*.spec.ts` only. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
 
 Why these lines:
 
@@ -277,7 +277,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 The owner wants build, tests and page load to be fast.
 
-1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint.
+1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint. Babel as a dependency of a build plugin is OK, but our code never runs through it.
 2. **Test layers.** Most tests are Vitest unit tests on plain functions, with no network, no database and the `node` environment. pgTAP covers the SQL rules. Playwright covers the run-time rules, on the built site, with fake RPC replies and no network.
 3. **Local Postgres.** CI and local runs use `supabase db start`, which starts only the Postgres container, with Supabase's roles and `auth` schema. It is faster than `supabase start`, which starts about 10 services. Plain Postgres needs extra setup for the `auth` schema and the `anon` and `authenticated` roles, so it is not faster in total. The bootstrap ticket checks that `auth.uid()` works under `supabase db start`. If it does not, CI uses `supabase start` with every service except the database turned off (`-x`).
 4. **CI.** One workflow, `pr.yml`, with parallel jobs. Path filters skip jobs that a PR cannot affect. `actions/setup-node` caches npm. `concurrency` with `cancel-in-progress: true` stops older runs on the same branch. `docs/checks.md` lists the jobs.

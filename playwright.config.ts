@@ -27,6 +27,8 @@ export default defineConfig({
     trace: 'off',
     screenshot: 'off',
     video: 'off',
+    // page.route() misses calls that pass through a service worker, so a test that checks the worker turns it on with test.use().
+    serviceWorkers: 'block',
   },
   projects: [
     { name: 'light', use: { colorScheme: 'light' } },
