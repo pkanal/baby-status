@@ -42,7 +42,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── page-checks.ts             the page measures that screens.spec.ts uses: sizes, focus, requests
 │   ├── route-coverage.test.ts     Vitest: every route has states, fixture names come from names.ts
 │   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
-│   └── flows.spec.ts              refresh timer, writes, join secret, cache, requests
+│   └── flows/                     one flow test file per area: sign-in, toast, status, stage, join
 ├── public/
 │   ├── icons/                     icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
 │   ├── fonts/                     lexend-latin-wght.woff2 and its OFL license
@@ -58,7 +58,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker
 │   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
-│   ├── sw.ts                      service worker: precache the app shell. Push handlers go here later.
+│   ├── sw.ts                      service worker: precache every built file. Push handlers go here later.
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
@@ -277,7 +277,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 The owner wants build, tests and page load to be fast.
 
-1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint.
+1. **Tools.** Vite builds. Vitest runs the unit tests and shares `vite.config.ts`. `tsc --noEmit` checks types with TypeScript 7, the native compiler. oxlint lints, because it is a Rust linter that runs in well under a second here, and the mockups already use it. ast-grep checks code patterns, also in under a second. No Jest, no Babel, no ESLint. Babel as a dependency of a build plugin is OK, but our code never runs through it.
 2. **Test layers.** Most tests are Vitest unit tests on plain functions, with no network, no database and the `node` environment. pgTAP covers the SQL rules. Playwright covers the run-time rules, on the built site, with fake RPC replies and no network.
 3. **Local Postgres.** CI and local runs use `supabase db start`, which starts only the Postgres container, with Supabase's roles and `auth` schema. It is faster than `supabase start`, which starts about 10 services. Plain Postgres needs extra setup for the `auth` schema and the `anon` and `authenticated` roles, so it is not faster in total. The bootstrap ticket checks that `auth.uid()` works under `supabase db start`. If it does not, CI uses `supabase start` with every service except the database turned off (`-x`).
 4. **CI.** One workflow, `pr.yml`, with parallel jobs. Path filters skip jobs that a PR cannot affect. `actions/setup-node` caches npm. `concurrency` with `cancel-in-progress: true` stops older runs on the same branch. `docs/checks.md` lists the jobs.
