@@ -27,7 +27,7 @@ test('F31: each entry opens its route and shows error and filled, loading if it 
       if (kind === 'filled' && (state.ready ?? '') === '') out.push(`${key}: ${name} is filled, so it needs ready text`)
       if (name.includes('.')) out.push(`${key}: ${name} has a dot, which breaks the screenshot file name`)
     }
-    const needs = ['error', 'filled', ...(entry.loads === false ? [] : ['loading']), ...(entry.list ? ['empty'] : [])]
+    const needs = [...(entry.fails === false ? [] : ['error']), 'filled', ...(entry.loads === false ? [] : ['loading']), ...(entry.list ? ['empty'] : [])]
     for (const kind of needs) if (!shown.has(kind)) out.push(`${key} has no ${kind} state`)
     return out
   })

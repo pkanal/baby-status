@@ -54,6 +54,8 @@ export type RouteStates = {
   list: boolean
   /** False when the route calls the server only after a person acts. Then it has no loading state. Default true. */
   loads?: boolean
+  /** False when the route never calls the server, for example a page of steps. Then it has no error state. Default true. */
+  fails?: boolean
   /** Each state by name. The name is in the screenshot file name: <route>.<state>.<theme>.png. */
   states: Record<string, ScreenState>
 }
