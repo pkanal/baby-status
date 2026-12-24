@@ -1,6 +1,7 @@
 import { fixedTime, type ScreenState, type Step, type States } from './harness'
 import { authFixtures } from './fixtures/auth'
 import { joinStates } from './fixtures/join'
+import { peopleStates } from './fixtures/people'
 import { fixtureNames } from './fixtures/names'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 
@@ -194,4 +195,5 @@ export const states = {
     },
   },
   ...joinStates(fixedTime),
+  ...peopleStates(fixedTime),
 } satisfies States

@@ -9,16 +9,24 @@ type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never
 type RowOf<N extends RpcName> = Functions[N]['Returns'] extends (infer R)[] ? R : never
 type Kind = 'string' | 'number' | 'boolean' | 'strings'
 
-/** True when the body is a list of exactly one row, and each field of the row has its kind. */
-function oneRow<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[] {
-  if (!Array.isArray(body) || body.length !== 1) return false
-  const row: unknown = body[0]
+/** True when the row is an object, and each field of the row has its kind. */
+function hasKinds(row: unknown, kinds: Record<string, Kind>): boolean {
   if (typeof row !== 'object' || row === null) return false
   return Object.entries<Kind>(kinds).every(([field, kind]) => {
     const value: unknown = Reflect.get(row, field)
     if (kind === 'strings') return Array.isArray(value) && value.every((v) => typeof v === 'string')
     return typeof value === kind
   })
+}
+
+/** True when the body is a list of exactly one row, and each field of the row has its kind. */
+function oneRow<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[] {
+  return Array.isArray(body) && body.length === 1 && hasKinds(body[0], kinds)
+}
+
+/** True when the body is a list of rows, maybe empty, and each field of each row has its kind. */
+function allRows<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[] {
+  return Array.isArray(body) && body.every((row: unknown) => hasKinds(row, kinds))
 }
 
 /**
@@ -52,9 +60,20 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       closed: 'boolean',
     }),
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
+  list_people: (body) =>
+    allRows<RowOf<'list_people'>>(body, {
+      id: 'string',
+      name: 'string',
+      email: 'string',
+      role: 'string',
+      joined_at: 'string',
+      added_by: 'string',
+      is_you: 'boolean',
+    }),
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
   previous_stage: (body) => body === undefined,
+  remove_person: (body) => body === undefined,
   save_settings: (body) => body === undefined,
   save_stages: (body) => body === undefined,
   setup_open: (body) => typeof body === 'boolean',
