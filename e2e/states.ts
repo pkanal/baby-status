@@ -37,11 +37,14 @@ const claimed: ScreenState['rpc'] = {
   add_person: done204,
 }
 
-const { minutesAgo, notesAt, waiting, labor, hospital } = statusFixtures(fixedTime)
+const { minutesAgo, notesAt, waiting, labor, hospital, born, closed } = statusFixtures(fixedTime)
 
 /** A parent at "Labor started", as in mockup 07. */
 const parentRpc: ScreenState['rpc'] = { get_status: { body: [asParent(labor)] } }
 const toNext: Step[] = [{ click: 'Next stage: At the hospital' }]
+
+/** A parent at the last stage, as in mockup 70. The parent sees the note there. */
+const parentBornRpc: ScreenState['rpc'] = { get_status: { body: [{ ...born, role: 'parent' }] } }
 
 /** Every route in src/app/routes.ts with its states and fake replies (F31). */
 export const states = {
@@ -93,6 +96,23 @@ export const states = {
         shows: 'filled',
         ready: 'Everyone now sees: At the hospital',
       },
+      'last-stage': { rpc: { get_status: { body: [born] } }, storage: savedSession, shows: 'filled', ready: 'Baby Bean arrived on' },
+      'parent-last-stage': {
+        rpc: parentBornRpc,
+        storage: savedSession,
+        shows: 'filled',
+        ready: 'This is the last stage. Guests see the news now.',
+        // "Close the page" is also a part of "Yes, close the page", so the F37 check uses "Back".
+        dialog: 'Back to: At the hospital',
+      },
+      'confirm-close': {
+        rpc: parentBornRpc,
+        storage: savedSession,
+        steps: [{ click: 'Close the page' }],
+        shows: 'filled',
+        ready: 'Yes, close the page',
+      },
+      closed: { rpc: { get_status: { body: [{ ...closed, role: 'parent' }] } }, storage: savedSession, shows: 'filled', ready: 'This page is closed' },
       'signed-out': { rpc: { setup_open: { body: false } }, shows: 'filled', ready: 'Type the email you joined with.' },
       // A session with no row on the list, for example after a quit on the name step: it ends.
       'no-row': {

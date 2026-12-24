@@ -3,6 +3,7 @@ import { getShareLink, getStatus, listPeople, removePerson, type Person } from '
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { canMoveStage } from './moveStage'
+import { useNewLink } from './useNewLink'
 
 /** `loadedAt` is when the list came, in ms, for the join lines. */
 type PeopleData = { pageName: string; you: string; secret: string; people: Person[]; loadedAt: number }
@@ -13,12 +14,13 @@ function codeOf(err: unknown): string {
 
 /**
  * People: the page name and the caller's name for the admin menu, the shared link and the list.
- * A person who does not get the admin menu goes home (`home`).
+ * A person who does not get the admin menu goes home (`home`). `newLink` runs "Make a new link".
  */
 export function usePeople() {
   const [data, setData] = useState<PeopleData | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [home, setHome] = useState(false)
+  const newLink = useNewLink()
 
   const load = useCallback(() => {
     getStatus()
@@ -54,5 +56,5 @@ export function usePeople() {
     return null
   }, [])
 
-  return { data, loading: data === null && error === null, error, home, retry, reloadList, remove }
+  return { data, loading: data === null && error === null, error, home, retry, reloadList, remove, newLink }
 }

@@ -125,6 +125,9 @@ isOneToOne: false
 "claim_setup":
 { Args: { "name": string }; Returns: string
                            },
+"close_page":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "finish_setup":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -133,7 +136,7 @@ isOneToOne: false
                            },
 "get_status":
 { Args: Record<PropertyKey, never>; Returns: {
-              "change_id": number,"changed_at": string,"changed_by": string,"current_index": number,"due_date": string,"note": string,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
+              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
             }[]
                            },
 "join":
@@ -145,6 +148,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "added_by": string,"email": string,"id": string,"is_you": boolean,"joined_at": string,"name": string,"role": string
             }[]
+                           },
+"make_new_link":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "next_stage":
 { Args: { "note"?: string }; Returns: undefined

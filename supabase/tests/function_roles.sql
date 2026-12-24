@@ -17,5 +17,7 @@ insert into function_roles (fn, min_role) values
   ('previous_stage(text)', 'helper'),
   ('get_share_link()', 'helper'),
   ('add_person(text,text,text)', 'helper'),
+  ('close_page()', 'helper'),
   ('list_people()', 'helper'),
-  ('remove_person(uuid)', 'helper');
+  ('remove_person(uuid)', 'helper'),
+  ('make_new_link()', 'helper');

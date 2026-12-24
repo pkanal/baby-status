@@ -15,6 +15,8 @@ const status: Status = {
   changedBy: 'Robin Example',
   you: 'Sam Sample',
   role: 'guest',
+  arrivedAt: '',
+  closed: false,
 }
 
 function memory(): Store & { items: Map<string, string> } {
@@ -57,6 +59,10 @@ describe('saved status', () => {
     store.setItem(savedKey, JSON.stringify({ ...status, stages: [1] }))
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, JSON.stringify({ ...status, stage: null }))
+    expect(loadSaved(store)).toBeNull()
+    // A status saved before "End the page" has no closed flag, so the page loads a new one.
+    const { closed: _closed, ...old } = status
+    store.setItem(savedKey, JSON.stringify(old))
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, 'null')
     expect(loadSaved(store)).toBeNull()

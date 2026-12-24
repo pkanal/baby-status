@@ -25,6 +25,10 @@ describe('errorText', () => {
     expect(errorText('duplicate_email')).toBe('This email is already on the list.')
   })
 
+  it('gives the closed page text', () => {
+    expect(errorText('closed')).toBe('This page is closed. Nothing can change now.')
+  })
+
   it('gives the no_access text', () => {
     expect(errorText('no_access')).toBe('You no longer have access.')
   })

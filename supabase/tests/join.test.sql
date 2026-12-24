@@ -1,7 +1,8 @@
 -- Rules of the join functions: check_email finds a removed email, join refuses a wrong secret,
 -- a removed email and a stranger before setup is done, keeps a pre-approved role and a set name,
--- and get_share_link refuses a guest. generic_roles.test.sql covers removed callers of
--- get_share_link.
+-- and get_share_link refuses a guest. After make_new_link, the old secret raises bad_link, the new
+-- one adds a guest, a member who joined before still sees the status, and a guest cannot make a
+-- link. generic_roles.test.sql covers removed callers of get_share_link and make_new_link.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = extensions, public;
@@ -18,13 +19,15 @@ insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000042', 'stranger@example.com'),
   ('00000000-0000-4000-8000-000000000043', 'helper@example.com'),
   ('00000000-0000-4000-8000-000000000044', 'removed@example.com'),
-  ('00000000-0000-4000-8000-000000000045', 'named@example.com');
+  ('00000000-0000-4000-8000-000000000045', 'named@example.com'),
+  ('00000000-0000-4000-8000-000000000046', 'late@example.com');
 
 create function pg_temp.sign_in(n int) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object(
     'sub', '00000000-0000-4000-8000-00000000004' || n,
     'email', case n when 1 then 'parent@example.com' when 2 then 'Stranger@example.com'
-      when 3 then 'helper@example.com' when 4 then 'removed@example.com' when 5 then 'named@example.com' end,
+      when 3 then 'helper@example.com' when 4 then 'removed@example.com' when 5 then 'named@example.com'
+      when 6 then 'late@example.com' end,
     'role', 'authenticated')::text, true);
 $$;
 grant execute on function pg_temp.sign_in(int) to authenticated;
@@ -89,10 +92,39 @@ reset role;
 select is((select email from public.people where user_id = '00000000-0000-4000-8000-000000000042'),
   'stranger@example.com', 'a guest is stored with a lowercase email');
 
+-- make_new_link. The stranger joined above as a guest with the old secret.
+insert into public.stages (position, label) values (1, 'Waiting'), (2, 'Baby is here!');
+insert into public.status_changes (stage_id, label, changed_by)
+select s.id, s.label, '00000000-0000-4000-8000-0000000000b1' from public.stages s where s.position = 1;
+
+set local role authenticated;
+select pg_temp.sign_in(2);
+select throws_ok($$ select public.make_new_link() $$, 'P0001', 'no_access', 'a guest cannot make a new link');
+select pg_temp.sign_in(1);
+select set_config('test.new_secret', public.make_new_link(), true);
+reset role;
+select ok(current_setting('test.new_secret') <> 'right-secret' and length(current_setting('test.new_secret')) = 43,
+  'make_new_link returns a new 32-byte secret');
+select is((select join_secret from public.page), current_setting('test.new_secret'), 'make_new_link stores the new secret');
+
+set local role authenticated;
+select is(public.get_share_link(), current_setting('test.new_secret'), 'get_share_link gives the new secret');
+select pg_temp.sign_in(6);
+select throws_ok($$ select * from public.join('right-secret', 'Sam Sample') $$, 'P0001', 'bad_link',
+  'the old secret stops working');
+select results_eq($$ select role, first_join from public.join(current_setting('test.new_secret'), 'Sam Sample') $$,
+  $$ values ('guest', true) $$, 'the new secret adds a guest');
+select pg_temp.sign_in(2);
+select is((select role from public.get_status()), 'guest', 'a guest who joined with the old link still sees the status');
+select results_eq($$ select role, first_join from public.join(null, null) $$, $$ values ('guest', false) $$,
+  'a guest who joined with the old link can sign in again');
+reset role;
+
 update public.page set closed_at = now();
 set local role authenticated;
 select pg_temp.sign_in(1);
-select throws_ok($$ select * from public.join(null, null) $$, 'P0001', 'no_access', 'a closed page refuses everyone');
+select results_eq($$ select role, first_join from public.join(null, null) $$, $$ values ('parent', false) $$,
+  'a closed page still lets in a member on the list');
 reset role;
 
 select * from finish();

@@ -62,6 +62,7 @@ export function joinStates(now: Date) {
         },
         'bad-link': { rpc: { join: raises('bad_link') }, storage: savedSession, shows: filled, ready: 'This link does not work' },
         'not-ready': { rpc: { join: raises('not_ready') }, storage: savedSession, shows: filled, ready: 'This page is not ready yet' },
+        closed: { rpc: { join: raises('closed') }, storage: savedSession, shows: filled, ready: 'Nobody new can join this page.' },
         removed: { rpc: { check_email: { body: 'removed' } }, steps: toCode, shows: filled, ready: 'This email cannot join' },
       },
     },

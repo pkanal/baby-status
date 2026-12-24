@@ -13,6 +13,7 @@ const messages = {
   bad_link: 'This link does not work. Please ask the parents for the current link.',
   not_ready: 'This page is not ready yet. Please try again later.',
   duplicate_email: 'This email is already on the list.',
+  closed: 'This page is closed. Nothing can change now.',
   last_parent: 'This is the only parent. No one can remove them.',
   // The page shows the name step for this code, so it has no text.
   name_needed: '',

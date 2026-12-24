@@ -19,6 +19,8 @@ export function statusFixtures(now: Date) {
     changed_by: fixtureNames[0],
     you: fixtureNames[1],
     role: 'guest',
+    arrived_at: '',
+    closed: false,
   }
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
@@ -26,7 +28,21 @@ export function statusFixtures(now: Date) {
   /** The move after that, to "At the hospital", with no note. */
   const hospital = { ...labor, change_id: 3, current_index: 2, stage: 'At the hospital', note: '' }
 
-  return { minutesAgo, notesAt, waiting, labor, hospital }
+  /** The last stage, "Baby is here!", 10 minutes ago, with a note, as in mockup 03. */
+  const born = {
+    ...hospital,
+    change_id: 4,
+    current_index: 3,
+    stage: 'Baby is here!',
+    note: 'Everyone is healthy and sleepy. Thank you for all the love!',
+    changed_at: minutesAgo(10),
+    arrived_at: minutesAgo(10),
+  }
+
+  /** The same page after a parent closed it, 3 days later, as in mockup 26. */
+  const closed = { ...born, changed_at: minutesAgo(3 * 24 * 60), arrived_at: minutesAgo(3 * 24 * 60), closed: true }
+
+  return { minutesAgo, notesAt, waiting, labor, hospital, born, closed }
 }
 
 type StatusRow = ReturnType<typeof statusFixtures>['waiting']
@@ -46,6 +62,8 @@ export function saved(row: StatusRow): Record<string, string> {
     changedBy: row.changed_by,
     you: row.you,
     role: row.role,
+    arrivedAt: row.arrived_at,
+    closed: row.closed,
   }
   return { 'baby-status-status': JSON.stringify(status) }
 }

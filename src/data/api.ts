@@ -31,7 +31,10 @@ export function finishSetup(): Promise<string> {
 /** The small refresh check: the newest change id, when notes last changed, and the closed flag. */
 export type StatusCheck = { changeId: number; notesChangedAt: string; closed: boolean }
 
-/** The full status. Empty strings stand for no due date, no note and no name. `current` counts from 0. */
+/**
+ * The full status. Empty strings stand for no due date, no note and no name. `current` counts
+ * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it.
+ */
 export type Status = {
   changeId: number
   notesChangedAt: string
@@ -45,6 +48,8 @@ export type Status = {
   changedBy: string
   you: string
   role: string
+  arrivedAt: string
+  closed: boolean
 }
 
 /** The small refresh call, every 30 seconds while the tab is visible (F24). */
@@ -71,6 +76,8 @@ export async function getStatus(): Promise<Status> {
     changedBy: row.changed_by,
     you: row.you,
     role: row.role,
+    arrivedAt: row.arrived_at,
+    closed: row.closed,
   }
 }
 
@@ -81,6 +88,11 @@ export async function getStatus(): Promise<Status> {
 export async function moveStage(move: 'next' | 'back', note: string): Promise<void> {
   const args = note.trim() === '' ? {} : { note }
   await (move === 'next' ? rpc('next_stage', args) : rpc('previous_stage', args))
+}
+
+/** Closes the page. Nobody new can join and nothing changes after that. A second close changes nothing. */
+export async function closePage(): Promise<void> {
+  await rpc('close_page')
 }
 
 /** 'removed' when the email belongs to a removed person, otherwise 'ok'. Open to anyone, with no sign-in. */
@@ -105,6 +117,11 @@ export async function join(secret: string | null, name: string | null): Promise<
 /** The current shared link secret, for admins. */
 export function getShareLink(): Promise<string> {
   return rpc('get_share_link')
+}
+
+/** Replaces the shared link secret and returns the new one. The old link stops working. */
+export function makeNewLink(): Promise<string> {
+  return rpc('make_new_link')
 }
 
 /**

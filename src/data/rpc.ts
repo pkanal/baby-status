@@ -39,6 +39,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
   check_status: (body) =>
     oneRow<RowOf<'check_status'>>(body, { change_id: 'number', notes_changed_at: 'string', closed: 'boolean' }),
   claim_setup: (body) => typeof body === 'string',
+  close_page: (body) => body === undefined,
   finish_setup: (body) => typeof body === 'string',
   get_share_link: (body) => typeof body === 'string',
   get_status: (body) =>
@@ -55,6 +56,8 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       changed_by: 'string',
       you: 'string',
       role: 'string',
+      arrived_at: 'string',
+      closed: 'boolean',
     }),
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
   list_people: (body) =>
@@ -67,6 +70,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       added_by: 'string',
       is_you: 'boolean',
     }),
+  make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
   previous_stage: (body) => body === undefined,
