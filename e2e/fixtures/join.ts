@@ -1,6 +1,6 @@
 import { authFixtures } from './auth'
 import { fixtureNames } from './names'
-import { asParent, statusFixtures } from './status'
+import { statusFixtures } from './status'
 
 /** A made-up shared link secret. */
 export const testSecret = 'Qm7xFakeSecretForScreenshots0123456789abcde'
@@ -29,10 +29,10 @@ const setUp = { setup_open: { body: false } }
 // Literal kinds, so e2e/states.ts can check these states against its types.
 const [filled, error, hang, offline] = ['filled', 'error', 'hang', 'offline'] as const
 
-/** The join, sign-in and People routes with their states and fake replies (F31). `now` is the fixed clock. */
+/** The join and sign-in routes with their states and fake replies (F31). `now` is the fixed clock. */
 export function joinStates(now: Date) {
   const { anHourLater, codeFailed, codeSent, savedSession, signedIn } = authFixtures(now)
-  const { labor, waiting } = statusFixtures(now)
+  const { waiting } = statusFixtures(now)
   return {
     join: {
       hash: `#/join/${testSecret}`,
@@ -93,27 +93,6 @@ export function joinStates(now: Date) {
           ready: 'You are not on this page yet',
         },
         removed: { rpc: { ...setUp, check_email: { body: 'removed' } }, steps: toCode, shows: filled, ready: 'This email cannot join' },
-      },
-    },
-    people: {
-      hash: '#/people',
-      list: false,
-      states: {
-        loading: { rpc: { get_status: hang }, storage: savedSession },
-        error: { rpc: { get_status: offline }, storage: savedSession },
-        filled: {
-          rpc: { get_status: { body: [asParent(labor)] }, get_share_link: { body: testSecret } },
-          storage: savedSession,
-          ready: 'Shared link',
-          dialog: 'Add a parent',
-        },
-        add: {
-          rpc: { get_status: { body: [asParent(labor)] }, get_share_link: { body: testSecret } },
-          storage: savedSession,
-          steps: [{ click: 'Add a parent' }, { fill: 'Email', value: 'casey@example.com' }],
-          shows: filled,
-          ready: 'When they sign in with this email',
-        },
       },
     },
   }
