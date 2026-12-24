@@ -21,6 +21,7 @@ import {
   Text,
 } from '@/ui'
 import { AddParentDialog } from './shared/AddParentDialog'
+import { NewLinkDialogs } from './shared/NewLinkDialogs'
 
 function copied(ok: boolean) {
   if (ok) notify('Link copied')
@@ -29,7 +30,7 @@ function copied(ok: boolean) {
 
 /** #/people the admin menu, the shared link, "Add a parent" and the list of people. */
 export function People() {
-  const { data, loading, error, home, retry, reloadList, remove } = usePeople()
+  const { data, loading, error, home, retry, reloadList, remove, newLink } = usePeople()
   const [adding, setAdding] = useState(false)
   // The person in the remove confirm. It stays set while the confirm closes, so its text stays.
   const [removing, setRemoving] = useState<Card['person'] | null>(null)
@@ -70,10 +71,15 @@ export function People() {
     <Page top={<AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.people.href} />}>
       <CopyLink
         label="Shared link"
-        url={joinLink(data.secret)}
+        url={joinLink(newLink.top(data.secret))}
         hint="One link for everyone. Each person signs in with their email."
         hintPlace="top"
         onCopied={copied}
+        second={
+          <Button variant="neutral" onClick={newLink.ask}>
+            Make a new link
+          </Button>
+        }
       />
       <Row align="between">
         <Heading level="section">{`People (${data.people.length})`}</Heading>
@@ -117,6 +123,7 @@ export function People() {
         onCancel={() => setConfirming(false)}
       />
       <AddParentDialog open={adding} onClose={() => setAdding(false)} onAdded={reload} />
+      <NewLinkDialogs newLink={newLink} onCopied={copied} />
     </Page>
   )
 }
