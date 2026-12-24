@@ -260,9 +260,9 @@ Functions:
 | `setup_open()` | Anyone, no sign-in | If no parent exists, returns true |
 | `check_email(email)` | Anyone, no sign-in | If the email belongs to a removed person, returns "removed". Otherwise returns "ok". The page calls it before it sends a code. |
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
-| `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone. |
+| `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
-| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 notes, and the caller's name and role |
+| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 notes, and the caller's name and role. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
 | `list_notes(before_id)` | Member | Returns 50 notes older than `before_id`, newest first. Guests get visible notes only. Admins also get hidden notes, marked as hidden. |
 | `post_note(body)` | Member | Saves a note. Refuses more than 10 an hour from one person, and more than 500 characters. |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
@@ -279,7 +279,7 @@ Functions:
 | `save_settings(name, due_date)` | Admin | Saves the page name and due date. Used by setup and settings. |
 | `save_stages(stages)` | Admin | Saves the ordered stage list. Refuses to remove the current stage. |
 | `finish_setup()` | Parent | Needs a page name and at least 2 stages. Sets `setup_done_at`, adds the first `status_changes` row at stage 1, and returns the first shared link. |
-| `close_page()` | Admin | Sets `closed_at`. All member functions then return "closed". |
+| `close_page()` | Admin | Sets `closed_at`. A second close changes nothing. After close, `get_status()` and `check_status()` still work, so everyone keeps the last status. `join` refuses everyone who is not on the list with "closed". Every write function raises "closed", through `private.require_open()`. |
 | `log_event(name, fields)` | Internal only. The browser cannot call it. | The telemetry spot. Does nothing until a Honeycomb key is in Vault. See "Telemetry hooks". |
 
 The secret sits after the `#` in the shared link, for example `/#/join/<secret>`. Browsers do not send that part to GitHub.

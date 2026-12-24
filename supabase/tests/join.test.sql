@@ -123,7 +123,8 @@ reset role;
 update public.page set closed_at = now();
 set local role authenticated;
 select pg_temp.sign_in(1);
-select throws_ok($$ select * from public.join(null, null) $$, 'P0001', 'no_access', 'a closed page refuses everyone');
+select results_eq($$ select role, first_join from public.join(null, null) $$, $$ values ('parent', false) $$,
+  'a closed page still lets in a member on the list');
 reset role;
 
 select * from finish();

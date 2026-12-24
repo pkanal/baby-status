@@ -2,7 +2,7 @@ import type { JoinStop } from '@/features/joinFlow'
 import { Notice, Page } from '@/ui'
 
 /** The text of each screen that ends a join. `{email}` is the person's email. */
-const notices: Record<JoinStop, { emoji: string; title: string; text: string; note: string }> = {
+const notices: Record<JoinStop, { emoji: string; title: string; text: string; note?: string }> = {
   not_on_list: {
     emoji: '🔒',
     title: 'You are not on this page yet',
@@ -26,6 +26,12 @@ const notices: Record<JoinStop, { emoji: string; title: string; text: string; no
     title: 'This email cannot join',
     text: 'An admin removed {email} from this page.',
     note: 'If you think this is a mistake, ask the parents.',
+  },
+  // No page name, because the person is not a member.
+  closed: {
+    emoji: '🔒',
+    title: 'This page is closed',
+    text: 'Nobody new can join this page.',
   },
 }
 

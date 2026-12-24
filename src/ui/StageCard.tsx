@@ -14,6 +14,10 @@ const content = cva('flex flex-col gap-4', {
   variants: { look: { current: '', celebrate: 'items-center text-center' } },
 })
 
+const meta = cva('flex flex-wrap items-center gap-2', {
+  variants: { look: { current: '', celebrate: 'justify-center' } },
+})
+
 type StageCardProps = {
   /** The page name, for the top line "{pageName} news". */
   pageName: string
@@ -37,7 +41,7 @@ export function StageCard({ pageName, stage, updated, by, celebrate }: StageCard
         )}
         <Heading level="display">{stage}</Heading>
         {celebrate !== undefined && <p className="text-xl">{celebrate.line}</p>}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className={meta({ look })}>
           <Tag>{updated}</Tag>
           {by !== undefined && <span className="text-base">by {by}</span>}
         </div>

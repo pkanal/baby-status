@@ -15,6 +15,8 @@ const status: Status = {
   changedBy: 'Robin Example',
   you: 'Sam Sample',
   role: 'guest',
+  arrivedAt: '',
+  closed: false,
 }
 const check = { changeId: 4, notesChangedAt: status.notesChangedAt, closed: false }
 
@@ -28,9 +30,13 @@ describe('needsFull', () => {
     expect(needsFull(status, { ...check, notesChangedAt: '2030-01-01T11:00:00Z' })).toBe(true)
   })
 
+  it('loads it when the page closed', () => {
+    expect(needsFull(status, { ...check, closed: true })).toBe(true)
+  })
+
   it('loads nothing more when the check shows no change', () => {
     expect(needsFull(status, check)).toBe(false)
-    expect(needsFull(status, { ...check, closed: true })).toBe(false)
+    expect(needsFull({ ...status, closed: true }, { ...check, closed: true })).toBe(false)
   })
 })
 
