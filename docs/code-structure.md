@@ -85,6 +85,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── useSetup.ts            setup steps and finish_setup
 │   │   ├── usePeople.ts           list_people, remove_person, get_share_link
 │   │   ├── useAddParent.ts        add_person with the parent role, for setup step 3 and People
+│   │   ├── newLink.ts             the steps of "Make a new link", with newLink.test.ts
+│   │   ├── useNewLink.ts          make_new_link, for usePeople
 │   │   └── useAction.ts           runs one write: pending flag and error
 │   ├── data/
 │   │   ├── auth.ts                @supabase/auth-js client: send code, verify code, session, sign out
@@ -197,7 +199,8 @@ supabase/migrations/
   <timestamp>_private.sql        private.current_person(), private.require_role(), private.log_event()
   <timestamp>_fn_tables.sql      page, people, people_events, stages, status_changes. RLS on, no grants.
   <timestamp>_fn_setup.sql       setup_open, claim_setup, save_settings, save_stages, finish_setup
-  <timestamp>_fn_access.sql      ping, check_email, join, get_share_link, make_new_link
+  <timestamp>_fn_access.sql      ping, check_email, join, get_share_link
+  <timestamp>_fn_link.sql        make_new_link
   <timestamp>_fn_status.sql      check_status, get_status, next_stage, previous_stage
   <timestamp>_fn_people.sql      add_person
   <timestamp>_fn_people_list.sql list_people, remove_person

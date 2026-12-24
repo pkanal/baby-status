@@ -146,6 +146,9 @@ isOneToOne: false
               "added_by": string,"email": string,"id": string,"is_you": boolean,"joined_at": string,"name": string,"role": string
             }[]
                            },
+"make_new_link":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "next_stage":
 { Args: { "note"?: string }; Returns: undefined
                            },

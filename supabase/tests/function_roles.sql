@@ -18,4 +18,5 @@ insert into function_roles (fn, min_role) values
   ('get_share_link()', 'helper'),
   ('add_person(text,text,text)', 'helper'),
   ('list_people()', 'helper'),
-  ('remove_person(uuid)', 'helper');
+  ('remove_person(uuid)', 'helper'),
+  ('make_new_link()', 'helper');
