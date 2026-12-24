@@ -1,6 +1,7 @@
 import { authFixtures } from './auth'
 import { testSecret } from './join'
 import { fixtureNames } from './names'
+import { newLinkStates } from './newLink'
 import { asParent, statusFixtures } from './status'
 
 const [robin, sam, , max, aunt, parks] = fixtureNames
@@ -65,6 +66,7 @@ export function peopleStates(now: Date) {
           shows: filled,
           ready: 'When they sign in with this email',
         },
+        ...newLinkStates(all, savedSession),
       },
     },
   }
