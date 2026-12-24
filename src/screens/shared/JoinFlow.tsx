@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { routes } from '@/app/routes'
 import { useJoin } from '@/features/useJoin'
-import { Button, Callout, Emoji, ErrorBox, Field, Heading, Loading, Page, Panel, Text } from '@/ui'
+import { Button, Callout, Emoji, ErrorBox, Field, Heading, Loading, notify, Page, Panel, Text, TextLink } from '@/ui'
 import { JoinStopNotice } from './JoinStops'
 import { SignInSteps } from './SignInSteps'
 
@@ -12,8 +12,13 @@ type JoinFlowProps = {
   title: string
   subtitle: string
   note: ReactNode
+  /** Above the email step's title, and under the code step's form. */
+  top?: ReactNode
+  codeNote?: ReactNode
   /** The code step's submit button. */
   submitLabel: string
+  /** In the iPhone app: after a sign-in by a person on the list, a "Welcome back" toast. */
+  welcomeBack?: boolean
 }
 
 function go(href: string) {
@@ -21,16 +26,25 @@ function go(href: string) {
 }
 
 /** Join with the shared link, or sign in again: email, code, the name if needed, then the status. */
-export function JoinFlow({ secret, title, subtitle, note, submitLabel }: JoinFlowProps) {
+export function JoinFlow({ secret, title, subtitle, note, top, codeNote, submitLabel, welcomeBack = false }: JoinFlowProps) {
   const join = useJoin(secret)
-  const { step } = join
+  const { step, joined } = join
+  // True after the code step. A session that was already there gets no toast.
+  const [signedIn, setSignedIn] = useState(false)
+  const onSignedIn = () => {
+    setSignedIn(true)
+    join.signedIn()
+  }
 
   useEffect(() => {
+    if (step === 'home' && welcomeBack && signedIn && joined !== null) {
+      notify(`Welcome back, ${joined.you}`, 'success', 'You are signed in on this app now. Same person, no new account.')
+    }
     if (step === 'home') go(routes.home.href)
     else if (step === 'setup') go(routes.setup.href)
     // F42: after a join, the address holds no secret. The welcome stays on this route.
     else if ((step === 'welcome' || step === 'welcome-parent') && secret !== null) go(routes.join.href)
-  }, [step, secret])
+  }, [step, secret, welcomeBack, signedIn, joined])
 
   switch (step) {
     case 'loading':
@@ -48,7 +62,9 @@ export function JoinFlow({ secret, title, subtitle, note, submitLabel }: JoinFlo
         </Page>
       )
     case 'signin':
-      return <SignInSteps kind="join" title={title} subtitle={subtitle} note={note} submitLabel={submitLabel} onSignedIn={join.signedIn} />
+      return (
+        <SignInSteps kind="join" title={title} subtitle={subtitle} note={note} top={top} codeNote={codeNote} submitLabel={submitLabel} onSignedIn={onSignedIn} />
+      )
     case 'name':
       return <NameStep email={join.email} pending={join.pending} error={join.nameError} onJoin={join.submitName} />
     case 'welcome':
@@ -84,7 +100,7 @@ function NameStep({ email, pending, error, onJoin }: NameStepProps) {
   )
 }
 
-/** The guest welcome after a first join. "PWA install and push-ready" adds "Show me how". */
+/** The guest welcome after a first join. "Show me how" opens the home screen steps. */
 function Welcome({ you, pageName }: { you: string; pageName: string }) {
   return (
     <Page variant="center">
@@ -92,7 +108,10 @@ function Welcome({ you, pageName }: { you: string; pageName: string }) {
         <Emoji size="lg">👋</Emoji>
         <Heading level="page">Hi {you}, you are in!</Heading>
         <Text variant="lead">This page shows the latest news about {pageName}. Check it any time, no need to text.</Text>
-        <Callout title="Tip">Add this page to your home screen so it is one tap away. On iPhone, you sign in once more in the app.</Callout>
+        <Callout title="Tip">
+          Add this page to your home screen so it is one tap away. On iPhone, you sign in once more in the app.
+          <TextLink href={routes.install.href}>Show me how</TextLink>
+        </Callout>
         <Button onClick={() => go(routes.home.href)}>See the status</Button>
       </Panel>
     </Page>
