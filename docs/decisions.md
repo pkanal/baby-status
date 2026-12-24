@@ -22,3 +22,4 @@ Sections named in a line are in [architecture.md](architecture.md).
 16. 2026-12-17. Babel as a dependency of a build plugin is OK, for example `vite-plugin-pwa` through `workbox-build`. Our code never runs through it.
 17. 2026-12-22. The guests' service worker saves the Setup and People files (5.6 kB gzip) in the background. So a parent's old saved copy never misses a file after 2 deploys.
 18. 2026-12-22. Flow tests live in `e2e/flows/`, one file per area. A new or edited file there is a `feature` path (P5), so a feature PR adds its own flow tests.
+20. 2026-12-22. A route that calls no server function, for example the install help screen, has no error state. It sets `fails: false` in `e2e/states.ts`, and the coverage test fails if one of its states has a fake server reply.
