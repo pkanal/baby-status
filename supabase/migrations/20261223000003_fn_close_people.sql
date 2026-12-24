@@ -1,5 +1,6 @@
--- End the page, part 3: remove_person, as in _fn_people_list.sql, with the closed check. After
--- close, nobody is removed. 20261223000001_fn_close.sql has private.require_open().
+-- End the page, part 3: remove_person, as in _fn_people_list.sql, and make_new_link, as in
+-- _fn_link.sql, with the closed check. After close, nobody is removed and the link stays.
+-- 20261223000001_fn_close.sql has private.require_open().
 
 create or replace function public.remove_person(person_id uuid)
 returns void
@@ -39,3 +40,25 @@ $$;
 
 revoke execute on function public.remove_person(uuid) from public, anon;
 grant execute on function public.remove_person(uuid) to authenticated;
+
+create or replace function public.make_new_link()
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me public.people := private.require_role('helper');
+  -- 32 random bytes as base64url, the same form as finish_setup, so the secret fits in a link.
+  secret text := rtrim(translate(encode(extensions.gen_random_bytes(32), 'base64'), '+/', '-_'), '=');
+begin
+  perform private.require_open();
+  update public.page p
+  set join_secret = secret, link_made_at = now()
+  where p.id = 1;
+  return secret;
+end;
+$$;
+
+revoke execute on function public.make_new_link() from public, anon;
+grant execute on function public.make_new_link() to authenticated;

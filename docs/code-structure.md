@@ -207,7 +207,7 @@ supabase/migrations/
   <timestamp>_fn_people_list.sql list_people, remove_person
   <timestamp>_fn_close.sql       private.require_open, close_page, get_status with arrived_at and closed
   <timestamp>_fn_close_writes.sql the setup, people and join functions with the closed check
-  <timestamp>_fn_close_people.sql remove_person with the closed check
+  <timestamp>_fn_close_people.sql remove_person and make_new_link with the closed check
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below)
   generic_roles.test.sql         calls every listed function as a removed person and each lower role

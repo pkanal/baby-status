@@ -1,9 +1,9 @@
 -- Rules of close_page and the closed page: a guest cannot close it. get_status gives arrived_at,
 -- the time of the move to the last stage, and an empty string before it. After close_page,
 -- get_status and check_status give the last status with closed = true, a second close changes
--- nothing, and the write functions raise closed, remove_person too. join still lets in a joined
--- member and a pre-approved person. A new email with the right secret raises closed, and a
--- removed email raises removed.
+-- nothing, and the write functions raise closed, remove_person and make_new_link too. join still
+-- lets in a joined member and a pre-approved person. A new email with the right secret raises
+-- closed, and a removed email raises removed.
 -- generic_roles.test.sql covers removed callers and people not on the list.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -94,6 +94,7 @@ select throws_ok($$ select public.save_settings('New name') $$, 'P0001', 'closed
 select throws_ok($$ select public.save_stages(array['A', 'B']) $$, 'P0001', 'closed', 'after close, save_stages raises closed');
 select throws_ok($$ select public.remove_person('00000000-0000-4000-8000-0000000000e2') $$, 'P0001', 'closed',
   'after close, remove_person raises closed');
+select throws_ok($$ select public.make_new_link() $$, 'P0001', 'closed', 'after close, make_new_link raises closed');
 select is((select stage from public.get_status()), 'Baby is here!', 'after close, no stage moves');
 
 select pg_temp.sign_in(3);
@@ -112,6 +113,7 @@ reset role;
 select is((select count(*) from public.people where email = 'stranger@example.com'), 0::bigint, 'after close, nobody new joins');
 select is((select count(*) from public.people where email = 'new@example.com'), 0::bigint, 'after close, nobody new is added');
 select ok((select removed_at is null from public.people where email = 'guest@example.com'), 'after close, the person stays');
+select is((select join_secret from public.page), 'right-secret', 'after close, the old link secret stays the same');
 select is((select count(*) from public.people_events), 0::bigint, 'after close, a refused remove writes no event');
 
 select * from finish();
