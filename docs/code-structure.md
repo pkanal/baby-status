@@ -169,6 +169,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Panel | People (only you) |
 | `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Panel | Status, People |
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
+| `Tabs` | Filter tabs under a visible `label`, for example "All (120)" and "Hidden (2)". The current tab has a check mark, so color is not alone. Each tab is 44 px tall. Load it with its screen through `lazy()`, because only admins see it (F46). | Tabs, Emoji | Notes (admin), with notes |
 | `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
@@ -179,7 +180,7 @@ Mockup styles that no v1 part covers yet. Add each part with the feature that ne
 - Role picker tabs: a `RoleTabs` part, with helpers and roles.
 - The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
 
-Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
+Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, dialog, toast, skeleton. Notes add tabs. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
 
 ## The data module
 
@@ -272,7 +273,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 | Feature | What it adds | What v1 already has |
 |---|---|---|
 | Notes | `notes` table and `fn_notes` migration. `get_status` gains the newest 3 notes. `useNotes`, and a `NotesLog` screen. | `NoteForm`, `List` and `ListRow`, `Empty`, `page.notes_changed_at` in the refresh rule |
-| Helpers and roles | `set_role`. A `RoleTabs` part on the Tabs base file. | `private.require_role()` already ranks parent, helper and guest |
+| Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
 | Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |
 | Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
