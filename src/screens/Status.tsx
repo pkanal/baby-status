@@ -3,18 +3,19 @@ import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { AdminNav, Callout, Emoji, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
+import { NotesBlock } from './shared/NotesBlock'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
 // chunk in its budget (F46).
 const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ default: m.ParentView })))
 
 /**
- * #/ the stage for every member. Parents also get the note field and the "Next
+ * #/ the stage and the newest notes for every member. Parents also get the note field and the "Next
  * stage" and "Back" buttons. After close, everyone sees the last status with "This page is
  * closed". On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, signedOut, update, updated, arrived, retry, ...moves } = useStatus()
+  const { data, loading, error, removed, toSetup, signedOut, update, updated, arrived, now, reload, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
@@ -86,6 +87,7 @@ export function Status() {
           <ParentView data={data} {...moves} />
         </Suspense>
       )}
+      <NotesBlock notes={data.notes} count={data.noteCount} you={data.you} closed={data.closed} now={now} reload={reload} />
       <TextLink href={routes.install.href}>Add to home screen</TextLink>
     </Page>
   )

@@ -71,6 +71,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── SignIn.tsx             #/signin a person on the list signs in again
 │   │   ├── People.tsx             #/people list, add a parent, remove, copy link (lazy)
 │   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
+│   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
 │   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
 │   │   └── setup/                 #/setup (lazy): Setup.tsx, PageStep, StagesStep, ParentsStep, DoneStep
 │   ├── features/
@@ -152,7 +153,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line. Over `max`, the counter is bold and uses `--danger`. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Label, Textarea | Status (note with the next stage), NoteForm |
-| `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status, with notes |
+| `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status |
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
@@ -160,7 +161,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
 | `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
-| `List`, `ListRow` | Bordered list and one row with a label, a tag and an action | Tag | People, ParentsStep, StagesStep |
+| `List`, `ListRow` | Bordered list and one row with a label, a tag, detail and an action. `variant`: `row`, `note` (the action next to the label, the detail below at full width). | Tag | People, ParentsStep, StagesStep, Status (notes) |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
@@ -275,7 +276,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 | Feature | What it adds | What v1 already has |
 |---|---|---|
-| Notes | `notes` table and `fn_notes` migration. `get_status` gains the newest 3 notes. `useNotes`, and a `NotesLog` screen. | `NoteForm`, `List` and `ListRow`, `Empty`, `page.notes_changed_at` in the refresh rule |
+| Notes | `list_notes` and a `NotesLog` screen. | `notes` table, `post_note`, the newest 3 notes in `get_status`, `useNotes`, `NotesBlock`, `noteTime` |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
 | Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |

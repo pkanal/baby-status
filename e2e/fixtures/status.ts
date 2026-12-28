@@ -51,10 +51,11 @@ export function statusFixtures(now: Date) {
   /** The same page after a parent closed it, 3 days later, as in mockup 26. */
   const closed = { ...born, changed_at: minutesAgo(3 * 24 * 60), arrived_at: minutesAgo(3 * 24 * 60), closed: true }
 
-  return { minutesAgo, notesAt, waiting, labor, hospital, born, closed }
+  return { minutesAgo, notesAt, notes, waiting, labor, hospital, born, closed }
 }
 
-type StatusRow = ReturnType<typeof statusFixtures>['waiting']
+/** Any fixture name can be the reader. */
+type StatusRow = Omit<ReturnType<typeof statusFixtures>['waiting'], 'you'> & { you: string }
 
 /** A status this browser saved on an earlier visit, under the key in src/features/savedStatus.ts. */
 export function saved(row: StatusRow): Record<string, string> {

@@ -24,3 +24,4 @@ Sections named in a line are in [architecture.md](architecture.md).
 18. 2026-12-22. Flow tests live in `e2e/flows/`, one file per area. A new or edited file there is a `feature` path (P5), so a feature PR adds its own flow tests.
 19. 2026-12-22. A closed page locks out nobody on the list for good. A joined member on a new phone and a pre-approved person can still sign in. People not on the list and removed people cannot join. See `join` in "How the server part works".
 20. 2026-12-22. A route that calls no server function, for example the install help screen, has no error state. It sets `fails: false` in `e2e/states.ts`, and the coverage test fails if one of its states has a fake server reply.
+21. 2026-12-28. Notes: the note form sits under the newest 3 notes on the status page. A closed page is read-only, so it shows the notes and no note form.
