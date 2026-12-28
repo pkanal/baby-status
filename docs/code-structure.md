@@ -81,6 +81,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── savedStatus.ts         last known status in local storage, with savedStatus.test.ts
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
 │   │   ├── arrivedAt.ts           "Baby Bean arrived on Jun 3 at 4:12 AM." with Intl, with arrivedAt.test.ts
+│   │   ├── useNotes.ts            post_note, for the note form on the status page
+│   │   ├── noteTime.ts            "Yesterday 9:40 PM" on a note, with noteTime.test.ts
 │   │   ├── joinLine.ts            "Joined 2 hours ago" on a People card, with joinLine.test.ts
 │   │   ├── peopleList.ts          People cards, the last parent, the remove texts, with peopleList.test.ts
 │   │   ├── useSetup.ts            setup steps and finish_setup

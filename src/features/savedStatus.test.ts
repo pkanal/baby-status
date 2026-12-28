@@ -17,6 +17,8 @@ const status: Status = {
   role: 'guest',
   arrivedAt: '',
   closed: false,
+  notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z' }],
+  noteCount: 1,
 }
 
 function memory(): Store & { items: Map<string, string> } {
@@ -63,6 +65,14 @@ describe('saved status', () => {
     // A status saved before "End the page" has no closed flag, so the page loads a new one.
     const { closed: _closed, ...old } = status
     store.setItem(savedKey, JSON.stringify(old))
+    expect(loadSaved(store)).toBeNull()
+    // A status saved before notes has no list of notes, so the page loads a new one.
+    const { notes: _notes, ...noNotes } = status
+    store.setItem(savedKey, JSON.stringify(noNotes))
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, JSON.stringify({ ...status, notes: [{ id: 7 }] }))
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, JSON.stringify({ ...status, notes: [null] }))
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, 'null')
     expect(loadSaved(store)).toBeNull()

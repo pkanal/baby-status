@@ -5,7 +5,33 @@ export type Database = {
   
   "public": {
           Tables: {
-            "page": {
+            "notes": {
+                  Row: {
+                    "body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": number,"person_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"person_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"person_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notes_hidden_by_fkey"
+      columns: ["hidden_by"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notes_person_id_fkey"
+      columns: ["person_id"]
+isOneToOne: false
+      referencedRelation: "people"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"page": {
                   Row: {
                     "closed_at": string | null,"due_date": string | null,"id": number,"join_secret": string | null,"link_made_at": string | null,"name": string | null,"notes_changed_at": string,"setup_done_at": string | null
                   }
@@ -136,7 +162,7 @@ isOneToOne: false
                            },
 "get_status":
 { Args: Record<PropertyKey, never>; Returns: {
-              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
+              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
             }[]
                            },
 "join":
@@ -157,6 +183,9 @@ isOneToOne: false
                            },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"post_note":
+{ Args: { "body": string }; Returns: undefined
                            },
 "previous_stage":
 { Args: { "note"?: string }; Returns: undefined
