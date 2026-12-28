@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { adminMenu, routes } from '@/app/routes'
-import { canMoveStage, isAdmin, moveTarget } from '@/features/moveStage'
+import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { AdminNav, Callout, Emoji, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
 import { NotesBlock } from './shared/NotesBlock'
@@ -91,7 +91,7 @@ export function Status() {
         notes={data.notes}
         count={data.noteCount}
         you={data.you}
-        admin={isAdmin(data.role)}
+        parentView={parent}
         closed={data.closed}
         now={now}
         reload={reload}

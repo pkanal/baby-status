@@ -10,8 +10,8 @@ type NotesBlockProps = {
   count: number
   /** The name that a new note shows. */
   you: string
-  /** Parents and helpers read the notes here, and get no form. */
-  admin: boolean
+  /** True for a person who gets `ParentView`. They read the notes here, and get no form. */
+  parentView: boolean
   closed: boolean
   /** The time of the last refresh, in ms, for "1 hour ago". */
   now: number
@@ -20,10 +20,11 @@ type NotesBlockProps = {
 }
 
 /**
- * "Notes from everyone" on the status page: the newest 3 notes, then a guest's form for a new one.
+ * "Notes from everyone" on the status page: the newest 3 notes, then the form for a new one.
+ * The parent view has its own text box, so it shows no form.
  * A closed page is read-only, so it shows a line in place of the form.
  */
-export function NotesBlock({ notes, count, you, admin, closed, now, reload }: NotesBlockProps) {
+export function NotesBlock({ notes, count, you, parentView, closed, now, reload }: NotesBlockProps) {
   const { text, setText, post, posting, error, posted } = useNotes(reload)
   const box = useRef<HTMLTextAreaElement>(null)
 
@@ -52,9 +53,9 @@ export function NotesBlock({ notes, count, you, admin, closed, now, reload }: No
           ))}
         </List>
       )}
-      {notes.length === 0 && !closed && <Empty text={admin ? 'No notes yet.' : 'No notes yet. Be the first to write one!'} />}
+      {notes.length === 0 && !closed && <Empty text={parentView ? 'No notes yet.' : 'No notes yet. Be the first to write one!'} />}
       {closed && <Text>The page is closed, so nobody can post new notes.</Text>}
-      {!closed && !admin && (
+      {!closed && !parentView && (
         <NoteForm
           ref={box}
           value={text}

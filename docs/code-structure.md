@@ -71,7 +71,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── SignIn.tsx             #/signin a person on the list signs in again
 │   │   ├── People.tsx             #/people list, add a parent, remove, copy link (lazy)
 │   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
-│   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the guests' note form, used by Status
+│   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
 │   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
 │   │   └── setup/                 #/setup (lazy): Setup.tsx, PageStep, StagesStep, ParentsStep, DoneStep
 │   ├── features/
@@ -153,7 +153,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line. Over `max`, the counter is bold and uses `--danger`. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Label, Textarea | Status (note with the next stage), NoteForm |
-| `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status (guests) |
+| `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status (not in the parent view) |
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |

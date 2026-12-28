@@ -26,7 +26,7 @@ Terms used in this doc:
 | Access | One shared link. A person opens it, signs in with their email, and types their name. | $0 |
 | Status | An ordered list of stages. One "Next stage" button, one "Back" button, and an optional short note. | $0 |
 | Freshness | The open page checks about every 30 seconds with a small call. When something changed, it loads the full status. A hidden tab does not check. See "Refresh rule". | $0 |
-| Notes | Members write notes, and every member sees them. The status page shows the newest 3. Guests get the note form there. Parents and helpers do not. A full log shows 50 a page. | $0 |
+| Notes | Members write notes, and every member sees them. The status page shows the newest 3. The note form is there too, but not in the parent view. A full log shows 50 a page. | $0 |
 | PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
 | Telemetry | A `track()` module and a server hook, both off until a Honeycomb key is set. | $0 |
 | Photos | Later. | $0 |
