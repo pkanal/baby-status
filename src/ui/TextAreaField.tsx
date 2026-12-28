@@ -17,11 +17,13 @@ type TextAreaFieldProps = {
   /** Shows a counter, for example "12 / 200 characters". */
   max?: number
   error?: string
+  /** A red border on the text box, for a problem that an `ErrorBox` explains. An `error` sets it too. */
+  invalid?: boolean
   disabled?: boolean
 }
 
 /** A label, an optional hint, a text box for a few lines, an optional counter and an error line. */
-export function TextAreaField({ label, value, onChange, hint, placeholder, autoComplete, maxLength, max, error, disabled }: TextAreaFieldProps) {
+export function TextAreaField({ label, value, onChange, hint, placeholder, autoComplete, maxLength, max, error, invalid, disabled }: TextAreaFieldProps) {
   const id = useId()
   const countId = `${id}-count`
   const over = max !== undefined && value.length > max
@@ -35,12 +37,12 @@ export function TextAreaField({ label, value, onChange, hint, placeholder, autoC
         autoComplete={autoComplete}
         maxLength={maxLength}
         disabled={disabled}
-        aria-invalid={error !== undefined || over ? true : undefined}
+        aria-invalid={error !== undefined || invalid === true || over ? true : undefined}
         aria-describedby={describedBy(id, { hint, error, extra: max !== undefined ? [countId] : [] })}
         className="min-h-24 text-lg"
       />
       {max !== undefined && (
-        <p id={countId} className={over ? 'text-base font-heading' : 'text-base'}>
+        <p id={countId} className={over ? 'text-base font-heading text-danger' : 'text-base'}>
           {value.length} / {max} characters{over ? ', too long' : ''}
         </p>
       )}
