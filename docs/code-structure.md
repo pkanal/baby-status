@@ -149,7 +149,8 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
-| `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line | Label, Textarea | Status (note with the next stage) |
+| `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line. Over `max`, the counter is bold and uses `--danger`. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Label, Textarea | Status (note with the next stage), NoteForm |
+| `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status, with notes |
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
@@ -168,6 +169,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Panel | People (only you) |
 | `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Panel | Status, People |
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
+| `Tabs` | Filter tabs under a visible `label`, for example "All (120)" and "Hidden (2)". The current tab has a check mark, so color is not alone. Each tab is 44 px tall. Load it with its screen through `lazy()`, because only admins see it (F46). | Tabs, Emoji | Notes (admin), with notes |
 | `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
@@ -175,11 +177,10 @@ Mockup styles that no v1 part covers yet. Add each part with the feature that ne
 
 - Laptop two-column status (mockup 27): a `wide` variant on `Page`, with notes.
 - The "N new since you last looked" banner: a `Banner` part, with the people "new" mark.
-- The note form with a character counter: a `NoteForm` part, with notes.
 - Role picker tabs: a `RoleTabs` part, with helpers and roles.
 - The mockups use `red-600`, `bg-black` and `text-white` for errors. v1 uses the `--danger` tokens in `ErrorBox` and `Field` instead.
 
-Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, dialog, toast, skeleton. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
+Base files for v1: button, card, input, textarea, label, input-otp, badge, progress, alert, alert-dialog, dialog, toast, skeleton. Notes add tabs. Add a base file with the neobrutalism CLI only. The CLI files import `lucide-react` icons: change each one to an emoji (F49). A change to a base file needs a reason in the PR.
 
 ## The data module
 
@@ -271,8 +272,8 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 | Feature | What it adds | What v1 already has |
 |---|---|---|
-| Notes | `notes` table and `fn_notes` migration. `get_status` gains the newest 3 notes. `useNotes`, a `NotesLog` screen and a `NoteForm` part. | `List` and `ListRow`, `Empty`, `page.notes_changed_at` in the refresh rule |
-| Helpers and roles | `set_role`. A `RoleTabs` part on the Tabs base file. | `private.require_role()` already ranks parent, helper and guest |
+| Notes | `notes` table and `fn_notes` migration. `get_status` gains the newest 3 notes. `useNotes`, and a `NotesLog` screen. | `NoteForm`, `List` and `ListRow`, `Empty`, `page.notes_changed_at` in the refresh rule |
+| Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
 | Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |
 | Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
