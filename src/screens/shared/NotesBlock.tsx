@@ -10,6 +10,8 @@ type NotesBlockProps = {
   count: number
   /** The name that a new note shows. */
   you: string
+  /** Parents and helpers read the notes here, and get no form. */
+  admin: boolean
   closed: boolean
   /** The time of the last refresh, in ms, for "1 hour ago". */
   now: number
@@ -18,10 +20,10 @@ type NotesBlockProps = {
 }
 
 /**
- * "Notes from everyone" on the status page: the newest 3 notes, then the form for a new one.
+ * "Notes from everyone" on the status page: the newest 3 notes, then a guest's form for a new one.
  * A closed page is read-only, so it shows a line in place of the form.
  */
-export function NotesBlock({ notes, count, you, closed, now, reload }: NotesBlockProps) {
+export function NotesBlock({ notes, count, you, admin, closed, now, reload }: NotesBlockProps) {
   const { text, setText, post, posting, error, posted } = useNotes(reload)
   const box = useRef<HTMLTextAreaElement>(null)
 
@@ -50,10 +52,9 @@ export function NotesBlock({ notes, count, you, closed, now, reload }: NotesBloc
           ))}
         </List>
       )}
-      {notes.length === 0 && !closed && <Empty text="No notes yet. Be the first to write one!" />}
-      {closed ? (
-        <Text>The page is closed, so nobody can post new notes.</Text>
-      ) : (
+      {notes.length === 0 && !closed && <Empty text={admin ? 'No notes yet.' : 'No notes yet. Be the first to write one!'} />}
+      {closed && <Text>The page is closed, so nobody can post new notes.</Text>}
+      {!closed && !admin && (
         <NoteForm
           ref={box}
           value={text}

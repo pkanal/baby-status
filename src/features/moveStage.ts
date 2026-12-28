@@ -9,6 +9,11 @@ export function canMoveStage(role: string): boolean {
   return role === 'parent'
 }
 
+/** True for parents and helpers. They read notes on the status page, but get no note form there. */
+export function isAdmin(role: string): boolean {
+  return role === 'parent' || role === 'helper'
+}
+
 /** The label of the stage that a move goes to, or undefined at that end of the list. */
 export function moveTarget(stages: readonly string[], current: number, move: Move): string | undefined {
   return stages[move === 'next' ? current + 1 : current - 1]

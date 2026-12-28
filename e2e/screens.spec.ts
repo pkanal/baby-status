@@ -46,6 +46,8 @@ for (const [route, entry] of Object.entries(all)) {
       const theme = info.project.name
       const opened = await openState(page, entry.hash, state)
       await waitForState(page, kind, state.ready)
+      // A dialog that a step closed can still fade out, so wait until it is gone.
+      await expect(page.locator('[role="alertdialog"][data-closed], [role="dialog"][data-closed]')).toHaveCount(0)
 
       // F18: the theme script set data-theme from the phone setting, and it follows a change.
       await expect.soft(page.locator('html'), 'F18: data-theme matches the phone setting').toHaveAttribute('data-theme', theme)

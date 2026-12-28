@@ -1,7 +1,7 @@
 import type { ScreenState, Step } from '@e2e/harness'
 import { authFixtures } from './auth'
 import { fixtureNames } from './names'
-import { saved, statusFixtures } from './status'
+import { asParent, saved, statusFixtures } from './status'
 
 const typed = 'Thinking of you! Text us if you need dinner dropped off.'
 const tooLong = 'We are so excited for you both! We have all been counting the days. '.repeat(8).slice(0, 507)
@@ -9,7 +9,7 @@ const tooLong = 'We are so excited for you both! We have all been counting the d
 /** The notes states of the status page: the newest 3, none yet, the form with its errors, and the closed page. */
 export function noteStates(now: Date) {
   const { done204, savedSession } = authFixtures(now)
-  const { minutesAgo, notesAt, notes, waiting, closed } = statusFixtures(now)
+  const { minutesAgo, notesAt, notes, waiting, labor, closed } = statusFixtures(now)
 
   /** A guest at "Waiting" with a parent's note, as in mockup 01. */
   const page = { ...waiting, changed_at: minutesAgo(120), note: 'Bags are packed. We will post here when things start!', you: fixtureNames[4] }
@@ -19,6 +19,8 @@ export function noteStates(now: Date) {
 
   const type = (value: string): Step => ({ fill: 'Write a note', value })
   const send: Step = { click: 'Post note' }
+  // "Back" is the lowest button of the parent view, so a tap on it scrolls to the notes.
+  const toNotes: Step[] = [{ click: 'Back to: Waiting' }, { click: 'Cancel' }]
   const rpc: ScreenState['rpc'] = { get_status: { body: [page] } }
 
   return {
@@ -46,6 +48,20 @@ export function noteStates(now: Date) {
     },
     'note-empty': { rpc, storage: savedSession, steps: [send], shows: 'error' },
     'note-too-long': { rpc, storage: savedSession, steps: [type(tooLong), send], shows: 'error' },
+    // A parent reads the notes here, with no form.
+    'parent-notes': {
+      rpc: { get_status: { body: [asParent(labor)] } },
+      storage: savedSession,
+      steps: toNotes,
+      shows: 'filled',
+      ready: '120 notes',
+    },
+    'parent-notes-empty': {
+      rpc: { get_status: { body: [{ ...asParent(labor), notes: [], note_count: 0 }] } },
+      storage: savedSession,
+      steps: toNotes,
+      shows: 'empty',
+    },
     closed: { rpc: { get_status: { body: [{ ...closed, role: 'parent' }] } }, storage: savedSession, shows: 'filled', ready: 'nobody can post new notes' },
   } satisfies Record<string, ScreenState>
 }

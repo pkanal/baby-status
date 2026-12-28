@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { adminMenu, routes } from '@/app/routes'
-import { canMoveStage, moveTarget } from '@/features/moveStage'
+import { canMoveStage, isAdmin, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { AdminNav, Callout, Emoji, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
 import { NotesBlock } from './shared/NotesBlock'
@@ -87,7 +87,15 @@ export function Status() {
           <ParentView data={data} {...moves} />
         </Suspense>
       )}
-      <NotesBlock notes={data.notes} count={data.noteCount} you={data.you} closed={data.closed} now={now} reload={reload} />
+      <NotesBlock
+        notes={data.notes}
+        count={data.noteCount}
+        you={data.you}
+        admin={isAdmin(data.role)}
+        closed={data.closed}
+        now={now}
+        reload={reload}
+      />
       <TextLink href={routes.install.href}>Add to home screen</TextLink>
     </Page>
   )

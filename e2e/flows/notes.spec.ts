@@ -65,6 +65,23 @@ test.describe('notes on the status page', () => {
     expect(await body.innerText()).toBe('Hello!\nWe love you.\nSee you soon.')
   })
 
+  for (const role of ['parent', 'helper']) {
+    test(`a ${role} sees the notes and no form`, async ({ page }) => {
+      const row = { ...statusFixtures(fixedTime).waiting, role }
+      await openState(page, states.home.hash, { ...states.home.states.filled, rpc: { get_status: { body: [row] } } })
+      await expect(page.getByText('120 notes')).toBeVisible()
+      await expect(page.getByRole('list', { name: 'Newest notes' }).getByRole('listitem')).toHaveCount(3)
+      await expect(page.getByLabel('Write a note')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Post note' })).toHaveCount(0)
+    })
+  }
+
+  test('with no notes, a parent sees no "Be the first"', async ({ page }) => {
+    await openState(page, states.home.hash, states.home.states['parent-notes-empty'])
+    await expect(page.locator('[data-part="empty"]')).toHaveText('No notes yet.')
+    await expect(page.getByLabel('Write a note')).toHaveCount(0)
+  })
+
   test('a closed page shows the notes and no form', async ({ page }) => {
     await openState(page, states.home.hash, states.home.states.closed)
     await expect(page.getByText('120 notes')).toBeVisible()
