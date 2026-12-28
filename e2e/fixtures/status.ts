@@ -9,7 +9,7 @@ export function statusFixtures(now: Date) {
   const notes = [
     { id: 120, by: fixtureNames[4], body: 'Thinking of you all! Sending big hugs.', created_at: minutesAgo(60) },
     { id: 119, by: fixtureNames[0], body: 'Bags are packed. We will post here when things start!', created_at: minutesAgo(2 * 60) },
-    { id: 118, by: fixtureNames[3], body: 'The crib is ready at our house too. Can’t wait!', created_at: minutesAgo(3 * 60) },
+    { id: 118, by: fixtureNames[3], body: 'The crib is ready at our house too.\nCan’t wait!', created_at: minutesAgo(3 * 60) },
   ]
 
   /** A get_status row: the page at "Waiting", with no note. */

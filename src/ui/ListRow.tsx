@@ -10,7 +10,7 @@ type ListRowProps = {
   detail?: ReactNode
   tag?: ReactNode
   action?: ReactNode
-  /** `note` puts the action next to the label, and the detail below both at full width. */
+  /** `note` puts the action next to the label, and the detail below both at full width, with its line breaks. */
   variant?: 'row' | 'note'
 }
 
@@ -29,7 +29,7 @@ export function ListRow({ label, detail, tag, action, variant = 'row' }: ListRow
           {title}
           {action !== undefined && <div className="shrink-0">{action}</div>}
         </div>
-        {detail !== undefined && <p className="text-base wrap-break-word">{detail}</p>}
+        {detail !== undefined && <p className="text-base wrap-break-word whitespace-pre-line">{detail}</p>}
       </li>
     )
   }

@@ -161,7 +161,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
 | `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
-| `List`, `ListRow` | Bordered list and one row with a label, a tag, detail and an action. `variant`: `row`, `note` (the action next to the label, the detail below at full width). | Tag | People, ParentsStep, StagesStep, Status (notes) |
+| `List`, `ListRow` | Bordered list and one row with a label, a tag, detail and an action. `variant`: `row`, `note` (the action next to the label, the detail below at full width, with its line breaks). | Tag | People, ParentsStep, StagesStep, Status (notes) |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |

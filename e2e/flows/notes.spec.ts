@@ -56,6 +56,15 @@ test.describe('notes on the status page', () => {
     await expect(page.getByText('New update!'), 'a note is not a stage move').toHaveCount(0)
   })
 
+  test('a note on 3 lines shows on 3 lines', async ({ page }) => {
+    const { notes, waiting } = statusFixtures(fixedTime)
+    const row = { ...waiting, notes: [{ ...notes[0], body: 'Hello!\nWe love you.\nSee you soon.' }] }
+    await openState(page, states.home.hash, { ...states.home.states.filled, rpc: { get_status: { body: [row] } } })
+    const body = page.getByText('We love you.')
+    await expect(body).toBeVisible()
+    expect(await body.innerText()).toBe('Hello!\nWe love you.\nSee you soon.')
+  })
+
   test('a closed page shows the notes and no form', async ({ page }) => {
     await openState(page, states.home.hash, states.home.states.closed)
     await expect(page.getByText('120 notes')).toBeVisible()
