@@ -65,6 +65,8 @@ insert into allowed values
   ('status_changes', 'id', 'SELECT'), ('status_changes', 'stage_id', 'SELECT'), ('status_changes', 'label', 'SELECT'),
   ('status_changes', 'note', 'SELECT'), ('status_changes', 'changed_by', 'SELECT'), ('status_changes', 'pushed_at', 'SELECT'),
   ('status_changes', 'pushed_at', 'UPDATE'), ('stages', 'id', 'SELECT'), ('stages', 'position', 'SELECT'),
+  ('notes', 'id', 'SELECT'), ('notes', 'person_id', 'SELECT'), ('notes', 'body', 'SELECT'), ('notes', 'hidden_at', 'SELECT'),
+  ('notes', 'pushed_at', 'SELECT'), ('notes', 'pushed_at', 'UPDATE'), ('people', 'name', 'SELECT'),
   ('people', 'id', 'SELECT'), ('people', 'removed_at', 'SELECT'), ('push_subscriptions', 'id', 'SELECT'),
   ('push_subscriptions', 'person_id', 'SELECT'), ('push_subscriptions', 'endpoint', 'SELECT'),
   ('push_subscriptions', 'p256dh', 'SELECT'), ('push_subscriptions', 'auth', 'SELECT');
@@ -72,11 +74,11 @@ select set_eq(
   $$ select c.relname::text, a.attname::text, p.priv
      from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
      cross join (values ('SELECT'), ('INSERT'), ('UPDATE'), ('REFERENCES')) p (priv)
-     where c.oid in ('public.status_changes'::regclass, 'public.stages'::regclass, 'public.people'::regclass, 'public.push_subscriptions'::regclass)
+     where c.oid in ('public.status_changes'::regclass, 'public.stages'::regclass, 'public.people'::regclass, 'public.notes'::regclass, 'public.push_subscriptions'::regclass)
        and has_column_privilege('service_role', c.oid, a.attnum, p.priv) $$,
   $$ select * from allowed $$, 'service_role has only the columns that the sender needs');
 select set_eq(
-  $$ select t.name from (values ('status_changes'), ('stages'), ('people'), ('push_subscriptions')) t (name)
+  $$ select t.name from (values ('status_changes'), ('stages'), ('people'), ('notes'), ('push_subscriptions')) t (name)
      where has_table_privilege('service_role', 'public.' || t.name, 'delete') $$,
   array['push_subscriptions'], 'service_role deletes only phones');
 
