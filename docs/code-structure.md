@@ -20,10 +20,10 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── .size-limit.json               bundle budgets (F46)
 ├── playwright.config.ts           390 x 844 viewport, light and dark runs, built site
 ├── components.json                shadcn CLI config for the neobrutalism files
-├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY (empty)
+├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY, VITE_VAPID_PUBLIC_KEY (empty)
 ├── .github/
 │   ├── workflows/pr.yml           jobs changes, rules, sql, e2e, pr (see docs/checks.md)
-│   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
+│   ├── workflows/deploy.yml       on merge to main: migrations, push function, build, Pages deploy, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
 │   ├── workflows/empty-db.yml     run by hand: empties the database before the page is shared

@@ -10,10 +10,10 @@ You need a GitHub account, a free Supabase account and a new Gmail account for t
 
 1. On GitHub, open the public repo and click "Use this template". Make a new public repo. A template copy is not a fork, so its scheduled jobs run.
 2. Make a free Supabase project.
-3. In the new repo, add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`.
+3. In the new repo, add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`. Then do the "Push keys" steps.
 4. Do the "Email setup" steps in Gmail and the Supabase dashboard.
 5. In the repo settings, set Pages to deploy from GitHub Actions.
-6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, builds the page and deploys it. After this, each merge to `main` runs it again.
+6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, deploys the push sender, builds the page and deploys it. After this, each merge to `main` runs it again.
 7. Open your Pages URL at once and sign in. You become the first parent. Do not share the URL before this step.
 8. Follow the setup screens: page name, due date, stages, admins. Copy the shared link and send it to your guests.
 
@@ -38,6 +38,25 @@ You can test on your page first: sign in, run setup, move stages. Before you sen
 3. When the run is green, open your Pages URL at once and sign in. You become the first parent again.
 
 The workflow deletes all data and all users in your Supabase project, but it keeps the schema. There is no undo. So run it only before guests use the page.
+
+### Push keys
+
+Push alerts need a key pair. The private key stays secret, so this command shows neither key. You need Node, `jq` and the GitHub CLI (`gh`), signed in.
+
+1. Put your own repo name in the first line.
+2. Run the whole block once in a terminal:
+
+```sh
+repo=your-name/your-repo
+keys=$(npx --yes web-push generate-vapid-keys --json) &&
+  printf '%s' "$keys" | jq -j .publicKey | gh variable set VAPID_PUBLIC_KEY -R "$repo" &&
+  printf '%s' "$keys" | jq -j .privateKey | gh secret set VAPID_PRIVATE_KEY -R "$repo"
+unset keys
+```
+
+3. In the repo settings, under Secrets and variables > Actions, check that `VAPID_PUBLIC_KEY` is a variable and `VAPID_PRIVATE_KEY` is a secret.
+
+The Deploy workflow copies both keys to your Supabase project. Do not make new keys later: every person then has to turn on alerts again.
 
 ### Email setup
 
