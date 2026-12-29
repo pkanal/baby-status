@@ -5,6 +5,7 @@ import { peopleStates } from './fixtures/people'
 import { fixtureNames } from './fixtures/names'
 import { noteStates } from './fixtures/notes'
 import { notesLogStates } from './fixtures/notesLog'
+import { alertStates } from './fixtures/push'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 import { updateStates } from './fixtures/updates'
 
@@ -57,6 +58,7 @@ export const states = {
     states: {
       ...noteStates(fixedTime),
       ...updateStates(fixedTime),
+      ...alertStates(fixedTime),
       loading: { rpc: { get_status: 'hang' }, storage: savedSession },
       error: { rpc: { get_status: 'offline' }, storage: savedSession },
       filled: { rpc: { get_status: { body: [waiting] } }, storage: savedSession, ready: 'Stage 1 of 4' },
@@ -78,13 +80,7 @@ export const states = {
       parent: { rpc: parentRpc, storage: savedSession, shows: 'filled', ready: 'Short note (optional)', dialog: 'Next stage: At the hospital' },
       'parent-first': { rpc: { get_status: { body: [asParent(waiting)] } }, storage: savedSession, shows: 'filled', ready: 'Next stage: Labor started' },
       'confirm-next': { rpc: parentRpc, storage: savedSession, steps: toNext, shows: 'filled', ready: 'Yes, move it' },
-      'confirm-back': {
-        rpc: parentRpc,
-        storage: savedSession,
-        steps: [{ click: 'Back to: Waiting' }],
-        shows: 'filled',
-        ready: 'Yes, go back',
-      },
+      'confirm-back': { rpc: parentRpc, storage: savedSession, steps: [{ click: 'Back to: Waiting' }], shows: 'filled', ready: 'Yes, go back' },
       'stage-moved': {
         rpc: {
           check_status: { body: [{ change_id: labor.change_id, notes_changed_at: notesAt, closed: false }] },

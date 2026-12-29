@@ -3,6 +3,7 @@ import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { AdminNav, Callout, Emoji, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
+import { AlertsPanel } from './shared/AlertsPanel'
 import { NotesBlock } from './shared/NotesBlock'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
@@ -10,7 +11,7 @@ import { NotesBlock } from './shared/NotesBlock'
 const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ default: m.ParentView })))
 
 /**
- * #/ the stage and the newest notes for every member. Parents also get the note field and the "Next
+ * #/ the stage, the newest notes and the phone alerts for every member. Parents also get the note field and the "Next
  * stage", "Post update" and "Back" buttons. After close, everyone sees the last status with "This page is
  * closed". On a new copy with no parent yet, it sends people to setup.
  */
@@ -98,6 +99,7 @@ export function Status() {
         now={now}
         reload={reload}
       />
+      {!data.closed && <AlertsPanel reload={reload} />}
       <TextLink href={routes.install.href}>Add to home screen</TextLink>
     </Page>
   )
