@@ -82,7 +82,7 @@ people_words() { people_part | perl -pe 's/!\[[^\]]*\]\([^)]*\)//g; s/<img\b[^>]
 # Work type of one path (docs/code-structure.md, Work types).
 type_of() {
   case "$1" in
-    docs/*|README.md|CLAUDE.md|LICENSE|.gitignore|.env.example|src/data/database.types.ts) echo either ;;
+    docs/*|README.md|CLAUDE.md|LICENSE|.gitignore|.env.example|src/data/database.types.ts|supabase/functions/*) echo either ;;
     src/screens/*|src/features/*|src/app/routes.ts|src/data/api.ts|src/data/errors.ts|src/data/errors.test.ts) echo feature ;;
     supabase/migrations/*_fn_*.sql|supabase/tests/function_roles.sql|supabase/seed.sql|e2e/states.ts|e2e/fixtures/*|e2e/flows/*.spec.ts) echo feature ;;
     supabase/tests/locked_tables.test.sql|supabase/tests/generic_roles.test.sql) echo tooling ;;
@@ -94,7 +94,7 @@ type_of() {
 # Existing files that a feature PR can also edit. A new file in these paths is still tooling.
 editable() {
   case "$1" in
-    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/data/rpc.ts|src/data/auth.ts|src/app/screens.ts|e2e/*.spec.ts) return 0 ;;
+    src/ui/*|src/components/ui/*|src/themes/*|src/lib/*|src/sw.ts|src/data/rpc.ts|src/data/auth.ts|src/app/screens.ts|e2e/*.spec.ts) return 0 ;;
     *) return 1 ;;
   esac
 }
