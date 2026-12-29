@@ -1,6 +1,7 @@
 -- Calls every listed member function as a removed person, as a person not on
 -- the list, and as each role below its minimum. Each call must raise no_access (H5).
--- A public function that is not listed in function_roles.sql fails, except the 5 open ones.
+-- A public function that is not listed in function_roles.sql fails, except 6:
+-- the 5 open ones, and photo_role_ok, which returns false where the others raise no_access.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = extensions, public;
@@ -17,7 +18,7 @@ select is_empty(
   $$ select p.oid::regprocedure::text
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public'
-       and p.proname not in ('ping', 'setup_open', 'check_email', 'claim_setup', 'join')
+       and p.proname not in ('ping', 'setup_open', 'check_email', 'claim_setup', 'join', 'photo_role_ok')
        and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
        and p.oid::regprocedure::text not in (select fn from function_roles) $$,
   'every member function is listed in function_roles.sql'
