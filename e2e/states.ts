@@ -3,6 +3,7 @@ import { authFixtures } from './fixtures/auth'
 import { joinStates } from './fixtures/join'
 import { peopleStates } from './fixtures/people'
 import { fixtureNames } from './fixtures/names'
+import { noteStates } from './fixtures/notes'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 
 const { anHourLater, codeFailed, codeSent, done204, savedSession, signedIn, signedOut } = authFixtures(fixedTime)
@@ -37,7 +38,7 @@ const claimed: ScreenState['rpc'] = {
   add_person: done204,
 }
 
-const { minutesAgo, notesAt, waiting, labor, hospital, born, closed } = statusFixtures(fixedTime)
+const { minutesAgo, notesAt, waiting, labor, hospital, born } = statusFixtures(fixedTime)
 
 /** A parent at "Labor started", as in mockup 07. */
 const parentRpc: ScreenState['rpc'] = { get_status: { body: [asParent(labor)] } }
@@ -50,8 +51,9 @@ const parentBornRpc: ScreenState['rpc'] = { get_status: { body: [{ ...born, role
 export const states = {
   home: {
     hash: '#/',
-    list: false,
+    list: true,
     states: {
+      ...noteStates(fixedTime),
       loading: { rpc: { get_status: 'hang' }, storage: savedSession },
       error: { rpc: { get_status: 'offline' }, storage: savedSession },
       filled: { rpc: { get_status: { body: [waiting] } }, storage: savedSession, ready: 'Stage 1 of 4' },
@@ -112,7 +114,6 @@ export const states = {
         shows: 'filled',
         ready: 'Yes, close the page',
       },
-      closed: { rpc: { get_status: { body: [{ ...closed, role: 'parent' }] } }, storage: savedSession, shows: 'filled', ready: 'This page is closed' },
       'signed-out': { rpc: { setup_open: { body: false } }, shows: 'filled', ready: 'Type the email you joined with.' },
       // A session with no row on the list, for example after a quit on the name step: it ends.
       'no-row': {

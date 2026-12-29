@@ -93,6 +93,9 @@ export function useStatus() {
     }))
   }, [])
 
+  /** Calls get_status() once, after a write (F25). */
+  const reload = useCallback((own = false) => load(own).catch(fail), [load, fail])
+
   const refresh = useCallback(() => {
     if (busy.current) return
     busy.current = true
@@ -144,37 +147,32 @@ export function useStatus() {
     (which: Move) => {
       const from = shown.current
       const stage = from === null ? undefined : moveTarget(from.stages, from.current, which)
-      const reload = () => load(true).catch(fail)
       setMoving(true)
       setMoveError(null)
       moveStage(which, note)
         .then(
           () => {
             setNote('')
-            return reload().then(() => setState((s) => ({ ...s, moved: { stage: stage ?? '', id: (s.moved?.id ?? 0) + 1 } })))
+            return reload(true).then(() => setState((s) => ({ ...s, moved: { stage: stage ?? '', id: (s.moved?.id ?? 0) + 1 } })))
           },
           (err: unknown) => {
             setMoveError(errorText(codeOf(err)))
-            return reload()
+            return reload(true)
           },
         )
         .finally(() => setMoving(false))
     },
-    [load, fail, note],
+    [reload, note],
   )
 
   /** Closes the page, then calls get_status() once (F25). It shares the move's pending and error. */
   const close = useCallback(() => {
     setMoving(true)
     setMoveError(null)
-    const reload = () => load(true).catch(fail)
     closePage()
-      .then(reload, (err: unknown) => {
-        setMoveError(errorText(codeOf(err)))
-        return reload()
-      })
-      .finally(() => setMoving(false))
-  }, [load, fail])
+      .catch((err: unknown) => setMoveError(errorText(codeOf(err))))
+      .finally(() => reload(true).then(() => setMoving(false)))
+  }, [reload])
 
   const { data, error, removed, toSetup, signedOut, update, moved } = state
   return {
@@ -188,6 +186,8 @@ export function useStatus() {
     updated: data === null ? '' : timeAgo(data.changedAt, now),
     ago: data === null ? '' : ago(data.changedAt, now),
     arrived: data === null ? '' : arrivedLine(data.pageName, data.arrivedAt),
+    now,
+    reload,
     retry,
     note,
     setNote,

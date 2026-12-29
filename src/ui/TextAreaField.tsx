@@ -1,9 +1,11 @@
-import { useId } from 'react'
+import { useId, type Ref } from 'react'
 import { Textarea } from '@/components/ui/textarea'
 import { FieldFrame } from './FieldFrame'
 import { describedBy } from './fieldIds'
 
 type TextAreaFieldProps = {
+  /** The text box, for example to move focus to it. */
+  ref?: Ref<HTMLTextAreaElement>
   label: string
   value: string
   onChange: (value: string) => void
@@ -23,13 +25,14 @@ type TextAreaFieldProps = {
 }
 
 /** A label, an optional hint, a text box for a few lines, an optional counter and an error line. */
-export function TextAreaField({ label, value, onChange, hint, placeholder, autoComplete, maxLength, max, error, invalid, disabled }: TextAreaFieldProps) {
+export function TextAreaField({ ref, label, value, onChange, hint, placeholder, autoComplete, maxLength, max, error, invalid, disabled }: TextAreaFieldProps) {
   const id = useId()
   const countId = `${id}-count`
   const over = max !== undefined && value.length > max
   return (
     <FieldFrame id={id} label={label} hint={hint} hintPlace="above" error={error}>
       <Textarea
+        ref={ref}
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}

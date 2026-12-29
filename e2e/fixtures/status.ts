@@ -5,6 +5,13 @@ export function statusFixtures(now: Date) {
   const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
   const notesAt = minutesAgo(120)
 
+  /** The newest 3 notes on a page with 120, as in mockup 01. */
+  const notes = [
+    { id: 120, by: fixtureNames[4], body: 'Thinking of you all! Sending big hugs.', created_at: minutesAgo(60) },
+    { id: 119, by: fixtureNames[0], body: 'Bags are packed. We will post here when things start!', created_at: minutesAgo(2 * 60) },
+    { id: 118, by: fixtureNames[3], body: 'The crib is ready at our house too.\nCan’t wait!', created_at: minutesAgo(3 * 60) },
+  ]
+
   /** A get_status row: the page at "Waiting", with no note. */
   const waiting = {
     change_id: 1,
@@ -21,6 +28,8 @@ export function statusFixtures(now: Date) {
     role: 'guest',
     arrived_at: '',
     closed: false,
+    notes,
+    note_count: 120,
   }
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
@@ -42,10 +51,11 @@ export function statusFixtures(now: Date) {
   /** The same page after a parent closed it, 3 days later, as in mockup 26. */
   const closed = { ...born, changed_at: minutesAgo(3 * 24 * 60), arrived_at: minutesAgo(3 * 24 * 60), closed: true }
 
-  return { minutesAgo, notesAt, waiting, labor, hospital, born, closed }
+  return { minutesAgo, notesAt, notes, waiting, labor, hospital, born, closed }
 }
 
-type StatusRow = ReturnType<typeof statusFixtures>['waiting']
+/** Any fixture name can be the reader. */
+type StatusRow = Omit<ReturnType<typeof statusFixtures>['waiting'], 'you'> & { you: string }
 
 /** A status this browser saved on an earlier visit, under the key in src/features/savedStatus.ts. */
 export function saved(row: StatusRow): Record<string, string> {
@@ -64,6 +74,8 @@ export function saved(row: StatusRow): Record<string, string> {
     role: row.role,
     arrivedAt: row.arrived_at,
     closed: row.closed,
+    notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at })),
+    noteCount: row.note_count,
   }
   return { 'baby-status-status': JSON.stringify(status) }
 }

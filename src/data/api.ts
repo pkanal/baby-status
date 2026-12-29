@@ -1,4 +1,4 @@
-import { AppError, rpc } from './rpc'
+import { AppError, isNotes, rpc } from './rpc'
 
 /** True while no one has set up the page. Open to anyone, with no sign-in. */
 export function setupOpen(): Promise<boolean> {
@@ -31,9 +31,13 @@ export function finishSetup(): Promise<string> {
 /** The small refresh check: the newest change id, when notes last changed, and the closed flag. */
 export type StatusCheck = { changeId: number; notesChangedAt: string; closed: boolean }
 
+/** A note on the status page. `by` is the writer's name. */
+export type Note = { id: number; by: string; body: string; createdAt: string }
+
 /**
  * The full status. Empty strings stand for no due date, no note and no name. `current` counts
- * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it.
+ * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it. `notes`
+ * holds the newest 3 notes, newest first, and `noteCount` counts all of them.
  */
 export type Status = {
   changeId: number
@@ -50,6 +54,8 @@ export type Status = {
   role: string
   arrivedAt: string
   closed: boolean
+  notes: Note[]
+  noteCount: number
 }
 
 /** The small refresh call, every 30 seconds while the tab is visible (F24). */
@@ -62,7 +68,7 @@ export async function checkStatus(): Promise<StatusCheck> {
 /** The full status, called on open with no saved status and when a check shows a change. */
 export async function getStatus(): Promise<Status> {
   const [row] = await rpc('get_status')
-  if (row === undefined) throw new AppError('unknown')
+  if (row === undefined || !isNotes(row.notes)) throw new AppError('unknown')
   return {
     changeId: row.change_id,
     notesChangedAt: row.notes_changed_at,
@@ -78,6 +84,8 @@ export async function getStatus(): Promise<Status> {
     role: row.role,
     arrivedAt: row.arrived_at,
     closed: row.closed,
+    notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at })),
+    noteCount: row.note_count,
   }
 }
 
@@ -88,6 +96,11 @@ export async function getStatus(): Promise<Status> {
 export async function moveStage(move: 'next' | 'back', note: string): Promise<void> {
   const args = note.trim() === '' ? {} : { note }
   await (move === 'next' ? rpc('next_stage', args) : rpc('previous_stage', args))
+}
+
+/** Posts a note. Raises note_empty, note_too_long, or note_rate_limit after 10 notes in an hour. */
+export async function postNote(body: string): Promise<void> {
+  await rpc('post_note', { body })
 }
 
 /** Closes the page. Nobody new can join and nothing changes after that. A second close changes nothing. */

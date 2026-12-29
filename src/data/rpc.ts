@@ -7,7 +7,7 @@ type Functions = Database['public']['Functions']
 type ArgsOf<N extends RpcName> = Functions[N]['Args']
 type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never>] ? [] : [args: ArgsOf<N>]
 type RowOf<N extends RpcName> = Functions[N]['Returns'] extends (infer R)[] ? R : never
-type Kind = 'string' | 'number' | 'boolean' | 'strings'
+type Kind = 'string' | 'number' | 'boolean' | 'strings' | 'notes'
 
 /** True when the row is an object, and each field of the row has its kind. */
 function hasKinds(row: unknown, kinds: Record<string, Kind>): boolean {
@@ -15,6 +15,7 @@ function hasKinds(row: unknown, kinds: Record<string, Kind>): boolean {
   return Object.entries<Kind>(kinds).every(([field, kind]) => {
     const value: unknown = Reflect.get(row, field)
     if (kind === 'strings') return Array.isArray(value) && value.every((v) => typeof v === 'string')
+    if (kind === 'notes') return isNotes(value)
     return typeof value === kind
   })
 }
@@ -27,6 +28,13 @@ function oneRow<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[
 /** True when the body is a list of rows, maybe empty, and each field of each row has its kind. */
 function allRows<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R[] {
   return Array.isArray(body) && body.every((row: unknown) => hasKinds(row, kinds))
+}
+
+/** One note in the `notes` list of get_status. SQL returns it as jsonb, so the generated type is only Json. */
+type NoteRow = { id: number; by: string; body: string; created_at: string }
+
+export function isNotes(value: unknown): value is NoteRow[] {
+  return allRows<NoteRow>(value, { id: 'number', by: 'string', body: 'string', created_at: 'string' })
 }
 
 /**
@@ -58,6 +66,8 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       role: 'string',
       arrived_at: 'string',
       closed: 'boolean',
+      notes: 'notes',
+      note_count: 'number',
     }),
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
   list_people: (body) =>
@@ -73,6 +83,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
   make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
+  post_note: (body) => body === undefined,
   previous_stage: (body) => body === undefined,
   remove_person: (body) => body === undefined,
   save_settings: (body) => body === undefined,

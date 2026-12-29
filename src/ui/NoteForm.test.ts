@@ -29,6 +29,7 @@ test('an error shows between the counter and the button', () => {
   const places = ['<textarea', '0 / 500 characters', 'data-part="error-box"', 'Post note'].map((part) => html.indexOf(part))
   expect(places).not.toContain(-1)
   expect(places).toEqual([...places].sort((a, b) => a - b))
+  expect(html, 'the text box has the red border too').toContain('aria-invalid="true"')
   expect(render({})).not.toContain('data-part="error-box"')
 })
 

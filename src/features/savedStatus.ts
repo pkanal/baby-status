@@ -1,4 +1,4 @@
-import type { Status } from '@/data/api'
+import type { Note, Status } from '@/data/api'
 
 /** The local storage key of the last status this browser saw. */
 export const savedKey = 'baby-status-status'
@@ -8,14 +8,24 @@ export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 const textFields = ['notesChangedAt', 'pageName', 'dueDate', 'stage', 'note', 'changedAt', 'changedBy', 'you', 'role', 'arrivedAt'] as const
 
+function isNote(value: unknown): value is Note {
+  if (typeof value !== 'object' || value === null) return false
+  const field = (name: string): unknown => Reflect.get(value, name)
+  return typeof field('id') === 'number' && ['by', 'body', 'createdAt'].every((name) => typeof field(name) === 'string')
+}
+
 function isStatus(value: unknown): value is Status {
   if (typeof value !== 'object' || value === null) return false
   const field = (name: string): unknown => Reflect.get(value, name)
   const stages = field('stages')
+  const notes = field('notes')
   return (
     typeof field('changeId') === 'number' &&
     typeof field('current') === 'number' &&
     typeof field('closed') === 'boolean' &&
+    typeof field('noteCount') === 'number' &&
+    Array.isArray(notes) &&
+    notes.every(isNote) &&
     Array.isArray(stages) &&
     stages.every((s) => typeof s === 'string') &&
     textFields.every((name) => typeof field(name) === 'string')

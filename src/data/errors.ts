@@ -14,6 +14,9 @@ const messages = {
   not_ready: 'This page is not ready yet. Please try again later.',
   duplicate_email: 'This email is already on the list.',
   closed: 'This page is closed. Nothing can change now.',
+  note_empty: 'Please write something first.',
+  note_too_long: 'Your note is too long. Please keep it under 500 characters.',
+  note_rate_limit: 'You posted 10 notes this hour. Try again later.',
   last_parent: 'This is the only parent. No one can remove them.',
   // The page shows the name step for this code, so it has no text.
   name_needed: '',

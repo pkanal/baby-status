@@ -17,6 +17,8 @@ const status: Status = {
   role: 'guest',
   arrivedAt: '',
   closed: false,
+  notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z' }],
+  noteCount: 1,
 }
 const check = { changeId: 4, notesChangedAt: status.notesChangedAt, closed: false }
 

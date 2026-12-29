@@ -26,7 +26,7 @@ Terms used in this doc:
 | Access | One shared link. A person opens it, signs in with their email, and types their name. | $0 |
 | Status | An ordered list of stages. One "Next stage" button, one "Back" button, and an optional short note. | $0 |
 | Freshness | The open page checks about every 30 seconds with a small call. When something changed, it loads the full status. A hidden tab does not check. See "Refresh rule". | $0 |
-| Notes | Members write notes, and every member sees them. The status page shows the newest 3. A full log shows 50 a page. | $0 |
+| Notes | Members write notes, and every member sees them. The status page shows the newest 3. The note form is there too, but not in the parent view. A full log shows 50 a page. | $0 |
 | PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
 | Telemetry | A `track()` module and a server hook, both off until a Honeycomb key is set. | $0 |
 | Photos | Later. | $0 |
@@ -262,9 +262,9 @@ Functions:
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
 | `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
-| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 notes, and the caller's name and role. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
+| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, and the caller's name and role. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
 | `list_notes(before_id)` | Member | Returns 50 notes older than `before_id`, newest first. Guests get visible notes only. Admins also get hidden notes, marked as hidden. |
-| `post_note(body)` | Member | Saves a note. Refuses more than 10 an hour from one person, and more than 500 characters. |
+| `post_note(body)` | Member | Saves a note, trimmed, and sets `page.notes_changed_at`. Refuses a blank note (`note_empty`), more than 500 characters (`note_too_long`), and more than 10 an hour from one person (`note_rate_limit`). |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
 | `hide_note(note_id)`, `show_note(note_id)` | Admin | Hides a note, or shows it again |
 | `export_notes()` | Admin | Returns all notes, hidden ones included. The page turns them into a download. |
