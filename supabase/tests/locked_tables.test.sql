@@ -146,6 +146,22 @@ $$;
 select pg_temp.check_write(1, 'a parent');
 select pg_temp.check_write(2, 'a helper');
 
+-- No member can make a signed link, because it works with no sign-in. The Storage API sets
+-- storage.operation to the name of the call. A normal read still works.
+create temp table operations (op text, sees int) on commit drop;
+insert into operations values
+  ('storage.object.sign', 0), ('storage.object.sign_many', 0), ('storage.object.get_authenticated', 1);
+create function pg_temp.files_seen(n int, op text) returns int language plpgsql as $$
+begin
+  perform pg_temp.sign_in(n);
+  perform set_config('storage.operation', op, true);
+  return (select count(*)::int from storage.objects);
+end;
+$$;
+select is(pg_temp.files_seen(c.n, o.op), o.sees, format('%s sees %s files in %s', c.who, o.sees, o.op))
+from (values (1, 'a parent'), (3, 'a guest')) c (n, who) cross join operations o;
+select set_config('storage.operation', '', true);
+
 -- A call with no sign-in: anon has no execute, and with no claims the answer is false.
 select set_config('request.jwt.claims', '', true);
 select is(public.photo_role_ok('guest'), false, 'photo_role_ok is false with no sign-in claims');

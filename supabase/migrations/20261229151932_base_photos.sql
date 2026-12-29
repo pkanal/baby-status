@@ -28,9 +28,17 @@ grant execute on function public.photo_role_ok(text) to authenticated;
 
 -- storage.objects is Supabase's own table. It has row level security on, so a role with no policy
 -- gets nothing. anon has no policy here.
+
+-- A signed link works for anyone who has it, with no sign-in, and also after the member is removed.
+-- So nobody can make one: the Storage API reads the file with this policy before it signs a link.
 create policy "members read photos" on storage.objects
   for select to authenticated
-  using (bucket_id = 'photos' and public.photo_role_ok('guest'));
+  using (
+    bucket_id = 'photos'
+    and storage.operation() is distinct from 'storage.object.sign'
+    and storage.operation() is distinct from 'storage.object.sign_many'
+    and public.photo_role_ok('guest')
+  );
 
 create policy "admins add photos" on storage.objects
   for insert to authenticated
