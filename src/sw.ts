@@ -31,13 +31,12 @@ self.addEventListener('notificationclick', (event) => {
 async function openStatusPage(): Promise<void> {
   const { scope } = self.registration
   const home = new URL(routes.home.href, scope).href
-  const isHome = (w: WindowClient) => w.url === home || w.url === scope
   // Other sites can share this origin on GitHub Pages, so only windows in scope count.
   const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-  const windows = all.filter((w) => w.url.startsWith(scope))
-  const open = windows.find(isHome) ?? windows[0]
+  const open = all.find((w) => w.url.startsWith(scope))
+  // Always moves the window: `url` keeps the address of the first load, so it does not show the current screen.
   // The browser refuses to move a page that opened before the worker took over. Then a new window opens.
-  const ready = open !== undefined && (isHome(open) || (await open.navigate(home).then(() => true, () => false)))
-  if (ready) await open.focus()
+  const moved = open !== undefined && (await open.navigate(home).then(() => true, () => false))
+  if (moved) await open.focus()
   else await self.clients.openWindow(home)
 }
