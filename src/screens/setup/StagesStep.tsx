@@ -50,7 +50,7 @@ export function StagesStep({ stages, total, canRemove, pending, error, onRename,
           <Panel size="sm">
             <Field label="New stage" type="text" autoComplete="off" value={newLabel} onChange={setNewLabel} placeholder="New stage name" />
             <Button type="submit" width="fit" size="sm">
-              <Emoji>➕</Emoji> Add
+              Add
             </Button>
           </Panel>
         </form>
