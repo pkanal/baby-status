@@ -6,7 +6,7 @@ export type RpcName = keyof Database['public']['Functions']
 /** Kinds of failure that rpc() reports. Never the raw error text. */
 export type RpcFailure = 'network' | 'http' | 'bad_reply' | 'unknown_code'
 
-export type RouteName = '/' | '/join' | '/signin' | '/setup' | '/people' | '/install' | '/unknown'
+export type RouteName = '/' | '/join' | '/signin' | '/setup' | '/people' | '/install' | '/notes' | '/unknown'
 
 /**
  * The 4 web events and their fields. Each field is a number, a boolean or a

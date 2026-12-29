@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { noteCountText, noteTime } from '@/features/noteTime'
+import { noteCountText } from '@/features/noteTime'
 import { useNotes } from '@/features/useNotes'
-import { Empty, Heading, List, ListRow, NoteForm, notify, Row, Stack, Text } from '@/ui'
+import { Empty, Heading, NoteForm, notify, Row, Stack, Text } from '@/ui'
+import { NoteList } from './NoteList'
 
 type NotesBlockProps = {
   /** The newest notes, newest first. */
@@ -40,19 +41,7 @@ export function NotesBlock({ notes, count, you, parentView, closed, now, reload 
         <Heading level="section">Notes from everyone</Heading>
         {count > 0 && <Text>{noteCountText(count)}</Text>}
       </Row>
-      {notes.length > 0 && (
-        <List label="Newest notes">
-          {notes.map((note) => (
-            <ListRow
-              key={note.id}
-              variant="note"
-              label={note.by}
-              detail={note.body}
-              action={<Text variant="small">{noteTime(note.createdAt, now)}</Text>}
-            />
-          ))}
-        </List>
-      )}
+      {notes.length > 0 && <NoteList label="Newest notes" notes={notes} now={now} />}
       {notes.length === 0 && !closed && <Empty text={parentView ? 'No notes yet.' : 'No notes yet. Be the first to write one!'} />}
       {closed && <Text>The page is closed, so nobody can post new notes.</Text>}
       {!closed && !parentView && (
