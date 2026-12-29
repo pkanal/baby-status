@@ -5,6 +5,7 @@ import { peopleStates } from './fixtures/people'
 import { fixtureNames } from './fixtures/names'
 import { noteStates } from './fixtures/notes'
 import { notesLogStates } from './fixtures/notesLog'
+import { detailsStates } from './fixtures/photo'
 import { alertStates } from './fixtures/push'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 import { updateStates } from './fixtures/updates'
@@ -192,4 +193,5 @@ export const states = {
   ...joinStates(fixedTime),
   ...peopleStates(fixedTime),
   ...notesLogStates(fixedTime),
+  ...detailsStates(fixedTime),
 } satisfies States
