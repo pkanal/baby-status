@@ -235,8 +235,9 @@ supabase/migrations/
   <timestamp>_fn_updates.sql     post_update, and the note kind in get_status and list_notes
   <timestamp>_fn_notes_admin.sql hide_note, show_note, and the hidden notes in list_notes for admins
   <timestamp>_fn_push.sql        push_subscriptions, save_push_subscription, remove_push_subscription, and remove_person with the phones
+  <timestamp>_base_photos.sql    the private photos bucket, photo_role_ok, the policies on storage.objects
 supabase/tests/
-  locked_tables.test.sql         catalog checks for every table and function (below)
+  locked_tables.test.sql         catalog checks for every table and function (below), and who can use the photos bucket
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
   setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql   rules of each function group
@@ -272,7 +273,7 @@ grant execute on function public.next_stage(text) to authenticated;
   4. Every function in `public` is `security definer` with `search_path=""`.
   5. `anon` can run only `ping`, `setup_open` and `check_email`.
   6. No function in `public` has a `private` helper's name, for example `log_event`.
-- The generic roles test reads `function_roles.sql`. A public function that is not in the list fails the test, except the 5 open ones (H5).
+- The generic roles test reads `function_roles.sql`. A public function that is not in the list fails the test, except the 5 open ones and `photo_role_ok` (H5).
 - `seed.sql` runs only on the local database. `supabase db push` in the deploy workflow does not run it.
 
 ## Work types

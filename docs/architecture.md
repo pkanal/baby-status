@@ -250,10 +250,12 @@ There is no server of our own. Supabase is the server.
 
 1. Supabase gives every SQL function a web address. The page calls a function by name, for example `get_status`. Supabase sends the caller's sign-in token with each call.
 2. Each function is `security definer` with `search_path = ''`. It runs with the table owner's rights.
-3. Each function except `ping`, `setup_open`, `check_email`, `claim_setup` and `join` starts with one check. It finds the `people` row where `user_id = auth.uid()`. If there is no row, or `removed_at` is not null, it raises an error.
+3. Each function except `ping`, `setup_open`, `check_email`, `claim_setup`, `join` and `photo_role_ok` starts with one check. It finds the `people` row where `user_id = auth.uid()`. If there is no row, or `removed_at` is not null, it raises an error.
 4. Admin functions then check the role. Parent-only steps check for `parent`.
 5. Only the `authenticated` role can run the functions. `ping`, `setup_open` and `check_email` are the only functions that `anon` can run.
 6. The shared link secret is 32 random bytes from `pgcrypto`. The database stores the secret itself in `page.join_secret`, so admins can copy the link again. No table is readable from the browser, and only `get_share_link()` returns the secret, to admins. A new link replaces it. This reverses the hash-only plan.
+
+The birth photo goes in Supabase Storage, in a private bucket called `photos`. It takes JPEG files up to 2 MB. The browser calls the Storage API for a file, not a SQL function. So policies on `storage.objects` hold the access rules, and each one calls `photo_role_ok`. Every member can read a file. Only parents and helpers can add, change or remove one. A file link without the sign-in gives nothing.
 
 Functions:
 
@@ -261,6 +263,7 @@ Functions:
 |---|---|---|
 | `ping()` | Anyone, no sign-in | Keeps the project awake. Called by the daily GitHub Actions job. |
 | `setup_open()` | Anyone, no sign-in | If no parent exists, returns true |
+| `photo_role_ok(min_role)` | Anyone signed in | Returns true if the caller is a member with at least that role, and false for everyone else. The photo policies call it. |
 | `check_email(email)` | Anyone, no sign-in | If the email belongs to a removed person, returns "removed". Otherwise returns "ok". The page calls it before it sends a code. |
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
 | `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. |
