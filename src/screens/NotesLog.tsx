@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { routes } from '@/app/routes'
-import { loadMoreText, logSubtitle } from '@/features/notesLog'
+import { loadMoreText } from '@/features/notesLog'
 import { useNotesLog } from '@/features/useNotesLog'
 import { Button, Empty, ErrorBox, Loading, Page, Stack, TextLink } from '@/ui'
 import { NoteList } from './shared/NoteList'
 
 /** #/notes every note, newest first. "Load more" adds the next 50. */
 export function NotesLog() {
-  const { data, loading, error, home, more } = useNotesLog()
+  const { data, count, loading, error, home, more } = useNotesLog()
 
   useEffect(() => {
     if (home) window.location.replace(routes.home.href)
@@ -33,7 +33,7 @@ export function NotesLog() {
 
   const moreText = loadMoreText(data)
   return (
-    <Page top={back} title="All notes" subtitle={logSubtitle(data)}>
+    <Page top={back} title="All notes" subtitle={count}>
       <Stack>
         <NoteList label="All notes" notes={data.notes} now={data.loadedAt} />
         {error !== null && <ErrorBox text={error} />}

@@ -3,6 +3,7 @@ import { listNotes } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { addPage, nextCursor, type NotesPage } from './notesLog'
+import { noteCountText } from './noteTime'
 
 /** `loadedAt` is when the newest page came, in ms, for the note times. */
 type LogData = NotesPage & { loadedAt: number }
@@ -37,5 +38,7 @@ export function useNotesLog() {
     load(data)
   }, [load, data])
 
-  return { data, loading, error, home, more }
+  // The notes on screen and the older ones, so the count stays the same after "Load more".
+  const count = data === null ? '' : noteCountText(data.notes.length + data.older)
+  return { data, count, loading, error, home, more }
 }
