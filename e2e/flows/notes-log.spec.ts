@@ -28,7 +28,7 @@ test.describe('the full notes log', () => {
     await expect(page.getByRole('button')).toHaveCount(0)
     await expect(page.getByText('120 notes, newest first. 50 at a time.')).toBeVisible()
     expect(sent).toEqual([{}, { before_id: 71 }, { before_id: 21 }])
-    expect(calls, 'only list_notes() runs').toEqual(['list_notes', 'list_notes', 'list_notes'])
+    expect(calls.toSorted(), 'one get_status() on open, for the role').toEqual(['get_status', 'list_notes', 'list_notes', 'list_notes'])
   })
 
   test('Done when: "See all" opens the newest 50 at the top, and "Back to the status" goes back', async ({ page }) => {
@@ -55,7 +55,7 @@ test.describe('the full notes log', () => {
     await openState(page, log.hash, log.states.filled)
     await expect(page.getByText('120 notes, newest first. 50 at a time.')).toBeVisible()
     await page.clock.runFor(90_000)
-    expect(calls).toEqual(['list_notes'])
+    expect(calls.toSorted()).toEqual(['get_status', 'list_notes'])
   })
 
   test('a failed "Load more" keeps the notes, shows the error, and works on the next tap', async ({ page }) => {

@@ -73,7 +73,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
 │   │   ├── NotesLog.tsx           #/notes every note, 50 at a time (lazy)
 │   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
-│   │   ├── shared/NoteList.tsx    notes with writer and time, used by NotesBlock and NotesLog
+│   │   ├── shared/NoteList.tsx    notes with writer and time, used by NotesBlock, NotesLog and AdminNotes
+│   │   ├── shared/AdminNotes.tsx  the notes with tabs, "Hide" and "Show again", for admins (lazy in NotesLog)
 │   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
 │   │   └── setup/                 #/setup (lazy): Setup.tsx, PageStep, StagesStep, ParentsStep, DoneStep
 │   ├── features/
@@ -87,7 +88,9 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── newestNote.ts          the stage-move note or the newest update, with newestNote.test.ts
 │   │   ├── usePostUpdate.ts       post_update, for "Post update" in the parent view
 │   │   ├── useNotes.ts            post_note, for the note form on the status page
-│   │   ├── useNotesLog.ts         list_notes, on open and on "Load more"
+│   │   ├── useNotesLog.ts         get_status for the role, and list_notes, on open and on "Load more"
+│   │   ├── useAdminNotes.ts       the 2 tabs, hide_note and show_note
+│   │   ├── adminNotes.ts          who gets the admin notes, and the list after a hide, with adminNotes.test.ts
 │   │   ├── notesLog.ts            pages, the cursor and "Load more (70 older)", with notesLog.test.ts
 │   │   ├── noteTime.ts            "Yesterday 9:40 PM" on a note, with noteTime.test.ts
 │   │   ├── joinLine.ts            "Joined 2 hours ago" on a People card, with joinLine.test.ts
@@ -167,7 +170,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
 | `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
-| `List`, `ListRow` | Bordered list and one row with a label, a tag, detail and an action. `variant`: `row`, `note` (the action next to the label, the detail below at full width, with its line breaks). | Tag | People, ParentsStep, StagesStep, Status (notes) |
+| `List`, `ListRow` | Bordered list and one row with a label, a tag, detail and an action. `variant`: `row`, `note` (the action next to the label, the detail below at full width, with its line breaks), `mutedNote` (a note on the page color, for a hidden one). In a note, `detailAction` puts a button next to the detail. | Tag | People, ParentsStep, StagesStep, Status (notes), Notes |
 | `NumberedSteps` | Numbered how-to steps | layout only | Install |
 | `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
@@ -178,7 +181,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Panel | People (only you) |
 | `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Panel | Status, People |
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
-| `Tabs` | Filter tabs under a visible `label`, for example "All (120)" and "Hidden (2)". The current tab has a check mark, so color is not alone. Each tab is 44 px tall. Load it with its screen through `lazy()`, because only admins see it (F46). | Tabs, Emoji | Notes (admin), with notes |
+| `Tabs` | Filter tabs under a visible `label`, for example "All (120)" and "Hidden (2)". The current tab has a check mark, so color is not alone. Each tab is 44 px tall. Load it with its screen through `lazy()`, because only admins see it (F46). | Tabs, Emoji | Notes (admin) |
 | `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
@@ -285,7 +288,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 | Feature | What it adds | What v1 already has |
 |---|---|---|
-| Hide notes | `hide_note`, `show_note`, `export_notes`, hidden notes in `list_notes` for admins, tabs in `NotesLog`. | `notes.hidden_at`, `list_notes`, `NotesLog`, the `Tabs` part |
+| Download notes | `export_notes`, and a button in `AdminNotes`. | `notes.hidden_at`, `AdminNotes` |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
 | Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |

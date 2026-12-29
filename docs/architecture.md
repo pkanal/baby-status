@@ -293,7 +293,7 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 1. On load, the page calls `get_status()` once.
 2. Every 30 seconds, while the tab is visible, the page calls `check_status()`. The reply is a few dozen bytes.
 3. If the newest `status_changes.id` or `notes_changed_at` changed, the page calls `get_status()` again.
-4. When a person opens the full log or scrolls it, the page calls `list_notes`. The 30-second check never calls it.
+4. When a person opens the full log, the page calls `get_status` once for their role, and `list_notes`. "Load more", and a tab in the admin view, call `list_notes` again. The 30-second check never calls it.
 
 `notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check.
 

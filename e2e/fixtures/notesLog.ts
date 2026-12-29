@@ -1,6 +1,7 @@
 import type { ScreenState } from '@e2e/harness'
 import { authFixtures } from './auth'
 import { fixtureNames } from './names'
+import { asParent, statusFixtures } from './status'
 
 const bodies = [
   'Thinking of you all! Sending big hugs.',
@@ -34,20 +35,39 @@ export function notesPage(now: Date, total: number, before = total + 1) {
   })
 }
 
-/** The states of `#/notes`: a page with 120 notes, and one with 4, where no older notes are left. */
+/** What an admin gets on a page with 120 notes, 2 of them hidden: the first page of each tab, as in mockups 17 and 17b. */
+export function adminLog(now: Date) {
+  const hiddenIds = [119, 117]
+  const all = notesPage(now, 120).map((row) => ({ ...row, hidden: hiddenIds.includes(row.id), hidden_total: hiddenIds.length }))
+  return { all, hidden: all.filter((row) => row.hidden).map((row) => ({ ...row, older: 0 })) }
+}
+
+/**
+ * The states of `#/notes`: a page with 120 notes, one with 4, where no older notes are left, and
+ * the admin view. e2e/flows/notes-admin.spec.ts checks the "Hidden" tab, because a step in this
+ * file cannot tap a tab.
+ */
 export function notesLogStates(now: Date) {
   const { savedSession } = authFixtures(now)
-  const listed = (body: unknown): ScreenState['rpc'] => ({ list_notes: { body } })
+  const { labor } = statusFixtures(now)
+  const guest = { get_status: { body: [labor] } }
+  const listed = (body: unknown): ScreenState['rpc'] => ({ ...guest, list_notes: { body } })
   return {
     notes: {
       hash: '#/notes',
       list: true,
       states: {
-        loading: { rpc: { list_notes: 'hang' }, storage: savedSession },
-        error: { rpc: { list_notes: 'offline' }, storage: savedSession },
+        loading: { rpc: { ...guest, list_notes: 'hang' }, storage: savedSession },
+        error: { rpc: { ...guest, list_notes: 'offline' }, storage: savedSession },
         empty: { rpc: listed([]), storage: savedSession },
         filled: { rpc: listed(notesPage(now, 120)), storage: savedSession, ready: '120 notes, newest first. 50 at a time.' },
         end: { rpc: listed(notesPage(now, 4)), storage: savedSession, shows: 'filled', ready: '4 notes, newest first.' },
+        admin: {
+          rpc: { get_status: { body: [asParent(labor)] }, list_notes: { body: adminLog(now).all } },
+          storage: savedSession,
+          shows: 'filled',
+          ready: 'Guests do not see hidden notes.',
+        },
       } satisfies Record<string, ScreenState>,
     },
   }

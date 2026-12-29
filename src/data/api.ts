@@ -34,7 +34,6 @@ export type StatusCheck = { changeId: number; notesChangedAt: string; closed: bo
 /** A note on the status page or in the full log. `by` is the writer's name. A parent update has the kind 'update'. */
 export type Note = { id: number; by: string; body: string; createdAt: string; kind: string }
 
-
 /**
  * The full status. Empty strings stand for no due date, no note and no name. `current` counts
  * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it. `notes`
@@ -116,15 +115,23 @@ export async function postUpdate(body: string): Promise<void> {
 }
 
 /**
- * Up to 50 notes older than the note `before`, newest first, or the newest 50 for null. `older`
- * counts the notes after them.
+ * Up to 50 notes older than the note `before`, newest first, or the newest 50 for null. An admin
+ * gets the hidden notes too, or only those with `onlyHidden`. `older` counts the notes after these.
+ * `counts` has all notes the caller can see, and the hidden ones. It is null when no note comes back.
  */
-export async function listNotes(before: number | null): Promise<{ notes: Note[]; older: number }> {
-  const rows = await rpc('list_notes', before === null ? {} : { before_id: before })
+export async function listNotes(before: number | null, onlyHidden = false) {
+  const rows = await rpc('list_notes', { ...(before === null ? {} : { before_id: before }), ...(onlyHidden ? { only_hidden: true } : {}) })
+  const [first] = rows
   return {
-    notes: rows.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
-    older: rows[0]?.older ?? 0,
+    notes: rows.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind, hidden: n.hidden })),
+    older: first?.older ?? 0,
+    counts: first === undefined ? null : { total: first.total, hidden: first.hidden_total },
   }
+}
+
+/** Hides a note from guests, or shows it again. Admins only. Raises closed on a closed page. */
+export async function setNoteHidden(id: number, hidden: boolean): Promise<void> {
+  await (hidden ? rpc('hide_note', { note_id: id }) : rpc('show_note', { note_id: id }))
 }
 
 /** Closes the page. Nobody new can join and nothing changes after that. A second close changes nothing. */
@@ -183,15 +190,7 @@ export type Person = {
 /** Everyone on the list who is not removed, newest first. */
 export async function listPeople(): Promise<Person[]> {
   const rows = await rpc('list_people')
-  return rows.map((row) => ({
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    role: row.role,
-    joinedAt: row.joined_at,
-    addedBy: row.added_by,
-    you: row.is_you,
-  }))
+  return rows.map(({ joined_at: joinedAt, added_by: addedBy, is_you: you, ...person }) => ({ ...person, joinedAt, addedBy, you }))
 }
 
 /** Removes a person. They lose access on their next call. Raises last_parent for the last joined parent. */
