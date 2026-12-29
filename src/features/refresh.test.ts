@@ -46,7 +46,9 @@ describe('needsFull', () => {
 })
 
 describe('newsText', () => {
-  const update = { updateBy: 'Robin Example', updateBody: 'Still going.', updateAt: '2030-01-01T09:50:00.123456Z' }
+  const update = { updateBy: 'Robin Example', updateBody: 'Still going.', updateAt: '2030-01-01T10:05:00.123456Z' }
+  /** The page after the post: the server gives the update and the notes change the same time. */
+  const posted = { ...status, ...update, notesChangedAt: '2030-01-01T10:05:00.123456+00:00' }
   const moved = { ...status, changeId: 5, stage: 'Labor started' }
 
   it('gives the stage after a new move, also on a page that just opened', () => {
@@ -55,9 +57,9 @@ describe('newsText', () => {
   })
 
   it('names the parent after a new update, on a page that was open', () => {
-    expect(newsText(status, { ...status, ...update }, true)).toBe('Robin Example posted an update.')
-    const next = { ...update, updateAt: '2030-01-01T09:55:00Z' }
-    expect(newsText({ ...status, ...update }, { ...status, ...next }, true)).toBe('Robin Example posted an update.')
+    expect(newsText(status, posted, true)).toBe('Robin Example posted an update.')
+    const next = { updateAt: '2030-01-01T10:06:00Z', notesChangedAt: '2030-01-01T10:06:00Z' }
+    expect(newsText(posted, { ...posted, ...next }, true)).toBe('Robin Example posted an update.')
   })
 
   it('gives nothing for an update that came before the page opened', () => {
@@ -69,11 +71,23 @@ describe('newsText', () => {
     expect(newsText(status, { ...moved, ...update }, true)).toBe('The stage is now: Labor started')
   })
 
-  it('gives nothing when only notes changed, or when the newest update went away', () => {
+  it('gives nothing when only notes changed', () => {
     expect(newsText(null, status, true)).toBeNull()
-    expect(newsText(status, { ...status, notesChangedAt: '2030-01-01T11:00:00Z' }, true)).toBeNull()
-    expect(newsText({ ...status, ...update }, status, true)).toBeNull()
-    expect(newsText({ ...status, ...update }, { ...status, ...update, updateAt: '2030-01-01T09:10:00Z' }, true)).toBeNull()
+    expect(newsText(posted, { ...posted, notesChangedAt: '2030-01-01T11:00:00Z' }, true)).toBeNull()
+  })
+
+  it('gives nothing when an admin hides the newest update, with or without an older one', () => {
+    const hidden = { ...status, notesChangedAt: '2030-01-01T10:10:00Z' }
+    expect(newsText(posted, hidden, true)).toBeNull()
+    expect(newsText(posted, { ...hidden, ...update, updateAt: '2030-01-01T09:10:00Z' }, true)).toBeNull()
+  })
+
+  it('gives nothing when an admin shows an update again, also on a page that opened while it was hidden', () => {
+    const shownAgain = { ...posted, notesChangedAt: '2030-01-01T10:20:00Z' }
+    const noUpdate = { ...status, notesChangedAt: '2030-01-01T10:10:00Z' }
+    const olderUpdate = { ...noUpdate, ...update, updateAt: '2030-01-01T09:10:00Z' }
+    expect(newsText(noUpdate, shownAgain, true)).toBeNull()
+    expect(newsText(olderUpdate, shownAgain, true)).toBeNull()
   })
 })
 
