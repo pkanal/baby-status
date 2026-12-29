@@ -41,7 +41,7 @@ export function notesLogStates(now: Date) {
         error: { rpc: { list_notes: 'offline' }, storage: savedSession },
         empty: { rpc: listed([]), storage: savedSession },
         filled: { rpc: listed(notesPage(now, 120)), storage: savedSession, ready: '120 notes, newest first. 50 at a time.' },
-        end: { rpc: listed(notesPage(now, 4)), storage: savedSession, shows: 'filled', ready: '4 notes, newest first. 50 at a time.' },
+        end: { rpc: listed(notesPage(now, 4)), storage: savedSession, shows: 'filled', ready: '4 notes, newest first.' },
       } satisfies Record<string, ScreenState>,
     },
   }
