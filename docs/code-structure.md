@@ -113,6 +113,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── components/ui/             base files from the neobrutalism CLI
 │   └── lib/
 │       ├── utils.ts               cn(), which the base files import
+│       ├── openStatus.ts          the message from the service worker to an open page after a tap on an alert
 │       ├── pushMessage.ts         the title and body of a push, with pushMessage.test.ts
 │       └── track.ts               telemetry, off until a key is set
 └── supabase/

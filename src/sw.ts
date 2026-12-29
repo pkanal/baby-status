@@ -3,6 +3,7 @@
 // It also shows each push as an alert. It has no other route, so a Supabase call never passes through a cache (F43).
 import { cleanupOutdatedCaches, precacheAndRoute, type PrecacheEntry } from 'workbox-precaching'
 import { routes } from '@/app/routes'
+import { openStatus } from '@/lib/openStatus'
 import { pushMessage } from '@/lib/pushMessage'
 
 declare const self: ServiceWorkerGlobalScope & { precacheList: (PrecacheEntry | string)[] }
@@ -27,6 +28,17 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(openStatusPage())
 })
 
+/** Asks an open page to go to the status page itself, so it keeps its text. False when it does not answer. */
+function askPage(page: WindowClient): Promise<boolean> {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    port1.addEventListener('message', () => resolve(true))
+    port1.start()
+    setTimeout(() => resolve(false), 1000)
+    page.postMessage(openStatus, [port2])
+  })
+}
+
 /** Shows the status page in a window that is already open, or in a new one. */
 async function openStatusPage(): Promise<void> {
   const { scope } = self.registration
@@ -34,9 +46,9 @@ async function openStatusPage(): Promise<void> {
   // Other sites can share this origin on GitHub Pages, so only windows in scope count.
   const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
   const open = all.find((w) => w.url.startsWith(scope))
-  // Always moves the window: `url` keeps the address of the first load, so it does not show the current screen.
-  // The browser refuses to move a page that opened before the worker took over. Then a new window opens.
-  const moved = open !== undefined && (await open.navigate(home).then(() => true, () => false))
+  // A page of an older build, or a page that the phone has paused, does not answer. Then the browser loads the
+  // status page in its window. It refuses that for a page the worker does not run, so then a new window opens.
+  const moved = open !== undefined && ((await askPage(open)) || (await open.navigate(home).then(() => true, () => false)))
   if (moved) await open.focus()
   else await self.clients.openWindow(home)
 }

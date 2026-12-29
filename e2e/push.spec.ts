@@ -88,6 +88,31 @@ test('a tap closes the alert and brings an open page to the status page', async 
   expect(await alerts(page)).toEqual([])
 })
 
+test('a tap keeps a half-typed note when the status page is open', async ({ page, context }) => {
+  const worker = await openUnderWorker(page, context)
+  const note = page.getByLabel('Write a note')
+  await note.fill('Thinking of you')
+  await deliverPush(page, worker, '{"title":"Baby is here!"}')
+  await tap(worker)
+  await expect.poll(() => alerts(page), 'the tap closes the alert').toEqual([])
+  // Longer than the second that the worker waits for an answer, so a late reload also fails the test.
+  await page.waitForTimeout(1_300)
+  await expect(note).toHaveValue('Thinking of you')
+})
+
+test('a tap still opens the status page when the open page does not answer', async ({ page, context }) => {
+  // A page of an older build: it does not listen to the worker.
+  await page.addInitScript(() => {
+    navigator.serviceWorker.addEventListener = () => undefined
+  })
+  const worker = await openUnderWorker(page, context)
+  await page.goto(`/${states.install.hash}`)
+  await expect(page.getByText(states.home.states.filled.ready)).toBeHidden()
+  await deliverPush(page, worker, '{"title":"Baby is here!"}')
+  await tap(worker)
+  await expect(page.getByText(states.home.states.filled.ready), 'the status page shows').toBeVisible()
+})
+
 test('a tap with no open page opens the status page', async ({ page, context }) => {
   const worker = await openUnderWorker(page, context)
   const origin = new URL(page.url()).origin
