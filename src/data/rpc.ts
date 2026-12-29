@@ -115,11 +115,14 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
 /** An error with a code from errors.ts. Screens show errorText(code), never the message. */
 export class AppError extends Error {
   readonly code: ErrorCode
+  /** The size of the photo, for `photo_too_big`. errorText(code, sizeMb) shows it. */
+  readonly sizeMb: number | undefined
 
-  constructor(code: ErrorCode) {
+  constructor(code: ErrorCode, sizeMb?: number) {
     super(code)
     this.name = 'AppError'
     this.code = code
+    this.sizeMb = sizeMb
   }
 }
 
@@ -133,7 +136,7 @@ export function codeFromReply(body: unknown): ErrorCode | null {
   return typeof message === 'string' && isErrorCode(message) ? message : null
 }
 
-/** Calls one SQL function. This is the one fetch to Supabase and the one error path. */
+/** Calls one SQL function. This is the one fetch for SQL functions and the one error path. */
 export async function rpc<N extends RpcName>(name: N, ...args: ArgList<N>): Promise<Functions[N]['Returns']> {
   const started = performance.now()
   const fail = (failure: RpcFailure): AppError => {

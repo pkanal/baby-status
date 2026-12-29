@@ -40,6 +40,12 @@ describe('errorText', () => {
     expect(errorText('no_access')).toBe('You no longer have access.')
   })
 
+  it('gives the photo texts, with the size when there is one', () => {
+    expect(errorText('photo_too_big', 31)).toBe('This photo is 31 MB. Please pick a photo up to 25 MB.')
+    expect(errorText('photo_too_big')).toBe('Please pick a photo up to 25 MB.')
+    expect(errorText('photo_unreadable')).toBe('Please pick a JPEG or PNG.')
+  })
+
   it('knows which codes it has', () => {
     expect(isErrorCode('unknown')).toBe(true)
     expect(isErrorCode('setup_closed_x')).toBe(false)
