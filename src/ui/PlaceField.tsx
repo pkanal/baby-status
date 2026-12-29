@@ -57,8 +57,8 @@ export function PlaceField({ legend, value, onChange, mode, errors }: PlaceField
         <div className="flex flex-col gap-4">
           <Field label="Birth place name" type="text" autoComplete="off" value={place.name} onChange={(name) => set({ name })} />
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Latitude" type="text" inputMode="decimal" autoComplete="off" value={place.lat} onChange={(lat) => set({ lat })} error={errors?.lat} />
-            <Field label="Longitude" type="text" inputMode="decimal" autoComplete="off" value={place.lng} onChange={(lng) => set({ lng })} error={errors?.lng} />
+            <Field label="Latitude" type="text" autoComplete="off" value={place.lat} onChange={(lat) => set({ lat })} error={errors?.lat} />
+            <Field label="Longitude" type="text" autoComplete="off" value={place.lng} onChange={(lng) => set({ lng })} error={errors?.lng} />
           </div>
           <FieldFrame id={zoneId} label="Time zone">
             <select
