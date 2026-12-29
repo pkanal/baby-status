@@ -1,7 +1,14 @@
-import type { Note } from '@/data/api'
+import type { listNotes } from '@/data/api'
+
+/** One reply of list_notes. */
+export type NotesReply = Awaited<ReturnType<typeof listNotes>>
+/** A note in the full log. Only an admin gets one with `hidden` true. */
+export type LogNote = NotesReply['notes'][number]
+/** How many notes the reader can see in all, and how many of them are hidden. */
+export type NoteCounts = NonNullable<NotesReply['counts']>
 
 /** The notes on screen, newest first, and how many older notes the page has. */
-export type NotesPage = { notes: Note[]; older: number }
+export type NotesPage = { notes: LogNote[]; older: number }
 
 /** The notes on screen with the next page after them. `shown` is null before the first page. */
 export function addPage(shown: NotesPage | null, next: NotesPage): NotesPage {

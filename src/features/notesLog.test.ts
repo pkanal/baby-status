@@ -3,7 +3,7 @@ import { addPage, loadMoreText, nextCursor } from './notesLog'
 
 /** A page with the notes from id `from` down to id `to`. */
 const notesPage = (from: number, to: number) => ({
-  notes: Array.from({ length: from - to + 1 }, (_, i) => ({ id: from - i, by: 'Aunt Sam', body: 'Hi', createdAt: '2026-12-01T09:00:00Z', kind: 'note' })),
+  notes: Array.from({ length: from - to + 1 }, (_, i) => ({ id: from - i, by: 'Aunt Sam', body: 'Hi', createdAt: '2026-12-01T09:00:00Z', kind: 'note', hidden: false })),
   older: to - 1,
 })
 
