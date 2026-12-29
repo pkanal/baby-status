@@ -5,11 +5,12 @@ import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { arrivedLine } from './arrivedAt'
 import { moveTarget, type Move } from './moveStage'
-import { afterNoAccess, errorView, needsFull, newStage, refreshMs } from './refresh'
+import { newestNote } from './newestNote'
+import { afterNoAccess, errorView, needsFull, newsText, refreshMs } from './refresh'
 import { clearSaved, loadSaved, saveStatus } from './savedStatus'
 import { ago, timeAgo } from './timeAgo'
 
-/** A new stage that a refresh found. `id` is its change id, so each move gives one toast. */
+/** The stage after a move. `id` goes up by 1, so each move gives one toast. */
 export type StageUpdate = { stage: string; id: number }
 
 type StatusState = {
@@ -20,7 +21,8 @@ type StatusState = {
   toSetup: boolean
   /** True when a visitor with no session reaches a set-up page, so the screen sends them to sign in. */
   signedOut: boolean
-  update: StageUpdate | null
+  /** News that a refresh found, for the "New update!" toast. Each one is a new object. */
+  update: { text: string } | null
   /** The stage after this person's own move, for the "Stage moved" toast. */
   moved: StageUpdate | null
 }
@@ -55,6 +57,8 @@ export function useStatus() {
   const shown = useRef<Status | null>(state.data)
   // True while a refresh runs, so a slow reply and the next tick never overlap.
   const busy = useRef(false)
+  // True after the first refresh. Before it, a change can be older than this visit.
+  const live = useRef(false)
 
   const fail = useCallback((err: unknown) => {
     const code = codeOf(err)
@@ -79,17 +83,17 @@ export function useStatus() {
     decide().then(end, () => end('signin'))
   }, [])
 
-  // `own` is true after this person's move, so it gives no "New update!" toast.
+  // `own` is true after this person's move or update, so it gives no "New update!" toast.
   const load = useCallback(async (own = false) => {
     const status = await getStatus()
-    const stage = own ? null : newStage(shown.current, status)
+    const text = own ? null : newsText(shown.current, status, live.current)
     shown.current = status
     saveStatus(localStorage, status)
     setState((s) => ({
       ...s,
       data: status,
       error: null,
-      update: stage === null ? s.update : { stage, id: status.changeId },
+      update: text === null ? s.update : { text },
     }))
   }, [])
 
@@ -109,7 +113,7 @@ export function useStatus() {
         needsFull(saved, check) ? load() : setState((s) => (s.error === null ? s : { ...s, error: null })),
       )
     })
-    run.catch(fail).finally(() => {
+    run.then(() => void (live.current = true), fail).finally(() => {
       busy.current = false
     })
   }, [load, fail])
@@ -174,15 +178,11 @@ export function useStatus() {
       .finally(() => reload(true).then(() => setMoving(false)))
   }, [reload])
 
-  const { data, error, removed, toSetup, signedOut, update, moved } = state
+  const { data } = state
   return {
-    data,
-    loading: data === null && error === null && !removed,
-    error,
-    removed,
-    toSetup,
-    signedOut,
-    update,
+    ...state,
+    loading: data === null && state.error === null && !state.removed,
+    newest: data === null ? null : newestNote(data),
     updated: data === null ? '' : timeAgo(data.changedAt, now),
     ago: data === null ? '' : ago(data.changedAt, now),
     arrived: data === null ? '' : arrivedLine(data.pageName, data.arrivedAt),
@@ -194,7 +194,6 @@ export function useStatus() {
     move,
     moving,
     moveError,
-    moved,
     close,
   }
 }

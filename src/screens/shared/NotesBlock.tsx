@@ -7,7 +7,7 @@ import { NoteList } from './NoteList'
 
 type NotesBlockProps = {
   /** The newest notes, newest first. */
-  notes: { id: number; by: string; body: string; createdAt: string }[]
+  notes: { id: number; by: string; body: string; createdAt: string; kind: string }[]
   /** How many notes the page has in all. */
   count: number
   /** The name that a new note shows. */

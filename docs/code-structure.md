@@ -84,6 +84,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── savedStatus.ts         last known status in local storage, with savedStatus.test.ts
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
 │   │   ├── arrivedAt.ts           "Baby Bean arrived on Jun 3 at 4:12 AM." with Intl, with arrivedAt.test.ts
+│   │   ├── newestNote.ts          the stage-move note or the newest update, with newestNote.test.ts
 │   │   ├── useNotes.ts            post_note, for the note form on the status page
 │   │   ├── useNotesLog.ts         list_notes, on open and on "Load more"
 │   │   ├── notesLog.ts            pages, the cursor and "Load more (70 older)", with notesLog.test.ts
@@ -161,7 +162,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
-| `StageNote` | "Note from {by}" and the note in quotes | Panel | Status |
+| `StageNote` | "Note from {by}" and the note in quotes, with its line breaks: the note of the stage move or the newest parent update | Panel | Status |
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
 | `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
