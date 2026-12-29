@@ -30,7 +30,7 @@ Terms used in this doc:
 | PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
 | Telemetry | A `track()` module and a server hook, both off until a Honeycomb key is set. | $0 |
 | Photos | Later. | $0 |
-| Push | A phone alert for each stage move forward and each parent update. See "Push". | $0 |
+| Push | A phone alert for each stage move forward and each parent update, and for parents when a guest joins. See "Push". | $0 |
 
 Accounts each family needs, all on a personal email:
 
@@ -169,6 +169,7 @@ One row per email. Pre-approvals and members share this table.
 | `joined_at` | `timestamptz`, null | When they first signed in. Null means pre-approved, not joined. People shows it as "Not joined yet". |
 | `removed_at` | `timestamptz`, null | Not null means no access now. `restore_person` sets it back to null. |
 | `people_seen_at` | `timestamptz`, null | Admins only. The last time this admin opened the People list. Drives the "new" mark and the "N new since you last looked" banner. |
+| `join_pushed_at` | `timestamptz`, default `now()` | When the push sender took this join. Null means that its alert waits. Only the first `join` of a guest sets null. No function returns it. |
 
 Pre-approvals live in `people`, not in their own table, for 3 reasons:
 
@@ -268,7 +269,7 @@ Functions:
 | `photo_role_ok(min_role)` | Anyone signed in | Returns true if the caller is a member with at least that role, and false for everyone else. The photo policies call it. |
 | `check_email(email)` | Anyone, no sign-in | If the email belongs to a removed person, returns "removed". Otherwise returns "ok". The page calls it before it sends a code. |
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
-| `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. |
+| `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. The first join of a guest starts the phone alert to parents. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
 | `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, and the caller's name and role. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
 | `list_notes(before_id, only_hidden)` | Member | Returns up to 50 notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. A guest gets visible notes only. An admin also gets the hidden notes, with `hidden` true, and with `only_hidden` gets only those. After close, an admin gets what a guest gets. Each row has its `kind`, `older` (the count of notes after this page), `total` and `hidden_total`. |
@@ -331,7 +332,7 @@ The first version is an installable PWA.
 
 These parts are in the first version, so push needs no rebuild:
 
-1. The service worker is our own file and registers from the start. It has a `push` handler and a `notificationclick` handler. A new alert replaces the old one, and a tap opens the status page. Nobody has to install the app again.
+1. The service worker is our own file and registers from the start. It has a `push` handler and a `notificationclick` handler. A new alert replaces the old one with the same `tag`, and a tap opens the status page. Nobody has to install the app again.
 2. The manifest meets the iPhone home-screen rules: `display: 'standalone'`, icons and `apple-touch-icon`. iPhone sends web push only to an app on the home screen.
 3. Sign-in works inside the installed app, through `/#/signin`.
 4. The data model has the `push_subscriptions` table and its delete rule. See "`push_subscriptions`" above.
@@ -409,19 +410,20 @@ Members turn on alerts on the status page:
 2. "Turn off alerts" deletes the row first, then the phone's own subscription. If the first step fails, alerts stay on and the person sees an error.
 3. iPhone sends push only to the home screen app. So iPhone Safari shows the way to the install steps, not the button.
 
-A stage move or a parent update sends the alerts:
+A stage move, a parent update or a new guest sends the alerts:
 
-1. "Next stage" saves the move with `pushed_at` null. "Post update" does the same in `notes`. A trigger on each table then calls `send-push` through `pg_net`, which does not wait. It reads the project address from Vault, under the name `project_url`.
-2. If the address is missing or `pg_net` fails, the move or the update is still saved. The database log gets a warning, and the alert waits for the next call.
-3. `send-push` sets `pushed_at` and reads the rows of each table in one update. So 2 calls at the same time never send twice. If more than one alert waits, only one sends: the newest stage move, or the newest update when no move waits. A hidden update never sends.
+1. "Next stage" saves the move with `pushed_at` null. "Post update" does the same in `notes`. The first join of a guest sets `people.join_pushed_at` to null. A trigger on each table then calls `send-push` through `pg_net`, which does not wait. It reads the project address from Vault, under the name `project_url`.
+2. If the address is missing or `pg_net` fails, the move, the update or the join is still saved. The database log gets a warning, and the alert waits for the next call.
+3. `send-push` sets `pushed_at` or `join_pushed_at` and reads the rows of each table in one update. So 2 calls at the same time never send twice. If more than one move or update waits, only one sends: the newest stage move, or the newest update when no move waits. A hidden update never sends.
 4. It sends to each phone of a person who is not removed, except the person who moved the stage or wrote the update. For a stage move, the title is the stage name. The body is the note. With no note, it is "The stage moved.", or "Tap to see the news." at the last stage. For an update, the title is "Note from" and the name, and the body is the text, cut to 120 characters.
-5. A push that gets a 404 or 410 deletes that phone. No push is sent again. Each push has 10 seconds, and 20 go out at the same time.
+5. A join alert goes to parents only, for example "Sam joined". If more than one guest waits, one alert names them, or counts them when there are more than 3. It has its own tag, so it does not replace an alert about the status.
+6. A push that gets a 404 or 410 deletes that phone. No push is sent again. Each push has 10 seconds, and 20 go out at the same time.
 
 Safety of the sender:
 
 - Anyone can call it, because the database has no user token. So it ignores what the caller sends, and it answers only "ok". A call with no waiting alert does nothing.
 - It sends only to the push services of Google, Apple, Mozilla and Microsoft, and it follows no redirect. A phone's address comes from the browser, so a guest could save any address.
-- It uses the project's secret key, which has the `service_role` role. That role can read only the columns that the sender needs. It can write only `pushed_at` in `status_changes` and `notes`, and delete only from `push_subscriptions`.
+- It uses the project's secret key, which has the `service_role` role. That role can read only the columns that the sender needs. It can write only `pushed_at` in `status_changes` and `notes`, and `join_pushed_at` in `people`, and delete only from `push_subscriptions`.
 - Its log holds only counts and HTTP status codes of the pushes.
 
 ## Later: alerts
