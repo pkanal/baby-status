@@ -59,7 +59,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── main.tsx                   mounts the app, registers the service worker
 │   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
 │   ├── sw.ts                      service worker: precache every built file. Push handlers go here later.
-│   ├── themes/                    tokens.css, light.css, dark.css, names.ts, themes.test.ts (frontend.md, Themes)
+│   ├── themes/                    tokens.css, light.css, dark.css, names.ts, color.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
 │   │   ├── routes.ts              the one route table: links and event names, no screens
