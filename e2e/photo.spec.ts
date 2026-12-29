@@ -60,6 +60,7 @@ test('a phone photo comes out small, upright and with no GPS data', async ({ pag
     if (plain === null) throw new Error('no JPEG')
     const picked = new File([plain.slice(0, 2), new Uint8Array(sent.exif), plain.slice(2)], 'IMG_1.jpg', { type: 'image/jpeg' })
 
+    // Safari adds an EXIF block of its own to a canvas JPEG, with only the size and the color space. Chromium adds none.
     /** True when the file has an EXIF block: a JPEG marker FF E1 before the pixels. */
     const hasExif = async (blob: Blob) => {
       const bytes = new DataView(await blob.arrayBuffer())

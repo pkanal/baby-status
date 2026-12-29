@@ -177,6 +177,8 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
+| `BabyPhoto` | The photo in a 4 to 3 box, cut to fit. `size`: `lg` (full width), `sm` (160 px). While `src` is empty, it shows a `Loading` box of the same size. | Loading | PhotoField, the final baby page (#74) |
+| `PhotoField` | Label, the photo or a dashed box, a button that opens the phone's photo picker, hint, error line. `onPick` gets the file. An empty `photoUrl` shows the loading box. | FieldFrame, BabyPhoto, Button, Emoji | the details form (#74) |
 | `StageNote` | "Note from {by}" and the note in quotes, with its line breaks: the note of the stage move or the newest parent update | Panel | Status |
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
@@ -190,7 +192,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `ErrorBox` | Inline error with an optional `title` and an optional "Try again". It is a `danger` `Callout`, so it has `data-part="error-box"` and uses `--danger`. | Callout, Button | all forms, Status (offline) |
 | `Callout` | A box with an optional title, text (which can hold a `TextLink`) and an optional `action`. `variant`: `info` (a tip, `role="note"`), `danger` (an error, `--danger` tokens, `role="alert"`, `data-part="error-box"`). | Alert | Join (tip), SignIn (app box), Status (page closed), ErrorBox |
 | `Empty` | Empty state: one line, or an optional bold `title` and a line. `data-part="empty"`. | Panel | People (only you) |
-| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page). | Skeleton, Panel | Status, People |
+| `Loading` | Placeholder blocks while data loads. `data-part="loading"`. `variant`: `rows`, `status` (the shape of the status page), `fill` (one block that fills its box). | Skeleton, Panel | Status, People |
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
 | `Tabs` | Filter tabs under a visible `label`, for example "All (120)" and "Hidden (2)". The current tab has a check mark, so color is not alone. Each tab is 44 px tall. Load it with its screen through `lazy()`, because only admins see it (F46). | Tabs, Emoji | Notes (admin) |
 | `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
