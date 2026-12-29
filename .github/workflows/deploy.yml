@@ -73,6 +73,41 @@ jobs:
       # --use-api bundles on Supabase's side, so the job pulls no Docker image.
       - run: npx supabase functions deploy send-push --remote="$SUPABASE_PROJECT_REF" --use-api --yes
 
+  # The stage trigger reads the project address from Vault, so no address is in the code (H10).
+  # Its own job: if it fails, the page still deploys, and the run shows the error.
+  project-url:
+    needs: migrate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Adds the secret once. A later run changes it only when the address is different.
+      - name: Write the project address to Vault
+        run: |
+          file=$(mktemp)
+          trap 'rm -f "$file"' EXIT
+          cat > "$file" <<SQL
+          with want (url) as (values ('https://$SUPABASE_PROJECT_REF.supabase.co')),
+          have as (select id, decrypted_secret as url from vault.decrypted_secrets where name = 'project_url')
+          select case
+            when not exists (select 1 from have) then vault.create_secret(want.url, 'project_url')::text
+            when exists (select 1 from have where have.url is distinct from want.url)
+              then (select vault.update_secret(have.id, want.url)::text from have)
+          end is not null as changed from want;
+          SQL
+          if ! npx supabase db query --remote="$SUPABASE_PROJECT_REF" --file "$file" --yes; then
+            echo "::error::Could not write project_url to Vault, so stage moves send no alerts. Run this once in the Supabase SQL editor, with your project ref: select vault.create_secret('https://<project ref>.supabase.co', 'project_url');"
+            exit 1
+          fi
+
   build:
     # After functions, so a new page never goes live without its function.
     needs: functions

@@ -310,6 +310,8 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 
 The `functions` job copies `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` into the Supabase Edge Function secrets, then deploys `send-push`. `VAPID_SUBJECT` is the site URL, so no email is in it. If a push key is missing, the deploy stops before the migrations, so nothing changes.
 
+The `project-url` job writes the project address to Supabase Vault under the name `project_url`. The stage trigger (#59) reads it there, so no address is in the code. A second run changes nothing. If the job fails, the page still deploys, and the error gives the one SQL line that does the same by hand.
+
 Each Pages deploy replaces the whole site, but an open page loads its screen files later, by the old names. So after `npm run build`, one step downloads the `assets/` files of the live site that `dist/assets/` does not have (#29). It keeps only the deploy before. Vite puts a hash in each file name, so an old file never replaces a new one.
 
 ## PWA
