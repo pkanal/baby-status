@@ -16,7 +16,7 @@ Sections named in a line are in [architecture.md](architecture.md).
 10. 2026-12-16. Notes: every member sees them. Admins can hide a note and show it again. The status page shows the newest 3. The full log shows 50 a page.
 11. 2026-12-16. Public and generic: the repo is public. The code holds no personal details. Each family's details live only in its own Supabase.
 12. 2026-12-16. PWA in the first version: people can add the page to the home screen.
-13. 2026-12-16. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Later: push".
+13. 2026-12-16. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Push".
 14. 2026-12-16. Telemetry and alerts: later. The code is ready for telemetry from the start. See "Telemetry hooks" and "Later: alerts".
 15. 2026-12-16. Photos: later. They come after the first version is live.
 16. 2026-12-17. Babel as a dependency of a build plugin is OK, for example `vite-plugin-pwa` through `workbox-build`. Our code never runs through it.
@@ -32,4 +32,5 @@ Sections named in a line are in [architecture.md](architecture.md).
 26. 2026-12-28. People has no "Latest notes" block. Admins hide and show notes only on the Notes screen.
 27. 2026-12-29. A feature PR can change the push sender (`supabase/functions/`) and the existing `src/sw.ts` (P5). Each alert needs a database change and a sender change, so each alert is one PR. `deploy.yml` stays `tooling`.
 28. 2026-12-29. `photo_role_ok` is the 6th function that skips `private.require_role` as its first line (H5). The photo storage policies need a yes or no, so it returns false where a member function raises `no_access`.
+29. 2026-12-29. Signs: the parents' form computes the sun, moon and rising signs in the browser, in the tropical zodiac. The parent types the birth place by hand, so there is no place search and no outside service. Without a birth time there is no rising sign, and a sun or moon sign that changes on that day is not shown.
 31. 2026-12-29. Photo code: `src/data/photo.ts` is the only exception to H2 and F21. It calls the Storage API with plain `fetch`, because a SQL function cannot take a file. The phone makes each photo smaller before the upload: a JPEG with a long edge of 1600 px, under 1 MB, and no GPS data. The largest file a person can pick is 25 MB.
