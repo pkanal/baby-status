@@ -37,18 +37,19 @@ Screens say what to show. Parts decide how it looks. Themes decide the colors.
 
 ## Themes
 
-The owner wants fun themes later. So a new theme is one small CSS file, and no part changes. The neobrutalism library has light tokens only, so `dark.css` uses our own values.
+The owner wants fun themes later. So a new theme is one small CSS file, and no part changes. Four inputs at the top of `tokens.css` set the look: `--theme-page`, `--theme-main`, `--theme-celebrate` and `--theme-ink`. `light.css` and `dark.css` derive every other color from them, except the error red. To change the look, change the 4 inputs and the plain values in `dark.css`.
 
 ```text
 src/themes/
-  tokens.css     @theme inline: maps each token into Tailwind classes
-  light.css      [data-theme="light"] { every token }   from the neobrutalism blue theme
-  dark.css       [data-theme="dark"]  { every token }   our own values
+  tokens.css     the 4 inputs, then @theme inline: maps each token into Tailwind classes
+  light.css      [data-theme="light"] { every token }   derived from the inputs
+  dark.css       [data-theme="dark"]  { every token }   plain values, then the derived ones in @supports
   names.ts       export type ThemeName = 'light' | 'dark'
-  themes.test.ts fails if a theme misses a token or sets anything else
+  themes.test.ts fails if a theme misses a token or sets anything else, or if contrast is too low
+  color.ts       color math for the test. The app does not load it
 ```
 
-Tokens. The names are the library's names, so the base files work with no edit. We add 4: `--danger`, `--danger-foreground`, `--celebrate` and `--shadow-color`.
+Tokens. The names are the library's names, so the base files work with no edit. We add 5: `--danger`, `--danger-foreground`, `--celebrate`, `--celebrate-foreground` and `--shadow-color`.
 
 | Token | What it colors or sets |
 |---|---|
@@ -56,17 +57,17 @@ Tokens. The names are the library's names, so the base files work with no edit. 
 | `--secondary-background` | cards, lists, inputs |
 | `--foreground` | text and icons |
 | `--main` | the accent: buttons, progress, the current stage |
-| `--main-foreground` | text on `--main` |
+| `--main-foreground` | text on `--main`: the light card color or ink, whichever has more contrast on `--main` |
 | `--border` | all 2 px borders |
 | `--ring` | the focus ring |
 | `--overlay` | the layer behind a dialog |
 | `--danger`, `--danger-foreground` | error boxes and error lines |
-| `--celebrate` | the "Baby is here!" card |
+| `--celebrate`, `--celebrate-foreground` | the "Baby is here!" card and the text on it |
 | `--shadow-color`, `--shadow-x`, `--shadow-y` | the hard shadow. `tokens.css` builds `--shadow` from them. |
 | `--radius` | corner radius |
 | `--font-body`, `--font-heading`, `--font-weight-base`, `--font-weight-heading` | fonts |
 
-- **F14.** Each theme file sets every token in `tokens.css`, and nothing else, under one `[data-theme="<name>"]` selector. Its name is in `names.ts`.
+- **F14.** Each theme file sets every token in `tokens.css`, and nothing else, under one `[data-theme="<name>"]` selector. A color that uses `oklch(from ...)` goes in a second rule with the same selector, inside `@supports (color: oklch(from red l c h))`. The first rule then holds a plain value for it, within 1 step per channel, for older phones. Its name is in `names.ts`.
 - **F15.** A PR that adds a theme changes only `src/themes/` and one `@import` line in `src/index.css`.
 - **F16.** No `dark:` classes anywhere in `src/`. Themes replace them.
 - **F17.** Only the small script in `index.html` reads `prefers-color-scheme` or sets `data-theme`. No file in `src/` does.
@@ -77,14 +78,14 @@ Tokens. The names are the library's names, so the base files work with no edit. 
 Add a theme:
 
 1. Copy `src/themes/light.css` to `src/themes/<name>.css`, and change the selector to `[data-theme="<name>"]`.
-2. Change the token values. Keep every token name.
+2. Change the token values. Keep every token name. The 4 inputs are shared, so a theme with its own palette sets plain colors.
 3. Add one `@import` line in `src/index.css`, and add the name to `src/themes/names.ts`.
 4. Run `npm run check`. A missing token makes the theme test fail.
 5. Push. CI checks contrast in every theme and posts screenshots of each screen in the new theme.
 
-Dark themes need extra care. Black borders and black shadows disappear on a dark page, so `--border` and `--shadow-color` are light in `dark.css`. `--main` with `--main-foreground`, `--danger` and `--celebrate` each need 4.5 to 1 contrast. `--overlay` stays darker than the page.
+Dark themes need extra care. Black borders and black shadows disappear on a dark page, so `--border` and `--shadow-color` are light in `dark.css`. In `dark.css`, `--foreground` is light but the celebrate card is light too, so its text uses `--celebrate-foreground`. `--overlay` is never lighter than the page.
 
-`themes.test.ts` checks these pairs in every theme. Placeholder text in the base input and textarea needs 4.5 to 1 on `--secondary-background`. `--main` needs 3 to 1 on `--background` and on `--secondary-background`, because the progress bar and the current menu item are not text. `--main-foreground` needs 4.5 to 1 on `--main`. A part that sets `bg-main` behind text also sets `text-main-foreground`.
+`themes.test.ts` checks these pairs in every theme. Placeholder text in the base input and textarea needs 4.5 to 1 on `--secondary-background`. `--main` needs 3 to 1 on `--background` and on `--secondary-background`, because the progress bar and the current menu item are not text. These text colors need 4.5 to 1: `--foreground` on the page and on a card, `--main-foreground` on `--main`, `--celebrate-foreground` on `--celebrate`, and `--danger-foreground` on `--danger`. A part that sets `bg-main` behind text also sets `text-main-foreground`.
 
 ## State and data
 

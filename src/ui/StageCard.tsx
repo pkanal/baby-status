@@ -6,7 +6,7 @@ import { Tag } from './Tag'
 
 const card = cva('', {
   variants: {
-    look: { current: 'bg-secondary-background', celebrate: 'bg-celebrate text-main-foreground' },
+    look: { current: 'bg-secondary-background', celebrate: 'bg-celebrate text-celebrate-foreground' },
   },
 })
 

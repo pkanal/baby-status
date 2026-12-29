@@ -1,17 +1,18 @@
-/* The neobrutalism.dev blue theme. --main is darker, so it has 3 to 1 contrast on the page and on a card. */
+/* Derived from the 4 inputs in tokens.css. Text on main is the card color, because main is dark here. */
 [data-theme="light"] {
-  --background: hsl(214 95% 93%);
-  --secondary-background: oklch(100% 0 0);
-  --foreground: oklch(0% 0 0);
-  --main: hsl(217 100% 58%);
-  --main-foreground: oklch(0% 0 0);
-  --border: oklch(0% 0 0);
-  --ring: oklch(0% 0 0);
-  --overlay: oklch(0% 0 0 / 0.8);
+  --background: var(--theme-page);
+  --secondary-background: color-mix(in oklch, var(--theme-page), white 70%);
+  --foreground: var(--theme-ink);
+  --main: var(--theme-main);
+  --main-foreground: var(--secondary-background);
+  --border: var(--theme-ink);
+  --ring: var(--theme-ink);
+  --overlay: color-mix(in srgb, var(--theme-ink) 80%, transparent);
   --danger: hsl(0 72% 42%);
   --danger-foreground: oklch(100% 0 0);
-  --celebrate: hsl(48 100% 55%);
-  --shadow-color: oklch(0% 0 0);
+  --celebrate: var(--theme-celebrate);
+  --celebrate-foreground: var(--theme-ink);
+  --shadow-color: var(--theme-ink);
   --shadow-x: 4px;
   --shadow-y: 4px;
   --radius: 5px;

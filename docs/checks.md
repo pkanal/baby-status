@@ -149,13 +149,13 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | F11 | Class pattern | ast-grep | Gradient, blur and soft shadow classes | yes |
 | F12 | Import ban, attribute check | ast-grep | The base Button imported elsewhere, or used without `noShadow` | yes |
 | F13 | Computed font size | Playwright | An input under 16 px | yes |
-| F14 | Token sets of each theme file | Vitest `themes.test.ts` | A missing token, an extra rule, a name not in `names.ts` | yes |
+| F14 | Token sets of each theme file | Vitest `themes.test.ts` | A missing token, an extra rule, a name not in `names.ts`, a plain value that differs from its derived color | yes |
 | F15 | Changed paths of a theme PR | `check-repo.sh --pr` | A theme PR that touches other files | yes |
 | F16 | Class pattern | ast-grep | `dark:` in `src/` | yes |
 | F17 | Call and string pattern | ast-grep | `prefers-color-scheme` or `data-theme` in `src/` | yes |
 | F18 | Dark and light color scheme runs | Playwright | A wrong or late `data-theme` | yes |
 | F19 | Package deny-list | `check-repo.sh` | A theme or CSS-in-JS package | yes |
-| F20 | Built `index.html` | Playwright | A missing `theme-color` tag for a scheme | yes |
+| F20 | Built `index.html`, page color of each theme | Playwright, Vitest `themes.test.ts` | A missing `theme-color` tag for a scheme. A tag or manifest color that is not the page color. | yes |
 | F21 | Call pattern, package deny-list | ast-grep, `check-repo.sh` | `fetch(` outside `rpc.ts` and `track.ts` | yes |
 | F22 | Import count | ast-grep | A screen with a third hook from `features` | yes |
 | F23 | Call pattern, package deny-list | ast-grep, `check-repo.sh` | `createContext` outside `src/app/`. A state library. | yes |
