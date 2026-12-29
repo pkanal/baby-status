@@ -22,10 +22,11 @@ export const routes = {
   notes: { href: '#/notes', event: '/notes' },
 } satisfies Record<string, Route>
 
-/** The admin menu on the parent view and on People. */
+/** The admin menu on the parent view, People and Notes. */
 export const adminMenu = [
   { label: 'Home', href: routes.home.href },
   { label: 'People', href: routes.people.href },
+  { label: 'Notes', href: routes.notes.href },
 ]
 
 export type RouteKey = keyof typeof routes

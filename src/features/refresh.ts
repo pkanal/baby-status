@@ -20,8 +20,9 @@ export function needsFull(saved: Status | null, check: StatusCheck): boolean {
 export function newsText(before: Status | null, after: Status, live: boolean): string | null {
   if (before === null) return null
   if (before.changeId !== after.changeId) return `The stage is now: ${after.stage}`
-  // An older update can become the newest one, when an admin hides the newest. That is no news.
-  const newer = after.updateAt !== '' && (before.updateAt === '' || Date.parse(after.updateAt) > Date.parse(before.updateAt))
+  // An old update can come back when an admin hides or shows one. That is no news. So a new update
+  // is newer than the last notes change this page saw. The server sets both times, not the phone.
+  const newer = after.updateAt !== '' && Date.parse(after.updateAt) > Date.parse(before.notesChangedAt)
   return live && newer ? `${after.updateBy} posted an update.` : null
 }
 

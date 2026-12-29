@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useState } from 'react'
-import { listNotes } from '@/data/api'
+import { getStatus, listNotes } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
-import { addPage, nextCursor, type NotesPage } from './notesLog'
+import { adminNotesFor } from './adminNotes'
+import { addPage, nextCursor, type NoteCounts, type NotesPage } from './notesLog'
 import { noteCountText } from './noteTime'
 
-/** `loadedAt` is when the newest page came, in ms, for the note times. */
-type LogData = NotesPage & { loadedAt: number }
+/** What the admin view starts with. `menu` is false for a helper, who gets the guest way back. */
+export type AdminStart = { menu: boolean; pageName: string; you: string; counts: NoteCounts }
+
+/** `loadedAt` is when the newest page came, in ms, for the note times. `admin` is null for a guest. */
+export type LogData = NotesPage & { loadedAt: number; admin: AdminStart | null }
 
 /**
- * The full notes log, 50 at a time. It calls list_notes() on open and on `more` only, never on a
- * timer. A person with no access goes home (`home`), where the status page says why.
+ * The full notes log, 50 at a time. On open it calls get_status() for the role, and list_notes().
+ * `more` calls list_notes() again. Nothing runs on a timer. A person with no access goes home
+ * (`home`), where the status page says why.
  */
 export function useNotesLog() {
   const [data, setData] = useState<LogData | null>(null)
@@ -19,8 +24,15 @@ export function useNotesLog() {
   const [home, setHome] = useState(false)
 
   const load = useCallback((shown: LogData | null) => {
-    listNotes(nextCursor(shown))
-      .then((next) => setData({ ...addPage(shown, next), loadedAt: Date.now() }))
+    const open = async () => {
+      const [status, first] = await Promise.all([getStatus(), listNotes(null)])
+      const view = adminNotesFor(status)
+      const counts = first.counts ?? { total: 0, hidden: 0 }
+      return { ...addPage(null, first), admin: view === null ? null : { ...view, pageName: status.pageName, you: status.you, counts } }
+    }
+    const next = shown === null ? open() : listNotes(nextCursor(shown)).then((page) => ({ ...addPage(shown, page), admin: shown.admin }))
+    next
+      .then((page) => setData({ ...page, loadedAt: Date.now() }))
       .catch((err: unknown) => {
         const code = err instanceof AppError ? err.code : 'unknown'
         if (code === 'no_access') setHome(true)
@@ -31,7 +43,7 @@ export function useNotesLog() {
 
   useEffect(() => load(null), [load])
 
-  /** Loads the next 50, or the first 50 again after an error on open. */
+  /** Loads the next 50, or starts again after an error on open. */
   const more = useCallback(() => {
     setLoading(true)
     setError(null)

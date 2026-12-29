@@ -165,14 +165,17 @@ isOneToOne: false
               "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"update_at": string,"update_body": string,"update_by": string,"you": string
             }[]
                            },
+"hide_note":
+{ Args: { "note_id": number }; Returns: undefined
+                           },
 "join":
 { Args: { "link_secret"?: string,"name"?: string }; Returns: {
               "first_join": boolean,"page_name": string,"role": string,"you": string
             }[]
                            },
 "list_notes":
-{ Args: { "before_id"?: number }; Returns: {
-              "body": string,"by": string,"created_at": string,"id": number,"kind": string,"older": number
+{ Args: { "before_id"?: number,"only_hidden"?: boolean }; Returns: {
+              "body": string,"by": string,"created_at": string,"hidden": boolean,"hidden_total": number,"id": number,"kind": string,"older": number,"total": number
             }[]
                            },
 "list_people":
@@ -209,6 +212,9 @@ isOneToOne: false
                            },
 "setup_open":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"show_note":
+{ Args: { "note_id": number }; Returns: undefined
                            }
           }
           Enums: {
