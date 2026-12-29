@@ -18,7 +18,7 @@ function fakeBrowser(width: number, height: number, bytes: (quality: number) => 
   const canvas = {
     width: 0,
     height: 0,
-    getContext: () => ({ drawImage: vi.fn() }),
+    getContext: () => ({ fillRect: vi.fn(), drawImage: vi.fn() }),
     toBlob: vi.fn((done: (blob: Blob) => void, type: string, quality: number) => done(new Blob([new Uint8Array(bytes(quality))], { type }))),
   }
   vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width, height, close: vi.fn() })))

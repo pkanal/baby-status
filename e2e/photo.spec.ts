@@ -40,7 +40,7 @@ function exifBlock(): number[] {
   return [0xff, 0xe1, ...u16(body.length + 2), ...body]
 }
 
-test('a phone photo comes out small, upright and with no GPS data', async ({ page }) => {
+test('a phone photo comes out small, upright and with no GPS data, and a see-through PNG gets a white background', async ({ page }) => {
   await page.goto('/')
   const code = `data:text/javascript;base64,${Buffer.from(await photoCode()).toString('base64')}`
   const seen = await page.evaluate(async (sent) => {
@@ -72,13 +72,23 @@ test('a phone photo comes out small, upright and with no GPS data', async ({ pag
     const bitmap = await createImageBitmap(photo)
     draw.drawImage(bitmap, 0, 0)
     const blueAt = (x: number, y: number) => (draw.getImageData(x, y, 1, 1).data[2] ?? 0) > 128
+    const [topIsBlue, bottomIsBlue] = [blueAt(600, 100), blueAt(600, 1500)]
+
+    // A PNG with nothing drawn on it, so every pixel is see-through.
+    const clear = document.createElement('canvas')
+    const clearPng = await new Promise<Blob | null>((resolve) => clear.toBlob(resolve))
+    if (clearPng === null) throw new Error('no PNG')
+    draw.drawImage(await createImageBitmap(await shrinkPhoto(new File([clearPng], 'clear.png'))), 0, 0)
+    const background = [...draw.getImageData(10, 10, 1, 1).data]
+
     return {
       pickedExif: await hasExif(picked),
       exif: await hasExif(photo),
       type: photo.type,
       size: [bitmap.width, bitmap.height],
-      topIsBlue: blueAt(600, 100),
-      bottomIsBlue: blueAt(600, 1500),
+      topIsBlue,
+      bottomIsBlue,
+      background,
       notAPhoto: await shrinkPhoto(new File(['not a photo'], 'notes.txt')).catch((e: { code?: string }) => e.code),
     }
   }, { code, exif: exifBlock() })
@@ -91,6 +101,7 @@ test('a phone photo comes out small, upright and with no GPS data', async ({ pag
     size: [1200, 1600],
     topIsBlue: true,
     bottomIsBlue: false,
+    background: [255, 255, 255, 255],
     notAPhoto: 'photo_unreadable',
   })
 })
