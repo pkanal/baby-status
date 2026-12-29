@@ -209,6 +209,9 @@ isOneToOne: false
 "next_stage":
 { Args: { "note"?: string }; Returns: undefined
                            },
+"photo_role_ok":
+{ Args: { "min_role": string }; Returns: boolean
+                           },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
