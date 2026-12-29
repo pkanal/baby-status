@@ -119,6 +119,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │       ├── utils.ts               cn(), which the base files import
 │       ├── openStatus.ts          the message from the service worker to an open page after a tap on an alert
 │       ├── pushMessage.ts         the title and body of a push, with pushMessage.test.ts
+│       ├── signs.ts               the sun, moon and rising signs of a birth, and checkPlace, with signs.test.ts. Only the parents' form loads it, with import().
 │       └── track.ts               telemetry, off until a key is set
 └── supabase/
     ├── config.jsonc               local Supabase config: 6-digit code, email limits, exposed schemas. The deploy reads its `functions` part.
@@ -160,7 +161,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | Part | What it is | Built on | Used by |
 |---|---|---|---|
 | `Page` | Page frame at phone width. Optional `title`, `subtitle` and a `top` slot above the title. `variant`: `phone`, `center` (content centered top to bottom). | layout only | all screens |
-| `Panel` | The one card: a column of content on the card background. `size`: `md`, `sm`. `gap`: `md` (16 px), `sm` (8 px). `align`: `start`, `center`. `Notice`, `Empty`, `StageNote`, `PersonCard`, `CopyLink` and `Loading` are built on it. | Card | Setup, People, SignInSteps, Status (admin) |
+| `Panel` | The one card: a column of content on the card background. `size`: `md`, `sm`, `tile` (narrow sides, for 3 cards in a row). `gap`: `md` (16 px), `sm` (8 px). `align`: `start`, `center`. `Notice`, `Empty`, `StageNote`, `PersonCard`, `CopyLink`, `Loading` and the `BigThree` tiles are built on it. | Card | Setup, People, SignInSteps, Status (admin) |
 | `Emoji` | An emoji with `aria-hidden`. `size`: `inline` (in text or a button), `lg`, `xl` (on its own line). Every emoji in the parts goes through it. | layout only | Join (welcome), SignIn (welcome back), buttons, Notice, StageCard, StageList |
 | `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
@@ -169,10 +170,10 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route or a small action. The button takes `pending`. `variant`: `text`, `row` (a box with a › at the end, for links only). | Emoji | SignIn, Join, Status (install help, all notes), SignInSteps (go back), NotesLog |
 | `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
-| `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
+| `Field` | Label, input, optional `placeholder`, optional `suffix` (a unit after the input, for example "lb"), a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
 | `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line. Over `max`, the counter is bold and uses `--danger`. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Label, Textarea | Status (note with the next stage, or an update), NoteForm |
 | `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status (not in the parent view) |
-| `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
+| `FieldFrame` | The label, hint and error line that the 3 fields and the `PlaceField` select share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField, PlaceField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
 | `StageNote` | "Note from {by}" and the note in quotes, with its line breaks: the note of the stage move or the newest parent update | Panel | Status |
@@ -192,6 +193,9 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `AdminNav` | "{pageName} admin", "You: {you}", and the admin menu with one equal column per item. The current item has `aria-current="page"` and an underline. | layout only, Tag | Status (admin), People |
 | `Tabs` | Filter tabs under a visible `label`, for example "All (120)" and "Hidden (2)". The current tab has a check mark, so color is not alone. Each tab is 44 px tall. Load it with its screen through `lazy()`, because only admins see it (F46). | Tabs, Emoji | Notes (admin) |
 | `PersonCard` | One person: name, tags, email, join time, actions and an optional reason | Panel | People |
+| `BabyStats` | A card with one row for each fact: an emoji, a label and a value. A row with no value is not shown. | Emoji | the final baby page (#76) |
+| `BigThree` | The sun, moon and rising signs under a heading. `layout`: `tiles` (one card each), `list` (flat rows inside a `Panel`). A `null` sign is not shown. With no sign, it shows nothing. | Panel, Heading, Emoji | the final baby page and the details form (#76) |
+| `PlaceField` | The birth place, typed by hand. `mode`: `fields` (a name, latitude, longitude and time zone), `saved` (the place and "Change", which opens the fields). | Field, FieldFrame, Button | Setup and the details form (#76) |
 | `Toaster`, `notify()` | Short messages after an action, with an optional second line: `notify(title, kind, text)` | Toast | App, every write |
 
 Mockup styles that no v1 part covers yet. Add each part with the feature that needs it:
