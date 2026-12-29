@@ -66,7 +66,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── screens.ts             the screen for each route, lazy imports for all but Status
 │   │   └── useHashRoute.ts        a small hash router (about 30 lines)
 │   ├── screens/
-│   │   ├── Status.tsx             #/ the stage for everyone, Next stage and Back for parents
+│   │   ├── Status.tsx             #/ the stage for everyone, Next stage, Post update and Back for parents
 │   │   ├── Join.tsx               #/join/<secret> a guest joins with the shared link
 │   │   ├── SignIn.tsx             #/signin a person on the list signs in again
 │   │   ├── People.tsx             #/people list, add a parent, remove, copy link (lazy)
@@ -85,6 +85,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
 │   │   ├── arrivedAt.ts           "Baby Bean arrived on Jun 3 at 4:12 AM." with Intl, with arrivedAt.test.ts
 │   │   ├── newestNote.ts          the stage-move note or the newest update, with newestNote.test.ts
+│   │   ├── usePostUpdate.ts       post_update, for "Post update" in the parent view
 │   │   ├── useNotes.ts            post_note, for the note form on the status page
 │   │   ├── useNotesLog.ts         list_notes, on open and on "Load more"
 │   │   ├── notesLog.ts            pages, the cursor and "Load more (70 older)", with notesLog.test.ts
@@ -157,7 +158,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
-| `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line. Over `max`, the counter is bold and uses `--danger`. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Label, Textarea | Status (note with the next stage), NoteForm |
+| `TextAreaField` | Label, hint, a text box for a few lines, optional counter (`max`) and error line. Over `max`, the counter is bold and uses `--danger`. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Label, Textarea | Status (note with the next stage, or an update), NoteForm |
 | `NoteForm` | The card for a new note: "Write a note", a hint, the text box with a counter, an optional error and "Post note". A blank or over-long note shows its error and does not call `onSubmit`. `sendNote.ts` decides that. | Panel, TextAreaField, ErrorBox, Button | Status (not in the parent view) |
 | `FieldFrame` | The label, hint and error line that the 3 fields share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |

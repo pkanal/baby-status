@@ -4,14 +4,11 @@ import { accessToken, endSession, sessionEmail } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { arrivedLine } from './arrivedAt'
-import { moveTarget, type Move } from './moveStage'
+import { moveTarget, type Move, type StageUpdate } from './moveStage'
 import { newestNote } from './newestNote'
 import { afterNoAccess, errorView, needsFull, newsText, refreshMs } from './refresh'
 import { clearSaved, loadSaved, saveStatus } from './savedStatus'
 import { ago, timeAgo } from './timeAgo'
-
-/** The stage after a move. `id` goes up by 1, so each move gives one toast. */
-export type StageUpdate = { stage: string; id: number }
 
 type StatusState = {
   data: Status | null

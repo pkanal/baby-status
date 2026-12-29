@@ -11,7 +11,7 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
 
 /**
  * #/ the stage and the newest notes for every member. Parents also get the note field and the "Next
- * stage" and "Back" buttons. After close, everyone sees the last status with "This page is
+ * stage", "Post update" and "Back" buttons. After close, everyone sees the last status with "This page is
  * closed". On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
@@ -86,7 +86,7 @@ export function Status() {
       <StageList stages={data.stages} current={data.current} />
       {parent && (
         <Suspense fallback={null}>
-          <ParentView data={data} {...moves} />
+          <ParentView data={data} reload={reload} {...moves} />
         </Suspense>
       )}
       <NotesBlock

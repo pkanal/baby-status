@@ -24,7 +24,7 @@ Terms used in this doc:
 | Data and checks | Supabase Postgres. Row level security is on, and the browser cannot read any table directly. All reads and writes go through SQL functions. | $0 |
 | Sign-in | Supabase email sign-in with a 6-digit code. Free Gmail SMTP sends the codes. | $0 |
 | Access | One shared link. A person opens it, signs in with their email, and types their name. | $0 |
-| Status | An ordered list of stages. One "Next stage" button, one "Back" button, and an optional short note. | $0 |
+| Status | An ordered list of stages. One "Next stage" button, one "Back" button, and an optional short note. "Post update" sends the note alone, with no stage move. | $0 |
 | Freshness | The open page checks about every 30 seconds with a small call. When something changed, it loads the full status. A hidden tab does not check. See "Refresh rule". | $0 |
 | Notes | Members write notes, and every member sees them. The status page shows the newest 3. The note form is there too, but not in the parent view. A full log shows 50 a page. | $0 |
 | PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
@@ -66,7 +66,7 @@ These are the steps another family follows, in order. This text also goes into t
 | Role | Can do |
 |---|---|
 | Parent | Everything a helper can do. Also: make a person a parent, and remove or demote a helper or a parent. |
-| Helper | Move the stage. Change the page name, due date and stages. Close the page. Hide, show and download notes. Add people, remove guests and restore people. Make a new shared link. |
+| Helper | Move the stage. Post an update with no stage move. Change the page name, due date and stages. Close the page. Hide, show and download notes. Add people, remove guests and restore people. Make a new shared link. |
 | Guest | See the status. Read and write notes. |
 
 Role rules:
