@@ -103,6 +103,8 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
   post_update: (body) => body === undefined,
   previous_stage: (body) => body === undefined,
   remove_person: (body) => body === undefined,
+  remove_push_subscription: (body) => body === undefined,
+  save_push_subscription: (body) => body === undefined,
   save_settings: (body) => body === undefined,
   save_stages: (body) => body === undefined,
   setup_open: (body) => typeof body === 'boolean',

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { fakePhone, phones } from './fixtures/push'
 import { kindOf, openState, supabaseUrl, type StateKind, type States } from './harness'
 import { focusRing, narrowFullButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'
 import { states } from './states'
@@ -44,6 +45,7 @@ for (const [route, entry] of Object.entries(all)) {
     if (kind === undefined) continue
     test(`${route} ${name}`, async ({ page }, info) => {
       const theme = info.project.name
+      await fakePhone(page, phones[name] ?? 'off')
       const opened = await openState(page, entry.hash, state)
       await waitForState(page, kind, state.ready)
       // A dialog that a step closed can still fade out, so wait until it is gone.
@@ -54,6 +56,8 @@ for (const [route, entry] of Object.entries(all)) {
 
       // F51: one stable screenshot. Fixed clock, animations off, fonts loaded first.
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
+      // The alerts panel is the last part of a long page, so its states show the bottom of it.
+      if (phones[name] !== undefined) await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
       await page.screenshot({ path: `${shots}/${route}.${name}.${theme}.png`, animations: 'disabled', caret: 'hide' })
 
       // F36: the structure rules do not change with the theme, so the dark run scans contrast only.
