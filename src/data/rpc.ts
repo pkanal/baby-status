@@ -80,6 +80,8 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       added_by: 'string',
       is_you: 'boolean',
     }),
+  list_notes: (body) =>
+    allRows<RowOf<'list_notes'>>(body, { id: 'number', by: 'string', body: 'string', created_at: 'string', older: 'number' }),
   make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
