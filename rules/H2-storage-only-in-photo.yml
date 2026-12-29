@@ -1,0 +1,9 @@
+id: H2-storage-only-in-photo
+message: "H2: only src/data/photo.ts calls the Storage API. Use its functions."
+severity: error
+language: tsx
+files: ["src/**"]
+ignores: ["src/data/photo.ts"]
+rule:
+  kind: string_fragment
+  regex: storage/v1

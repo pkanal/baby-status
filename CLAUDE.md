@@ -61,7 +61,7 @@ npm run db:types    # regenerate src/data/database.types.ts
 Each rule is pass or fail. `docs/checks.md` names the check for each one.
 
 - **H1.** Every database change is a new file in `supabase/migrations/`. Never edit a migration that is on `main`.
-- **H2.** The front end never reads or writes a table. No `.from(`, `.storage` or `.channel(` in `src/`. SQL functions run only through `rpc()` in `src/data/rpc.ts`.
+- **H2.** The front end never reads or writes a table. No `.from(`, `.storage` or `.channel(` in `src/`. SQL functions run only through `rpc()` in `src/data/rpc.ts`. `src/data/photo.ts` is the only exception. It calls the Storage API for the 1 photo, with plain `fetch`. No other file holds a `/storage/v1/` address.
 - **H3.** Only `src/data/` imports a `@supabase/*` package. v1 uses `@supabase/auth-js` only.
 - **H4.** Every function in the `public` schema is `security definer` with `set search_path = ''`.
 - **H5.** Every member function starts with `private.require_role('<role>')`, and `supabase/tests/function_roles.sql` lists its minimum role. Only `ping`, `setup_open`, `check_email`, `claim_setup`, `join` and `photo_role_ok` skip it. `photo_role_ok` returns false where the others raise `no_access`.

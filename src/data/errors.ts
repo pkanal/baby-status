@@ -19,6 +19,9 @@ const messages = {
   update_too_long: 'Your update is too long. Please keep it under 200 characters.',
   note_rate_limit: 'You posted 10 notes this hour. Try again later.',
   last_parent: 'This is the only parent. No one can remove them.',
+  // errorText() puts the size of the photo before this text.
+  photo_too_big: 'Please pick a photo up to 25 MB.',
+  photo_unreadable: 'Please pick a JPEG or PNG.',
   // The page shows the name step for this code, so it has no text.
   name_needed: '',
   unknown: 'Something went wrong. Try again.',
@@ -36,8 +39,9 @@ export function isErrorCode(code: string): code is ErrorCode {
   return Object.hasOwn(messages, code)
 }
 
-/** The text to show for an error code. An unknown code gets the general text. */
-export function errorText(code: string): string {
+/** The text to show for an error code. An unknown code gets the general text. `sizeMb` is for `photo_too_big`. */
+export function errorText(code: string, sizeMb?: number): string {
+  if (code === 'photo_too_big' && sizeMb !== undefined) return `This photo is ${sizeMb} MB. ${messages.photo_too_big}`
   return isErrorCode(code) ? messages[code] : messages.unknown
 }
 
