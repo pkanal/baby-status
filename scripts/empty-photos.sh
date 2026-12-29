@@ -10,13 +10,15 @@ post() {
     -H @<(printf 'apikey: %s\n' "$SECRET_KEY") -H 'Content-Type: application/json' -d "$2"
 }
 
-post bucket/photos/empty '{}' > /dev/null
+stop() { echo "::error::Stopped. $1 The database did not change. $2"; exit 1; }
+failed() { stop "The call to delete the photos failed." "Run this again."; }
+
+post bucket/photos/empty '{}' > /dev/null || failed
 
 # Supabase only queues the delete and answers at once. So wait until the bucket has no files.
 for _ in $(seq "${TRIES:-60}"); do
-  left=$(post object/list/photos '{"prefix":"","limit":1}' | jq length)
+  left=$(post object/list/photos '{"prefix":"","limit":1}' | jq length) || failed
   if [ "$left" = 0 ]; then echo "The photos bucket is empty."; exit 0; fi
   sleep 5
 done
-echo "::error::Stopped. Supabase did not delete all photos yet. The database did not change. Run this again in a few minutes."
-exit 1
+stop "Supabase did not delete all photos yet." "Run this again in a few minutes."
