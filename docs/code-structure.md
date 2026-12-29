@@ -152,7 +152,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
 | `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
-| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. | layout only | SignIn, Join, Status (install help), SignInSteps (go back) |
+| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. `variant`: `text`, `row` (a box with a › at the end, for links only). | Emoji | SignIn, Join, Status (install help, all notes), SignInSteps (go back), NotesLog |
 | `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |

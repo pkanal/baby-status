@@ -1,34 +1,47 @@
+import { cva } from 'class-variance-authority'
 import type { ReactNode } from 'react'
+import { Emoji } from './Emoji'
 
-const look =
-  'inline-flex min-h-tap items-center text-base font-heading underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-ring'
+const look = cva('min-h-tap items-center text-base font-heading focus-visible:outline-2 focus-visible:outline-ring', {
+  variants: {
+    variant: {
+      text: 'inline-flex underline underline-offset-4',
+      row: 'flex w-full justify-between gap-3 rounded-base border-2 border-border bg-secondary-background px-4 py-3',
+    },
+  },
+  defaultVariants: { variant: 'text' },
+})
 
 type TextLinkProps =
   | {
       /** A route href from src/app/routes.ts. */
       href: string
       onClick?: never
+      /** `row` is a box as wide as its container, with a › at the end, for the way to a longer list. */
+      variant?: 'text' | 'row'
       children: ReactNode
     }
   | {
       /** A step change inside one route, for example "Wrong email? Go back". */
       onClick: () => void
       href?: never
+      variant?: never
       children: ReactNode
     }
 
-/** An underlined link, at least 44 px tall. With `onClick`, it is a button with the same look. */
-export function TextLink({ href, onClick, children }: TextLinkProps) {
+/** A link, at least 44 px tall: underlined text, or a boxed row. With `onClick`, it is a button with the same look. */
+export function TextLink({ href, onClick, variant, children }: TextLinkProps) {
   if (onClick !== undefined) {
     return (
-      <button type="button" onClick={onClick} className={`${look} cursor-pointer text-left`}>
+      <button type="button" onClick={onClick} className={`${look()} cursor-pointer text-left`}>
         {children}
       </button>
     )
   }
   return (
-    <a href={href} className={look}>
+    <a href={href} className={look({ variant })}>
       {children}
+      {variant === 'row' && <Emoji>›</Emoji>}
     </a>
   )
 }

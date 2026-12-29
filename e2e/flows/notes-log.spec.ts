@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test'
 import { reply, rpcCalls } from '@e2e/fixtures/flow'
 import { notesPage } from '@e2e/fixtures/notesLog'
+import { statusFixtures } from '@e2e/fixtures/status'
 import { fixedTime, openState } from '@e2e/harness'
 import { states } from '@e2e/states'
 
@@ -28,6 +29,24 @@ test.describe('the full notes log', () => {
     await expect(page.getByText('120 notes, newest first. 50 at a time.')).toBeVisible()
     expect(sent).toEqual([{}, { before_id: 71 }, { before_id: 21 }])
     expect(calls, 'only list_notes() runs').toEqual(['list_notes', 'list_notes', 'list_notes'])
+  })
+
+  test('Done when: "See all" opens the newest 50 at the top, and "Back to the status" goes back', async ({ page }) => {
+    const home = states.home.states.notes
+    await openState(page, states.home.hash, { ...home, rpc: { ...home.rpc, check_status: 'hang', ...log.states.filled.rpc } })
+    await page.getByRole('link', { name: 'See all 120 notes', exact: true }).click()
+    await expect(page.getByRole('listitem')).toHaveCount(50)
+    expect(await page.evaluate(() => window.scrollY), 'the log opens at the top').toBe(0)
+    await page.getByRole('link', { name: '‹ Back to the status' }).click()
+    await expect(page.getByText('Notes from everyone')).toBeVisible()
+    await expect(page).toHaveURL(/#\/$/)
+  })
+
+  test('with 3 notes or fewer, the status page has no "See all"', async ({ page }) => {
+    const row = { ...statusFixtures(fixedTime).waiting, note_count: 3 }
+    await openState(page, states.home.hash, { ...states.home.states.filled, rpc: { get_status: { body: [row] } } })
+    await expect(page.getByText('3 notes', { exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: /See all/ })).toHaveCount(0)
   })
 
   test('F24: the log calls nothing on a timer', async ({ page }) => {
