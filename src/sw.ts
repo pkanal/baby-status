@@ -20,7 +20,9 @@ self.addEventListener('push', (event) => {
   const { title, body, tag } = pushMessage(event.data?.text())
   const icon = new URL('icons/icon-192.png', self.registration.scope).href
   // A new alert replaces the old one with the same tag. So a join alert never replaces news about the baby.
-  event.waitUntil(self.registration.showNotification(title, { body, icon, tag }))
+  // renotify: without it, Android shows a new alert with the same tag with no sound.
+  const options: NotificationOptions & { renotify: boolean } = { body, icon, tag, renotify: true }
+  event.waitUntil(self.registration.showNotification(title, options))
 })
 
 self.addEventListener('notificationclick', (event) => {
