@@ -126,7 +126,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   └── lib/
 │       ├── utils.ts               cn(), which the base files import
 │       ├── openStatus.ts          the message from the service worker to an open page after a tap on an alert
-│       ├── pushMessage.ts         the title and body of a push, with pushMessage.test.ts
+│       ├── pushMessage.ts         the title, body and tag of a push, with pushMessage.test.ts
 │       ├── signs.ts               the sun, moon and rising signs of a birth, and checkPlace, with signs.test.ts. Only the parents' form loads it, with import().
 │       └── track.ts               telemetry, off until a key is set
 └── supabase/
@@ -253,12 +253,13 @@ supabase/migrations/
   <timestamp>_base_photos.sql    the private photos bucket, photo_role_ok, the policies on storage.objects
   <timestamp>_fn_push_stage.sql  the trigger that calls send-push, its access, and at most 10 phones for each person
   <timestamp>_fn_push_updates.sql post_update with the alert, and the trigger on notes
+  <timestamp>_fn_push_joins.sql  join with the alert, and the trigger on people
   <timestamp>_fn_photo.sql       the baby table, save_photo, remove_photo, and the photo in get_status
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below), and who can use the photos bucket
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql, photo.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql, push_joins.test.sql, photo.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 
@@ -321,7 +322,6 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 | Download notes | `export_notes`, and a button in `AdminNotes`. | `notes.hidden_at`, `AdminNotes` |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
-| More alerts (#77) | A `pushed_at` column and a trigger on another table, and the text in `supabase/functions/send-push/` | `private.call_send_push()`, `send-push` |
 | Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
 | Telemetry | A key in a repository variable and a Vault secret. No code change. | `track()` and `private.log_event()` calls are in place |
 | More themes | One file in `src/themes/` per theme (`docs/frontend.md`, Add a theme) | Tokens, `data-theme`, the theme test, screenshots per theme |

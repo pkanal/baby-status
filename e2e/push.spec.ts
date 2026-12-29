@@ -51,7 +51,9 @@ async function deliverPush(page: Page, worker: Worker, data: string) {
 const alerts = (page: Page) =>
   page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready
-    return (await registration.getNotifications()).map(({ title, body, tag, icon }) => ({ title, body, tag, icon: new URL(icon).pathname }))
+    return (await registration.getNotifications()).map((n) => ({
+      title: n.title, body: n.body, tag: n.tag, icon: new URL(n.icon).pathname, renotify: 'renotify' in n && n.renotify,
+    }))
   })
 
 /** A test cannot tap the phone's own banner, so it sends the worker the event of a tap. */
@@ -73,7 +75,7 @@ test('a push shows an alert, and a new alert replaces the old one', async ({ pag
   await deliverPush(page, worker, 'Test push message from DevTools.')
   expect(await alerts(page)).toMatchObject([{ title: 'Baby status' }])
   await deliverPush(page, worker, '{"title":"Baby is here!","body":"Tap to see it."}')
-  expect(await alerts(page)).toEqual([{ title: 'Baby is here!', body: 'Tap to see it.', tag: 'status', icon: '/icons/icon-192.png' }])
+  expect(await alerts(page)).toEqual([{ title: 'Baby is here!', body: 'Tap to see it.', tag: 'status', icon: '/icons/icon-192.png', renotify: true }])
 })
 
 test('a tap closes the alert and brings an open page to the status page', async ({ page, context }) => {
