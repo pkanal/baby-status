@@ -318,7 +318,7 @@ The first version is an installable PWA.
 
 These parts are in the first version, so push needs no rebuild:
 
-1. The service worker is our own file and registers from the start. Push adds a `push` handler and a `notificationclick` handler to `src/sw.ts`. Nobody has to install the app again.
+1. The service worker is our own file and registers from the start. It has a `push` handler and a `notificationclick` handler. A new alert replaces the old one, and a tap opens the status page. Nobody has to install the app again.
 2. The manifest meets the iPhone home-screen rules: `display: 'standalone'`, icons and `apple-touch-icon`. iPhone sends web push only to an app on the home screen.
 3. Sign-in works inside the installed app, through `/#/signin`.
 4. The data model names the `push_subscriptions` table and its delete rule. See "`push_subscriptions`" above.

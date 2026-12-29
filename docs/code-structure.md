@@ -42,6 +42,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── page-checks.ts             the page measures that screens.spec.ts uses: sizes, focus, requests
 │   ├── route-coverage.test.ts     Vitest: every route has states, fixture names come from names.ts
 │   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
+│   ├── pwa.spec.ts                the service worker's saved files and the manifest
+│   ├── push.spec.ts               a test push shows an alert, and a tap on it opens the status page
 │   └── flows/                     one flow test file per area: sign-in, toast, status, stage, join
 ├── public/
 │   ├── icons/                     icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
@@ -58,7 +60,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker
 │   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
-│   ├── sw.ts                      service worker: precache every built file. Push handlers go here later.
+│   ├── sw.ts                      service worker: precache every built file, show each push as an alert
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, color.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
@@ -111,6 +113,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── components/ui/             base files from the neobrutalism CLI
 │   └── lib/
 │       ├── utils.ts               cn(), which the base files import
+│       ├── pushMessage.ts         the title and body of a push, with pushMessage.test.ts
 │       └── track.ts               telemetry, off until a key is set
 └── supabase/
     ├── config.jsonc               local Supabase config: 6-digit code, email limits, exposed schemas
