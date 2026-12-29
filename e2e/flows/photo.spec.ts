@@ -69,6 +69,7 @@ test.describe('the birth photo', () => {
     await button(page, 'Save and share').click()
     await page.route('**/rest/v1/rpc/save_photo', reply(null))
     await serve(page, withPhotoParent)
+    await expect(page.getByText('Everyone on the page sees the photo. You can change it later.')).toBeVisible()
     await button(page, 'Yes, share it').click()
     await expect(page.getByText('Everyone now sees the photo.')).toBeVisible()
     await expect(photo(page)).toBeVisible()
