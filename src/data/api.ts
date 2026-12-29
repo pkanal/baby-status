@@ -56,9 +56,7 @@ export type Status = {
   closed: boolean
   notes: Note[]
   noteCount: number
-  updateBy: string
-  updateBody: string
-  updateAt: string
+  updateBy: string; updateBody: string; updateAt: string
 }
 
 /** The small refresh call, every 30 seconds while the tab is visible (F24). */
@@ -177,15 +175,7 @@ export async function addParent(email: string): Promise<void> {
 }
 
 /** One person on the People list. Empty strings stand for no name, not joined yet and no adder. */
-export type Person = {
-  id: string
-  name: string
-  email: string
-  role: string
-  joinedAt: string
-  addedBy: string
-  you: boolean
-}
+export type Person = { id: string; name: string; email: string; role: string; joinedAt: string; addedBy: string; you: boolean }
 
 /** Everyone on the list who is not removed, newest first. */
 export async function listPeople(): Promise<Person[]> {
@@ -196,4 +186,14 @@ export async function listPeople(): Promise<Person[]> {
 /** Removes a person. They lose access on their next call. Raises last_parent for the last joined parent. */
 export async function removePerson(id: string): Promise<void> {
   await rpc('remove_person', { person_id: id })
+}
+
+/** Saves this phone for alerts. A phone that another person saved before moves to the caller. Raises closed. */
+export async function savePhone(phone: { endpoint: string; p256dh: string; auth: string }): Promise<void> {
+  await rpc('save_push_subscription', phone)
+}
+
+/** Forgets this phone, so it gets no more alerts. Raises closed on a closed page. */
+export async function removePhone(endpoint: string): Promise<void> {
+  await rpc('remove_push_subscription', { endpoint })
 }

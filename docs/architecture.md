@@ -227,20 +227,22 @@ Notes from members.
 | `hidden_at` | `timestamptz`, null | Set when an admin hides the note |
 | `hidden_by` | `uuid` references `people`, null | The admin who hid it |
 
-### `push_subscriptions` (push-ready, not in the first version)
+### `push_subscriptions`
 
-The first version does not make this table. Push adds it as one new migration. No other table changes. See "Later: push".
+The phones that get alerts, one row per phone. See "Later: push".
 
 | Column | Type | What it is for |
 |---|---|---|
 | `id` | `bigint` identity primary key | Row id |
 | `person_id` | `uuid` references `people`, on delete cascade | Whose phone it is. One person can have several rows. |
-| `endpoint` | `text` unique | The push service address |
+| `endpoint` | `text` unique | The push service address. It names one phone, so the same phone keeps one row. |
 | `p256dh` | `text` | Push encryption key |
 | `auth` | `text` | Push auth secret |
-| `created_at` | `timestamptz` | When the person turned on alerts |
+| `created_at` | `timestamptz` | When this phone was first saved |
 
-Removing a person also deletes their push subscriptions. When push ships, `remove_person` deletes that person's `push_subscriptions` rows in the same transaction. A restored person turns on alerts again.
+Removing a person also deletes their push subscriptions: `remove_person` deletes that person's rows in the same transaction.
+
+A phone keeps its own subscription until a person taps "Turn off alerts". So each time the status page opens on a phone with alerts on, it saves the phone again. This gives the phone to the person who is signed in now. It also brings back the row of a restored person.
 
 ## How the server part works
 
@@ -267,6 +269,8 @@ Functions:
 | `list_notes(before_id, only_hidden)` | Member | Returns up to 50 notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. A guest gets visible notes only. An admin also gets the hidden notes, with `hidden` true, and with `only_hidden` gets only those. After close, an admin gets what a guest gets. Each row has its `kind`, `older` (the count of notes after this page), `total` and `hidden_total`. |
 | `post_note(body)` | Member | Saves a note, trimmed, and sets `page.notes_changed_at`. Refuses a blank note (`note_empty`), more than 500 characters (`note_too_long`), and more than 10 an hour from one person (`note_rate_limit`). |
 | `post_update(body)` | Admin | Saves a parent update as a note with the kind `update`, trimmed, and sets `page.notes_changed_at`. It adds no `status_changes` row, so the stage and `arrived_at` stay. Refuses a blank update (`note_empty`), more than 200 characters (`update_too_long`), and more than 10 notes and updates an hour from one person (`note_rate_limit`). |
+| `save_push_subscription(endpoint, p256dh, auth)` | Member | Saves the caller's phone for alerts. A phone that another person saved before moves to the caller. Refuses a value with a wrong shape (`bad_subscription`), because the values come from the browser. |
+| `remove_push_subscription(endpoint)` | Member | Deletes the caller's phone. Another person's phone stays. |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
 | `hide_note(note_id)`, `show_note(note_id)` | Admin | Hides a note or a parent update, or shows it again, and sets `page.notes_changed_at`. A call that changes nothing sets nothing. |
 | `export_notes()` | Admin | Returns all notes, hidden ones included. The page turns them into a download. |
@@ -274,7 +278,7 @@ Functions:
 | `list_removed()` | Admin | Returns each removed or restored person with their `people_events` history: removed by whom and when, restored by whom and when |
 | `add_person(name, email, role)` | Admin, within the role rules | Pre-approves an email with a role. `name` is optional. Only a parent can add a parent. Refuses a removed email. |
 | `set_role(person_id, role)` | Admin, within the role rules | Changes a person's role. A helper can only change Guest to Helper. Only a parent can demote a helper or a parent. Refuses to demote the last parent. |
-| `remove_person(person_id)` | Admin, within the role rules | Sets `removed_at` and adds a `removed` event. A helper can remove only guests. Only a parent can remove a helper or a parent. Refuses to remove the last joined parent with `last_parent`. A person who is already removed is left as is. |
+| `remove_person(person_id)` | Admin, within the role rules | Sets `removed_at`, adds a `removed` event and deletes the person's phones from `push_subscriptions`. A helper can remove only guests. Only a parent can remove a helper or a parent. Refuses to remove the last joined parent with `last_parent`. A person who is already removed is left as is. |
 | `restore_person(person_id)` | Admin | Clears `removed_at`, sets the role to Guest and adds a `restored` event |
 | `get_share_link()` | Admin | Returns the current shared link secret, so the People screen can show and copy the link |
 | `make_new_link()` | Admin | Makes a new secret, stores it in place of the old one and returns it. The old link stops working. People who already joined keep access. |
@@ -323,7 +327,7 @@ These parts are in the first version, so push needs no rebuild:
 1. The service worker is our own file and registers from the start. It has a `push` handler and a `notificationclick` handler. A new alert replaces the old one, and a tap opens the status page. Nobody has to install the app again.
 2. The manifest meets the iPhone home-screen rules: `display: 'standalone'`, icons and `apple-touch-icon`. iPhone sends web push only to an app on the home screen.
 3. Sign-in works inside the installed app, through `/#/signin`.
-4. The data model names the `push_subscriptions` table and its delete rule. See "`push_subscriptions`" above.
+4. The data model has the `push_subscriptions` table and its delete rule. See "`push_subscriptions`" above.
 
 ## Telemetry hooks
 
@@ -394,15 +398,15 @@ Push comes right after the first version. The first version holds the "Push-read
 
 The plumbing is in place: the key pair, the handlers in `src/sw.ts`, and the Edge Function `supabase/functions/send-push/`. The function only checks its secrets until #59 adds the sending. The build gets the public key as `VITE_VAPID_PUBLIC_KEY`. The private key is only in the GitHub secret and the Supabase secrets.
 
+Members turn on alerts on the status page:
+
+1. The "Phone alerts" panel has "Turn on alerts". The permission request follows the tap. Then the page saves the phone with `save_push_subscription`.
+2. "Turn off alerts" deletes the row first, then the phone's own subscription. If the first step fails, alerts stay on and the person sees an error.
+3. iPhone sends push only to the home screen app. So iPhone Safari shows the way to the install steps, not the button.
+
 These parts come next:
 
-1. Add the `push_subscriptions` table from the data model.
-2. Add 2 functions: `save_push_subscription(endpoint, p256dh, auth)` and `remove_push_subscription(endpoint)`. Both are for members.
-3. Add a "Turn on alerts" button. The permission request follows the tap.
-4. A Postgres trigger on `status_changes` calls `send-push` through `pg_net`. The function sends the pushes to people who are not removed, and deletes rows that get a 404 or 410.
-5. `remove_person` deletes that person's `push_subscriptions` rows in the same transaction.
-
-iPhone guests must add the page to the home screen and sign in there first.
+1. A Postgres trigger on `status_changes` calls `send-push` through `pg_net`. The function sends the pushes to people who are not removed, and deletes rows that get a 404 or 410.
 
 ## Later: alerts
 

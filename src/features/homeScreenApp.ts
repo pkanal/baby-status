@@ -5,3 +5,8 @@
 export function isIphoneApp(nav: object = navigator): boolean {
   return 'standalone' in nav && nav.standalone === true
 }
+
+/** True in Safari and the other browsers on iPhone, false in the home screen app and on other phones. */
+export function isIphoneBrowser(nav: object = navigator): boolean {
+  return 'standalone' in nav && nav.standalone === false
+}

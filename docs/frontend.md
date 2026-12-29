@@ -92,7 +92,7 @@ Dark themes need extra care. Black borders and black shadows disappear on a dark
 - **F21.** Only `src/data/rpc.ts` and `src/lib/track.ts` call `fetch`. `@supabase/supabase-js` is not a dependency.
 - **F22.** A screen imports at most 2 hooks from `src/features/`: `useSession` and its own hook. Its hook returns `{ data, loading, error }` plus actions.
 - **F23.** `createContext` appears only in `src/app/`. No state library: no `redux`, `zustand`, `jotai`, `mobx`, `valtio`, `recoil`, `@tanstack/react-query` or `swr`.
-- **F24.** The refresh rule. On open, the status screen shows the saved status from local storage at once, then calls `check_status()`. If there is no saved status, or `check_status()` shows a change, it calls `get_status()`. While the tab is visible, it calls `check_status()` every 30 seconds and nothing else. While the tab is hidden, it calls nothing.
+- **F24.** The refresh rule. On open, the status screen shows the saved status from local storage at once, then calls `check_status()`. If there is no saved status, or `check_status()` shows a change, it calls `get_status()`. While the tab is visible, it calls `check_status()` every 30 seconds and nothing else. While the tab is hidden, it calls nothing. On open, a phone with alerts on also calls `save_push_subscription()` one time.
 - **F25.** After each write, the hook calls `get_status()` once.
 - **F26.** After sign-out or a `no_access` error, local storage holds no saved status.
 

@@ -44,7 +44,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
 │   ├── pwa.spec.ts                the service worker's saved files and the manifest
 │   ├── push.spec.ts               a test push shows an alert, and a tap on it opens the status page
-│   └── flows/                     one flow test file per area: sign-in, toast, status, stage, join
+│   └── flows/                     one flow test file per area: sign-in, toast, status, stage, join, alerts
 ├── public/
 │   ├── icons/                     icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
 │   ├── fonts/                     lexend-latin-wght.woff2 and its OFL license
@@ -75,6 +75,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
 │   │   ├── NotesLog.tsx           #/notes every note, 50 at a time (lazy)
 │   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
+│   │   ├── shared/AlertsPanel.tsx turn alerts on or off on this phone, used by Status
 │   │   ├── shared/NoteList.tsx    notes with writer and time, used by NotesBlock, NotesLog and AdminNotes
 │   │   ├── shared/AdminNotes.tsx  the notes with tabs, "Hide" and "Show again", for admins (lazy in NotesLog)
 │   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
@@ -90,6 +91,9 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── newestNote.ts          the stage-move note or the newest update, with newestNote.test.ts
 │   │   ├── usePostUpdate.ts       post_update, for "Post update" in the parent view
 │   │   ├── useNotes.ts            post_note, for the note form on the status page
+│   │   ├── usePush.ts             alerts on this phone: ask, subscribe, save, and turn off
+│   │   ├── alerts.ts              on, off, blocked or install first, with alerts.test.ts
+│   │   ├── homeScreenApp.ts       the iPhone home screen app or an iPhone browser, with homeScreenApp.test.ts
 │   │   ├── useNotesLog.ts         get_status for the role, and list_notes, on open and on "Load more"
 │   │   ├── useAdminNotes.ts       the 2 tabs, hide_note and show_note
 │   │   ├── adminNotes.ts          who gets the admin notes, and the list after a hide, with adminNotes.test.ts
@@ -160,9 +164,9 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Emoji` | An emoji with `aria-hidden`. `size`: `inline` (in text or a button), `lg`, `xl` (on its own line). Every emoji in the parts goes through it. | layout only | Join (welcome), SignIn (welcome back), buttons, Notice, StageCard, StageList |
 | `Stack` | Vertical layout, `gap`: `sm`, `md`, `lg` | layout only | all screens |
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
-| `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
+| `Heading` | `level`: `page`, `section`, `sub` (a part of a section, at the size of the text), `display` (the big stage text) | layout only | all screens, StageCard |
 | `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
-| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. `variant`: `text`, `row` (a box with a › at the end, for links only). | Emoji | SignIn, Join, Status (install help, all notes), SignInSteps (go back), NotesLog |
+| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route or a small action. The button takes `pending`. `variant`: `text`, `row` (a box with a › at the end, for links only). | Emoji | SignIn, Join, Status (install help, all notes), SignInSteps (go back), NotesLog |
 | `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
@@ -176,7 +180,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
 | `StepBar` | "Setup step 2 of 4" or, with `kind="stage"`, "Stage 2 of 4", and a progress bar | Progress | Setup, StageList |
 | `List`, `ListRow` | Bordered list and one row with a label, a tag, detail and an action. `variant`: `row`, `note` (the action next to the label, the detail below at full width, with its line breaks), `mutedNote` (a note on the page color, for a hidden one). In a note, `detailAction` puts a button next to the detail. | Tag | People, ParentsStep, StagesStep, Status (notes), Notes |
-| `NumberedSteps` | Numbered how-to steps | layout only | Install |
+| `NumberedSteps` | Numbered how-to steps. `variant`: `boxes` (default, big text), `plain` (a list at the size of the text, inside other text). | layout only | Install, Status (blocked alerts) |
 | `FormDialog` | A dialog with a title, text and a form. Focus moves in, and back to the opener on close (F37). | Dialog | People (add a parent, new link) |
 | `ConfirmDialog` | "Are you sure?" with OK and Cancel buttons | Alert Dialog | Status (Next stage, Back), People (remove) |
 | `CopyLink` | The shared link in a read-only field, with "Copy link". Optional `hint` (`hintPlace`: `top`, `bottom`) and a `second` action. | Panel, Input, Button | DoneStep, People |
@@ -230,11 +234,12 @@ supabase/migrations/
   <timestamp>_fn_notes_log.sql   list_notes, 50 notes a page
   <timestamp>_fn_updates.sql     post_update, and the note kind in get_status and list_notes
   <timestamp>_fn_notes_admin.sql hide_note, show_note, and the hidden notes in list_notes for admins
+  <timestamp>_fn_push.sql        push_subscriptions, save_push_subscription, remove_push_subscription, and remove_person with the phones
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below)
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 
@@ -296,7 +301,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 | Download notes | `export_notes`, and a button in `AdminNotes`. | `notes.hidden_at`, `AdminNotes` |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
-| Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |
+| Send the alerts | A trigger, and the sending in the Edge Function `supabase/functions/send-push/` | `push_subscriptions`, `usePush`, the handlers in `src/sw.ts` |
 | Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
 | Telemetry | A key in a repository variable and a Vault secret. No code change. | `track()` and `private.log_event()` calls are in place |
 | More themes | One file in `src/themes/` per theme (`docs/frontend.md`, Add a theme) | Tokens, `data-theme`, the theme test, screenshots per theme |
