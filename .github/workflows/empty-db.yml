@@ -1,7 +1,7 @@
 name: Empty the database
 
 # Run by hand from the Actions tab, before you share the page (README, Before you share the page).
-# Deletes all data and all users in the Supabase project. The schema stays. There is no undo.
+# Deletes all photos, all data and all users in the Supabase project. The schema stays. There is no undo.
 on:
   workflow_dispatch:
     inputs:
@@ -20,7 +20,7 @@ permissions:
 jobs:
   empty:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     env:
       CONFIRM: ${{ inputs.confirm }}
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -47,5 +47,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Before the SQL step: if a photo stays, the job stops here and the database does not change.
+      # --reveal gives the full secret key. The mask keeps it out of the job log.
+      - name: Delete all photos
+        run: |
+          set -o pipefail
+          SECRET_KEY=$(npx supabase projects api-keys --remote="$SUPABASE_PROJECT_REF" --reveal -o json \
+            | jq -r 'map(select(.type == "secret" and .api_key))[0].api_key // empty')
+          if [ -z "$SECRET_KEY" ]; then echo "::error::Stopped. The Supabase project has no secret key. Add one in Project Settings > API Keys. Nothing changed."; exit 1; fi
+          echo "::add-mask::$SECRET_KEY"
+          export SECRET_KEY PROJECT_URL="https://$SUPABASE_PROJECT_REF.supabase.co"
+          bash scripts/empty-photos.sh
       - run: npx supabase db query --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes --file scripts/empty-db.sql
       - run: echo "::notice::The database is empty. Open the page at once and sign in. You become the first parent."
