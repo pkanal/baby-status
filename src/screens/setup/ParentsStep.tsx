@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useAddParent } from '@/features/useAddParent'
-import { Button, Emoji, ErrorBox, Field, List, ListRow, Page, Panel, Stack, StepBar, Tag, Text } from '@/ui'
+import { Button, ErrorBox, Field, List, ListRow, Page, Panel, Stack, StepBar, Tag, Text } from '@/ui'
 
 type ParentsStepProps = {
   /** The emails added so far, in order. */
@@ -35,7 +35,7 @@ export function ParentsStep({ parents, total, pending, error, onAdded, onFinish 
           <Field label="Email" type="email" autoComplete="off" value={email} onChange={setEmail} required />
           {adding.error !== null && <ErrorBox text={adding.error} />}
           <Button type="submit" width="fit" size="sm" pending={adding.pending}>
-            <Emoji>➕</Emoji> Add
+            Add
           </Button>
         </Panel>
       </form>

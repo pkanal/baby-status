@@ -84,7 +84,7 @@ export function People() {
       <Row align="between">
         <Heading level="section">{`People (${data.people.length})`}</Heading>
         <Button width="fit" size="sm" onClick={() => setAdding(true)}>
-          <Emoji>➕</Emoji> Add a parent
+          Add a parent
         </Button>
       </Row>
       <Text>Newest first.</Text>
