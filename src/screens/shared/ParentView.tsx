@@ -65,7 +65,7 @@ export function ParentView({ data, ago, note, setNote, move, moving, moveError, 
     <>
       <TextAreaField
         label="Short note (optional)"
-        hint="Send it with a stage move, or tap “Post update” to send it alone."
+        hint={next === undefined ? 'Tap “Post update” to send it.' : 'Send it with a stage move, or tap “Post update” to send it alone.'}
         value={note}
         onChange={(text) => {
           update.clearError()
