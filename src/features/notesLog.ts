@@ -1,5 +1,4 @@
 import type { listNotes } from '@/data/api'
-import { noteCountText } from './noteTime'
 
 /** One reply of list_notes. */
 export type NotesReply = Awaited<ReturnType<typeof listNotes>>
@@ -19,19 +18,6 @@ export function addPage(shown: NotesPage | null, next: NotesPage): NotesPage {
 /** The cursor for the next page: the id of the oldest note on screen, or null for the first page. */
 export function nextCursor(shown: NotesPage | null): number | null {
   return shown?.notes.at(-1)?.id ?? null
-}
-
-/** The most notes that list_notes() gives in one page. */
-const pageSize = 50
-
-/**
- * "120 notes, newest first. 50 at a time.", or "12 notes, newest first." when they all fit on one
- * page. The count holds the notes on screen and the older ones.
- */
-export function logSubtitle({ notes, older }: NotesPage): string {
-  const count = notes.length + older
-  const line = `${noteCountText(count)}, newest first.`
-  return count > pageSize ? `${line} ${pageSize} at a time.` : line
 }
 
 /** "Load more (70 older)", or null when no older notes are left. */

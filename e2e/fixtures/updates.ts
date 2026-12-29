@@ -52,7 +52,7 @@ export function updateStates(now: Date) {
       storage: savedSession,
       steps: [typeUpdate('Everyone is asleep. Photos soon!')],
       shows: 'filled',
-      ready: 'This is the last stage.',
+      ready: 'Tap “Post update” to send it.',
     },
     'update-empty': { rpc, storage: savedSession, steps: [postUpdate], shows: 'error' },
   } satisfies Record<string, ScreenState>

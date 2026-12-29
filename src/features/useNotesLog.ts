@@ -4,6 +4,7 @@ import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
 import { adminNotesFor } from './adminNotes'
 import { addPage, nextCursor, type NoteCounts, type NotesPage } from './notesLog'
+import { noteCountText } from './noteTime'
 
 /** What the admin view starts with. `menu` is false for a helper, who gets the guest way back. */
 export type AdminStart = { menu: boolean; pageName: string; you: string; counts: NoteCounts }
@@ -49,5 +50,7 @@ export function useNotesLog() {
     load(data)
   }, [load, data])
 
-  return { data, loading, error, home, more }
+  // The notes on screen and the older ones, so the count stays the same after "Load more".
+  const count = data === null ? '' : noteCountText(data.notes.length + data.older)
+  return { data, count, loading, error, home, more }
 }
