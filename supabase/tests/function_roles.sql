@@ -25,4 +25,6 @@ insert into function_roles (fn, min_role) values
   ('post_update(text)', 'helper'),
   ('list_notes(bigint,boolean)', 'guest'),
   ('hide_note(bigint)', 'helper'),
-  ('show_note(bigint)', 'helper');
+  ('show_note(bigint)', 'helper'),
+  ('save_push_subscription(text,text,text)', 'guest'),
+  ('remove_push_subscription(text)', 'guest');
