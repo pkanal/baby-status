@@ -21,6 +21,8 @@ const tokens = new Set([...tokensCss.matchAll(/var\((--[\w-]+)\)/g)].map((m) => 
 const inputs = new Map(declarations(/:root\s*\{([^{}]*)\}/.exec(tokensCss)?.[1] ?? ''))
 const themeFiles = readdirSync(dir).filter((f) => f.endsWith('.css') && f !== 'tokens.css')
 const indexCss = readFileSync(new URL('../index.css', dir), 'utf8')
+const indexHtml = readFileSync(new URL('../../index.html', dir), 'utf8')
+const viteConfig = readFileSync(new URL('../../vite.config.ts', dir), 'utf8')
 
 // One [data-theme] rule. After it, a theme can have the same selector in one @supports block,
 // for the colors that an older phone cannot work out.
@@ -77,6 +79,17 @@ describe('themes', () => {
       it('has one @import line in index.css', () => {
         expect(indexCss).toContain(`@import "./themes/${name}.css";`)
       })
+
+      // The phone setting picks only light or dark, so a later theme has no tag of its own.
+      if (name === 'light' || name === 'dark') {
+        it('has the page color in index.html, and the light one in the manifest (F20)', () => {
+          const inHtml = indexHtml.matchAll(new RegExp(`prefers-color-scheme: ${name}\\)" content="([^"]+)"`, 'g'))
+          const inManifest = viteConfig.matchAll(/(?:theme|background)_color: '([^']+)'/g)
+          const found = [...inHtml, ...(name === 'light' ? inManifest : [])].map((m) => m[1] ?? '')
+          expect(found).toHaveLength(name === 'light' ? 3 : 1)
+          for (const hex of found) expect(toBytes(parseColor(hex, String))).toEqual(toBytes(color('--background')))
+        })
+      }
 
       it('uses oklch(from ...) only inside @supports, where an older phone skips it', () => {
         expect(base.filter(([, value]) => value.includes('(from '))).toEqual([])
