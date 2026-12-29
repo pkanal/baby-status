@@ -62,7 +62,9 @@ function risingSign(at: Date, lat: number, lng: number): Sign | null {
   const tilt = radians(e_tilt(MakeTime(at)).tobl)
   const y = Math.cos(ramc)
   const x = -(Math.sin(ramc) * Math.cos(tilt) + Math.tan(radians(lat)) * Math.sin(tilt))
-  return signAt((Math.atan2(y, x) * 180) / Math.PI)
+  // Inside the polar circles, this point is sometimes the one that sets in the west. Then the rising one is across from it.
+  const isEast = y * Math.cos(ramc) * Math.cos(tilt) - x * Math.sin(ramc) > 0
+  return signAt((Math.atan2(y, x) * 180) / Math.PI + (isEast ? 0 : 180))
 }
 
 /**

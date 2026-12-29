@@ -15,6 +15,12 @@ test('at sunset south of the equator, the rising sign is opposite the sun', () =
   expect(bigThree({ date: '2030-06-03', time: '16:54', ...sydney })).toMatchObject({ sun: 'Gemini', rising: 'Sagittarius' })
 })
 
+test('inside the Arctic Circle, the rising sign is still the one in the east', () => {
+  // Swiss Ephemeris gives Aries. The formula alone gives Libra, which sets in the west.
+  const longyearbyen = { lat: 78.22, lng: 15.63, timeZone: 'Arctic/Longyearbyen' }
+  expect(bigThree({ date: '2027-03-28', time: '03:30', ...longyearbyen }).rising).toBe('Aries')
+})
+
 test('gives the sign on each side of a sign edge', () => {
   // The June solstice of 2030 is at 07:31:13 UTC. The sun is in Cancer from then on.
   const sun = (time: string) => bigThree({ date: '2030-06-21', time, ...toronto }).sun
