@@ -246,11 +246,12 @@ supabase/migrations/
   <timestamp>_fn_push.sql        push_subscriptions, save_push_subscription, remove_push_subscription, and remove_person with the phones
   <timestamp>_base_photos.sql    the private photos bucket, photo_role_ok, the policies on storage.objects
   <timestamp>_fn_push_stage.sql  the trigger that calls send-push, its access, and at most 10 phones for each person
+  <timestamp>_fn_push_updates.sql post_update with the alert, and the trigger on notes
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below), and who can use the photos bucket
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 
@@ -313,7 +314,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 | Download notes | `export_notes`, and a button in `AdminNotes`. | `notes.hidden_at`, `AdminNotes` |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
-| More alerts (#60, #77) | A `pushed_at` column and a trigger on another table, and the text in `supabase/functions/send-push/` | `private.call_send_push()`, `send-push` |
+| More alerts (#77) | A `pushed_at` column and a trigger on another table, and the text in `supabase/functions/send-push/` | `private.call_send_push()`, `send-push` |
 | Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
 | Telemetry | A key in a repository variable and a Vault secret. No code change. | `track()` and `private.log_event()` calls are in place |
 | More themes | One file in `src/themes/` per theme (`docs/frontend.md`, Add a theme) | Tokens, `data-theme`, the theme test, screenshots per theme |

@@ -30,7 +30,7 @@ Terms used in this doc:
 | PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
 | Telemetry | A `track()` module and a server hook, both off until a Honeycomb key is set. | $0 |
 | Photos | Later. | $0 |
-| Push | A phone alert for each stage move forward. See "Push". | $0 |
+| Push | A phone alert for each stage move forward and each parent update. See "Push". | $0 |
 
 Accounts each family needs, all on a personal email:
 
@@ -227,6 +227,7 @@ Notes from members.
 | `created_at` | `timestamptz` | Shown with the note, and used for the rate limit |
 | `hidden_at` | `timestamptz`, null | Set when an admin hides the note |
 | `hidden_by` | `uuid` references `people`, null | The admin who hid it |
+| `pushed_at` | `timestamptz`, default `now()` | When the push sender took this update. Null means that its alert waits. Only `post_update` sets null. |
 
 ### `push_subscriptions`
 
@@ -272,7 +273,7 @@ Functions:
 | `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, and the caller's name and role. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
 | `list_notes(before_id, only_hidden)` | Member | Returns up to 50 notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. A guest gets visible notes only. An admin also gets the hidden notes, with `hidden` true, and with `only_hidden` gets only those. After close, an admin gets what a guest gets. Each row has its `kind`, `older` (the count of notes after this page), `total` and `hidden_total`. |
 | `post_note(body)` | Member | Saves a note, trimmed, and sets `page.notes_changed_at`. Refuses a blank note (`note_empty`), more than 500 characters (`note_too_long`), and more than 10 an hour from one person (`note_rate_limit`). |
-| `post_update(body)` | Admin | Saves a parent update as a note with the kind `update`, trimmed, and sets `page.notes_changed_at`. It adds no `status_changes` row, so the stage and `arrived_at` stay. Refuses a blank update (`note_empty`), more than 200 characters (`update_too_long`), and more than 10 notes and updates an hour from one person (`note_rate_limit`). |
+| `post_update(body)` | Admin | Saves a parent update as a note with the kind `update`, trimmed, and sets `page.notes_changed_at`. It adds no `status_changes` row, so the stage and `arrived_at` stay. It also starts the phone alert. Refuses a blank update (`note_empty`), more than 200 characters (`update_too_long`), and more than 10 notes and updates an hour from one person (`note_rate_limit`). |
 | `save_push_subscription(endpoint, p256dh, auth)` | Member | Saves the caller's phone for alerts. A phone that another person saved before moves to the caller. Refuses a value with a wrong shape (`bad_subscription`), because the values come from the browser. Keeps the newest 10 phones of a person. |
 | `remove_push_subscription(endpoint)` | Member | Deletes the caller's phone. Another person's phone stays. |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage. `next_stage` also starts the phone alert. `previous_stage` sends none, and it stops an alert that still waits. |
@@ -408,19 +409,19 @@ Members turn on alerts on the status page:
 2. "Turn off alerts" deletes the row first, then the phone's own subscription. If the first step fails, alerts stay on and the person sees an error.
 3. iPhone sends push only to the home screen app. So iPhone Safari shows the way to the install steps, not the button.
 
-A stage move sends the alerts:
+A stage move or a parent update sends the alerts:
 
-1. "Next stage" saves the move with `pushed_at` null. A trigger on `status_changes` then calls `send-push` through `pg_net`, which does not wait. It reads the project address from Vault, under the name `project_url`.
-2. If the address is missing or `pg_net` fails, the stage move still works. The database log gets a warning, and the alert waits for the next move.
-3. `send-push` sets `pushed_at` and reads the moves in one update. So 2 calls at the same time never send twice. If more than one move waits, only the newest one sends.
-4. It sends to each phone of a person who is not removed, except the person who moved the stage. The title is the stage name. The body is the note. With no note, it is "The stage moved.", or "Tap to see the news." at the last stage.
+1. "Next stage" saves the move with `pushed_at` null. "Post update" does the same in `notes`. A trigger on each table then calls `send-push` through `pg_net`, which does not wait. It reads the project address from Vault, under the name `project_url`.
+2. If the address is missing or `pg_net` fails, the move or the update is still saved. The database log gets a warning, and the alert waits for the next call.
+3. `send-push` sets `pushed_at` and reads the rows of each table in one update. So 2 calls at the same time never send twice. If more than one alert waits, only one sends: the newest stage move, or the newest update when no move waits. A hidden update never sends.
+4. It sends to each phone of a person who is not removed, except the person who moved the stage or wrote the update. For a stage move, the title is the stage name. The body is the note. With no note, it is "The stage moved.", or "Tap to see the news." at the last stage. For an update, the title is "Note from" and the name, and the body is the text, cut to 120 characters.
 5. A push that gets a 404 or 410 deletes that phone. No push is sent again. Each push has 10 seconds, and 20 go out at the same time.
 
 Safety of the sender:
 
 - Anyone can call it, because the database has no user token. So it ignores what the caller sends, and it answers only "ok". A call with no waiting alert does nothing.
 - It sends only to the push services of Google, Apple, Mozilla and Microsoft, and it follows no redirect. A phone's address comes from the browser, so a guest could save any address.
-- It uses the project's secret key, which has the `service_role` role. That role can read only the columns that the sender needs. It can write only `status_changes.pushed_at`, and delete only from `push_subscriptions`.
+- It uses the project's secret key, which has the `service_role` role. That role can read only the columns that the sender needs. It can write only `pushed_at` in `status_changes` and `notes`, and delete only from `push_subscriptions`.
 - Its log holds only counts and HTTP status codes of the pushes.
 
 ## Later: alerts
