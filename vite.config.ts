@@ -30,8 +30,8 @@ export default defineConfig({
         start_url: base,
         scope: base,
         display: 'standalone',
-        theme_color: '#dcebfe',
-        background_color: '#dcebfe',
+        theme_color: '#deeec9',
+        background_color: '#deeec9',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },

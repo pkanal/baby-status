@@ -1,3 +1,11 @@
+/* The 4 inputs of the look. light.css and dark.css derive every other color, except the error red. */
+:root {
+  --theme-page: #deeec9; /* yellow-green #afd472 mixed with 60% white */
+  --theme-main: #12354e; /* dark tyrian blue */
+  --theme-celebrate: #afd472; /* yellow-green */
+  --theme-ink: #12354e; /* text, borders, shadows */
+}
+
 /* Maps each theme token into Tailwind classes. A theme file sets every var() named here. */
 @theme inline {
   --color-background: var(--background);
@@ -11,6 +19,7 @@
   --color-danger: var(--danger);
   --color-danger-foreground: var(--danger-foreground);
   --color-celebrate: var(--celebrate);
+  --color-celebrate-foreground: var(--celebrate-foreground);
   --spacing-boxShadowX: var(--shadow-x);
   --spacing-boxShadowY: var(--shadow-y);
   --spacing-reverseBoxShadowX: calc(var(--shadow-x) * -1);
