@@ -247,11 +247,12 @@ supabase/migrations/
   <timestamp>_base_photos.sql    the private photos bucket, photo_role_ok, the policies on storage.objects
   <timestamp>_fn_push_stage.sql  the trigger that calls send-push, its access, and at most 10 phones for each person
   <timestamp>_fn_push_updates.sql post_update with the alert, and the trigger on notes
+  <timestamp>_fn_photo.sql       the baby table, save_photo, remove_photo, and the photo in get_status
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below), and who can use the photos bucket
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql, photo.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 

@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "notes": {
+            "baby": {
+                  Row: {
+                    "id": number,"photo_alt": string | null,"photo_path": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"photo_alt"?: string | null,"photo_path"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: number,"photo_alt"?: string | null,"photo_path"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "baby_id_fkey"
+      columns: ["id"]
+isOneToOne: true
+      referencedRelation: "page"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notes": {
                   Row: {
                     "body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": number,"kind": string,"person_id": string
                   }
@@ -182,7 +202,7 @@ isOneToOne: false
                            },
 "get_status":
 { Args: Record<PropertyKey, never>; Returns: {
-              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"update_at": string,"update_body": string,"update_by": string,"you": string
+              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"photo_alt": string,"photo_path": string,"role": string,"stage": string,"stages": (string)[],"update_at": string,"update_body": string,"update_by": string,"you": string
             }[]
                            },
 "hide_note":
@@ -227,8 +247,14 @@ isOneToOne: false
 "remove_person":
 { Args: { "person_id": string }; Returns: undefined
                            },
+"remove_photo":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "remove_push_subscription":
 { Args: { "endpoint": string }; Returns: undefined
+                           },
+"save_photo":
+{ Args: { "alt": string,"path": string }; Returns: string
                            },
 "save_push_subscription":
 { Args: { "auth": string,"endpoint": string,"p256dh": string }; Returns: undefined

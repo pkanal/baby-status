@@ -22,6 +22,7 @@ const status: Status = {
   updateBy: 'Robin Example',
   updateBody: 'Still going, all good.',
   updateAt: '2030-01-01T09:40:00Z',
+  photo: { path: 'a.jpg', alt: 'Asleep in a soft hat' },
 }
 
 function memory(): Store & { items: Map<string, string> } {
@@ -77,6 +78,14 @@ describe('saved status', () => {
     const { updateAt: _updateAt, ...noUpdate } = status
     store.setItem(savedKey, JSON.stringify(noUpdate))
     expect(loadSaved(store)).toBeNull()
+    // A status saved before the birth photo has no photo field, so the page loads a new one.
+    const { photo: _photo, ...noPhoto } = status
+    store.setItem(savedKey, JSON.stringify(noPhoto))
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, JSON.stringify({ ...status, photo: { path: 'a.jpg' } }))
+    expect(loadSaved(store)).toBeNull()
+    store.setItem(savedKey, JSON.stringify({ ...status, photo: null }))
+    expect(loadSaved(store)).toEqual({ ...status, photo: null })
     store.setItem(savedKey, JSON.stringify({ ...status, notes: [{ id: 7 }] }))
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, JSON.stringify({ ...status, notes: [null] }))

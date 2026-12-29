@@ -7,7 +7,8 @@ type Functions = Database['public']['Functions']
 type ArgsOf<N extends RpcName> = Functions[N]['Args']
 type ArgList<N extends RpcName> = [ArgsOf<N>] extends [Record<PropertyKey, never>] ? [] : [args: ArgsOf<N>]
 type RowOf<N extends RpcName> = Functions[N]['Returns'] extends (infer R)[] ? R : never
-type Kind = 'string' | 'number' | 'boolean' | 'strings' | 'notes'
+/** `text or null` is for a column that is null for no value. The generated types leave that null out. */
+type Kind = 'string' | 'text or null' | 'number' | 'boolean' | 'strings' | 'notes'
 
 /** True when the row is an object, and each field of the row has its kind. */
 function hasKinds(row: unknown, kinds: Record<string, Kind>): boolean {
@@ -16,6 +17,7 @@ function hasKinds(row: unknown, kinds: Record<string, Kind>): boolean {
     const value: unknown = Reflect.get(row, field)
     if (kind === 'strings') return Array.isArray(value) && value.every((v) => typeof v === 'string')
     if (kind === 'notes') return isNotes(value)
+    if (kind === 'text or null') return value === null || typeof value === 'string'
     return typeof value === kind
   })
 }
@@ -36,6 +38,9 @@ type NoteRow = { id: number; by: string; body: string; created_at: string; kind:
 export function isNotes(value: unknown): value is NoteRow[] {
   return allRows<NoteRow>(value, { id: 'number', by: 'string', body: 'string', created_at: 'string', kind: 'string' })
 }
+
+/** The path of an old photo, or null for none. The generated type of the reply leaves the null out. */
+const isOldPath = (body: unknown): body is string => body === null || typeof body === 'string'
 
 /**
  * One type guard per SQL function: does the reply have the type in database.types.ts?
@@ -71,6 +76,8 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       update_by: 'string',
       update_body: 'string',
       update_at: 'string',
+      photo_path: 'text or null',
+      photo_alt: 'text or null',
     }),
   hide_note: (body) => body === undefined,
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
@@ -104,7 +111,9 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
   post_update: (body) => body === undefined,
   previous_stage: (body) => body === undefined,
   remove_person: (body) => body === undefined,
+  remove_photo: isOldPath,
   remove_push_subscription: (body) => body === undefined,
+  save_photo: isOldPath,
   save_push_subscription: (body) => body === undefined,
   save_settings: (body) => body === undefined,
   save_stages: (body) => body === undefined,

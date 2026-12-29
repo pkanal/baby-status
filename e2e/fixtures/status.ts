@@ -1,5 +1,8 @@
 import { fixtureNames } from './names'
 
+/** The photo columns of get_status, for a page with no photo. */
+const noPhoto: { photo_path: string | null; photo_alt: string | null } = { photo_path: null, photo_alt: null }
+
 /** The status fixtures, with times counted back from `now`, the fixed clock of e2e/harness.ts. */
 export function statusFixtures(now: Date) {
   const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
@@ -33,6 +36,7 @@ export function statusFixtures(now: Date) {
     update_by: fixtureNames[0],
     update_body: 'Bags are packed. We will post here when things start!',
     update_at: minutesAgo(2 * 60),
+    ...noPhoto,
   }
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
@@ -82,6 +86,7 @@ export function saved(row: StatusRow): Record<string, string> {
     updateBy: row.update_by,
     updateBody: row.update_body,
     updateAt: row.update_at,
+    photo: row.photo_path === null ? null : { path: row.photo_path, alt: row.photo_alt },
   }
   return { 'baby-status-status': JSON.stringify(status) }
 }

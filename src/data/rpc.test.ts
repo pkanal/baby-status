@@ -55,6 +55,12 @@ describe('rpc', () => {
     expect(track).toHaveBeenCalledWith('rpc_error', expect.objectContaining({ error_code: 'bad_reply' }))
   })
 
+  it('accepts null for the path of the old photo, but not another type', async () => {
+    vi.mocked(fetch).mockImplementationOnce(async () => reply(200, null)).mockImplementationOnce(async () => reply(200, 7))
+    await expect(rpc('remove_photo')).resolves.toBeNull()
+    await expect(rpc('remove_photo')).rejects.toMatchObject({ code: 'unknown' })
+  })
+
   it('reports a reply of the wrong type as bad_reply', async () => {
     vi.mocked(fetch).mockResolvedValue(reply(200, { not: 'a string' }))
     await expect(rpc('ping')).rejects.toMatchObject({ code: 'unknown' })
