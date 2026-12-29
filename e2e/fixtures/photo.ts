@@ -71,8 +71,14 @@ export async function photoShown(page: Page) {
   await photo.evaluate((img) => (img instanceof HTMLImageElement ? img.decode() : undefined))
 }
 
-/** The states that show a photo, and the state where a person picks a file that is too big. */
-export const statesWithPhoto = ['home photo', 'details photo', 'details confirm']
+/** The states that show a photo, with its size in pixels. A tall photo shows what the 4 to 3 box cuts off. */
+export const statesWithPhoto: Record<string, { width: number; height: number }> = {
+  'home photo': { width: 1200, height: 900 },
+  'home photo-tall': { width: 900, height: 1200 },
+  'details photo': { width: 1200, height: 900 },
+  'details confirm': { width: 1200, height: 900 },
+}
+/** The state where a person picks a file that is too big. */
 export const stateTooBig = 'details photo-too-big'
 
 /** Picks a file in the photo field: a JPEG in base64, or a file of `mb` MB, made in the browser. */
@@ -97,9 +103,8 @@ export function photoFixtures(now: Date) {
 /** The states of the birth photo on the status page. */
 export function photoStates(now: Date) {
   const { savedSession } = authFixtures(now)
-  return {
-    photo: { rpc: { get_status: { body: [photoFixtures(now).withPhoto] } }, storage: savedSession, shows: 'filled', ready: 'Baby Bean arrived on' },
-  } satisfies Record<string, ScreenState>
+  const photo = { rpc: { get_status: { body: [photoFixtures(now).withPhoto] } }, storage: savedSession, shows: 'filled', ready: 'Baby Bean arrived on' } as const
+  return { photo, 'photo-tall': photo } satisfies Record<string, ScreenState>
 }
 
 /** The details form (`#/details`) with its states. */

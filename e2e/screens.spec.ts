@@ -47,11 +47,11 @@ for (const [route, entry] of Object.entries(all)) {
     test(`${route} ${name}`, async ({ page }, info) => {
       const theme = info.project.name
       await fakePhone(page, phones[name] ?? 'off')
-      const withPhoto = statesWithPhoto.includes(`${route} ${name}`)
-      if (withPhoto) await fakeStorage(page)
+      const withPhoto = statesWithPhoto[`${route} ${name}`]
+      if (withPhoto !== undefined) await fakeStorage(page, withPhoto)
       const opened = await openState(page, entry.hash, state)
       await waitForState(page, kind, state.ready)
-      if (withPhoto) await photoShown(page)
+      if (withPhoto !== undefined) await photoShown(page)
       if (`${route} ${name}` === stateTooBig) {
         await pickFile(page, { mb: 26 })
         await expect(page.getByText('This photo is 26 MB. Please pick a photo up to 25 MB.')).toBeVisible()
