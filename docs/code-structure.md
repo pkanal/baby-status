@@ -63,7 +63,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
 │   │   ├── routes.ts              the one route table: links and event names, no screens
-│   │   ├── screens.ts             the screen for each route, lazy imports for Setup, People, Install
+│   │   ├── screens.ts             the screen for each route, lazy imports for all but Status
 │   │   └── useHashRoute.ts        a small hash router (about 30 lines)
 │   ├── screens/
 │   │   ├── Status.tsx             #/ the stage for everyone, Next stage and Back for parents
@@ -71,7 +71,9 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── SignIn.tsx             #/signin a person on the list signs in again
 │   │   ├── People.tsx             #/people list, add a parent, remove, copy link (lazy)
 │   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
+│   │   ├── NotesLog.tsx           #/notes every note, 50 at a time (lazy)
 │   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
+│   │   ├── shared/NoteList.tsx    notes with writer and time, used by NotesBlock and NotesLog
 │   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
 │   │   └── setup/                 #/setup (lazy): Setup.tsx, PageStep, StagesStep, ParentsStep, DoneStep
 │   ├── features/
@@ -83,6 +85,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── timeAgo.ts             "updated 5 min ago" with Intl, with timeAgo.test.ts
 │   │   ├── arrivedAt.ts           "Baby Bean arrived on Jun 3 at 4:12 AM." with Intl, with arrivedAt.test.ts
 │   │   ├── useNotes.ts            post_note, for the note form on the status page
+│   │   ├── useNotesLog.ts         list_notes, on open and on "Load more"
+│   │   ├── notesLog.ts            pages, the cursor and "Load more (70 older)", with notesLog.test.ts
 │   │   ├── noteTime.ts            "Yesterday 9:40 PM" on a note, with noteTime.test.ts
 │   │   ├── joinLine.ts            "Joined 2 hours ago" on a People card, with joinLine.test.ts
 │   │   ├── peopleList.ts          People cards, the last parent, the remove texts, with peopleList.test.ts
@@ -148,7 +152,7 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `Row` | Side-by-side layout, `gap`: `sm`, `md`. `align`: `start`, `between`. It wraps on a narrow screen. | layout only | Status, People, StagesStep |
 | `Heading` | `level`: `page`, `section`, `display` (the big stage text) | layout only | all screens, StageCard |
 | `Text` | `variant`: `body`, `lead`, `small` | layout only | all screens |
-| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. | layout only | SignIn, Join, Status (install help), SignInSteps (go back) |
+| `TextLink` | Underlined link to a route from `routes.ts`, at least 44 px tall. With `onClick` instead of `href`, it is a button with the same look, for a step change inside one route. `variant`: `text`, `row` (a box with a › at the end, for links only). | Emoji | SignIn, Join, Status (install help, all notes), SignInSteps (go back), NotesLog |
 | `Button` | The one button part. `variant`: `main`, `neutral`. `size`: `sm` (48 px), `md` (56 px, default), `lg` (64 px). `width`: `full` (default, F35), `fit`, `fill`. With `label`, it is a 48 px square icon button, and `label` becomes `aria-label`. An emoji goes in as an `<Emoji>` child. | Button, `noShadow` | all screens |
 | `Tag` | Small label: a role, "New", "Not joined yet". `variant`: `default`, `neutral`, `strong` ("New"). | Badge | People, ParentsStep, StageCard |
 | `Field` | Label, input, optional `placeholder`, a hint below the input, error line. `label`, `type`, `autoComplete` are required. | Label, Input | SignInSteps, PageStep, ParentsStep, People |
@@ -213,11 +217,12 @@ supabase/migrations/
   <timestamp>_fn_close_writes.sql the setup, people and join functions with the closed check
   <timestamp>_fn_close_people.sql remove_person and make_new_link with the closed check
   <timestamp>_fn_notes.sql       the notes table, post_note, get_status with the newest 3 notes
+  <timestamp>_fn_notes_log.sql   list_notes, 50 notes a page
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below)
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 
@@ -276,7 +281,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 
 | Feature | What it adds | What v1 already has |
 |---|---|---|
-| Notes | `list_notes` and a `NotesLog` screen. | `notes` table, `post_note`, the newest 3 notes in `get_status`, `useNotes`, `NotesBlock`, `noteTime` |
+| Hide notes | `hide_note`, `show_note`, `export_notes`, hidden notes in `list_notes` for admins, tabs in `NotesLog`. | `notes.hidden_at`, `list_notes`, `NotesLog`, the `Tabs` part |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
 | Push | `push_subscriptions` migration, 2 functions, one Edge Function in `supabase/functions/send-push/`, `usePush`, handlers in `src/sw.ts` | Own service worker, manifest, sign-in inside the installed app |

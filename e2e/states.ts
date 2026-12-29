@@ -4,6 +4,7 @@ import { joinStates } from './fixtures/join'
 import { peopleStates } from './fixtures/people'
 import { fixtureNames } from './fixtures/names'
 import { noteStates } from './fixtures/notes'
+import { notesLogStates } from './fixtures/notesLog'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 
 const { anHourLater, codeFailed, codeSent, done204, savedSession, signedIn, signedOut } = authFixtures(fixedTime)
@@ -73,12 +74,7 @@ export const states = {
         shows: 'error',
       },
       parent: { rpc: parentRpc, storage: savedSession, shows: 'filled', ready: 'Short note (optional)', dialog: 'Next stage: At the hospital' },
-      'parent-first': {
-        rpc: { get_status: { body: [asParent(waiting)] } },
-        storage: savedSession,
-        shows: 'filled',
-        ready: 'Next stage: Labor started',
-      },
+      'parent-first': { rpc: { get_status: { body: [asParent(waiting)] } }, storage: savedSession, shows: 'filled', ready: 'Next stage: Labor started' },
       'confirm-next': { rpc: parentRpc, storage: savedSession, steps: toNext, shows: 'filled', ready: 'Yes, move it' },
       'confirm-back': {
         rpc: parentRpc,
@@ -197,4 +193,5 @@ export const states = {
   },
   ...joinStates(fixedTime),
   ...peopleStates(fixedTime),
+  ...notesLogStates(fixedTime),
 } satisfies States

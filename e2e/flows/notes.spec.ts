@@ -37,7 +37,7 @@ test.describe('notes on the status page', () => {
     await openState(page, states.home.hash, states.home.states['note-rate-limit'])
     await expect(page.locator('[data-part="error-box"]')).toHaveText('You posted 10 notes this hour. Try again later.')
     await expect(page.getByLabel('Write a note')).toHaveValue('One more!')
-    await expect(page.getByText('120 notes')).toBeVisible()
+    await expect(page.getByText('120 notes', { exact: true })).toBeVisible()
   })
 
   test('Done when: a note from another phone shows on an open page within 30 seconds', async ({ page }) => {
@@ -45,14 +45,14 @@ test.describe('notes on the status page', () => {
     const row = { change_id: waiting.change_id, notes_changed_at: notesAt, closed: false }
     await page.clock.install({ time: fixedTime })
     await openState(page, states.home.hash, { ...states.home.states.filled, rpc: { get_status: { body: [waiting] }, check_status: { body: [row] } } })
-    await expect(page.getByText('120 notes')).toBeVisible()
+    await expect(page.getByText('120 notes', { exact: true })).toBeVisible()
 
     const newer = { ...waiting, notes_changed_at: fixedTime.toISOString(), notes: [{ ...notes[0], id: 121, body: 'We are on our way!' }, ...notes.slice(0, 2)], note_count: 121 }
     await page.route('**/rest/v1/rpc/check_status', reply([{ ...row, notes_changed_at: newer.notes_changed_at }]))
     await page.route('**/rest/v1/rpc/get_status', reply([newer]))
     await page.clock.runFor(30_000)
     await expect(page.getByText('We are on our way!')).toBeVisible()
-    await expect(page.getByText('121 notes')).toBeVisible()
+    await expect(page.getByText('121 notes', { exact: true })).toBeVisible()
     await expect(page.getByText('New update!'), 'a note is not a stage move').toHaveCount(0)
   })
 
@@ -67,7 +67,7 @@ test.describe('notes on the status page', () => {
 
   test('a parent sees the notes and no form', async ({ page }) => {
     await openState(page, states.home.hash, states.home.states['parent-notes'])
-    await expect(page.getByText('120 notes')).toBeVisible()
+    await expect(page.getByText('120 notes', { exact: true })).toBeVisible()
     await expect(page.getByRole('list', { name: 'Newest notes' }).getByRole('listitem')).toHaveCount(3)
     await expect(page.getByLabel('Write a note')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Post note' })).toHaveCount(0)
@@ -89,7 +89,7 @@ test.describe('notes on the status page', () => {
 
   test('a closed page shows the notes and no form', async ({ page }) => {
     await openState(page, states.home.hash, states.home.states.closed)
-    await expect(page.getByText('120 notes')).toBeVisible()
+    await expect(page.getByText('120 notes', { exact: true })).toBeVisible()
     await expect(page.getByLabel('Write a note')).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Post note' })).toHaveCount(0)
   })

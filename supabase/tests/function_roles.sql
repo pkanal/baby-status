@@ -21,4 +21,5 @@ insert into function_roles (fn, min_role) values
   ('list_people()', 'helper'),
   ('remove_person(uuid)', 'helper'),
   ('make_new_link()', 'helper'),
-  ('post_note(text)', 'guest');
+  ('post_note(text)', 'guest'),
+  ('list_notes(bigint)', 'guest');
