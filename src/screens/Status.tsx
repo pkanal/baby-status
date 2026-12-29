@@ -9,6 +9,8 @@ import { NotesBlock } from './shared/NotesBlock'
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
 // chunk in its budget (F46).
 const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ default: m.ParentView })))
+// Only a page with a photo loads the photo code. If that fails, the page shows no photo and stays up.
+const BirthPhoto = lazy(() => import('./shared/BirthPhoto').then((m) => ({ default: m.BirthPhoto }), () => ({ default: () => null })))
 
 /**
  * #/ the stage, the newest notes and the phone alerts for every member. Parents also get the note field and the "Next
@@ -76,6 +78,11 @@ export function Status() {
         by={parent && data.changedBy !== '' ? data.changedBy : undefined}
         celebrate={celebrate}
       />
+      {last && data.photo !== null && (
+        <Suspense fallback={null}>
+          <BirthPhoto {...data.photo} />
+        </Suspense>
+      )}
       {data.closed && (
         <Callout title="This page is closed">
           Thanks for following along with {data.pageName}!
