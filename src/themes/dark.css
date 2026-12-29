@@ -1,17 +1,18 @@
-/* Our own dark values. Borders and shadows are light, so they show on the dark page. */
+/* Derived from the 4 inputs in tokens.css. Borders and shadows are light, so they show on the dark page. */
 [data-theme="dark"] {
-  --background: hsl(222 30% 12%);
-  --secondary-background: hsl(222 24% 19%);
-  --foreground: hsl(0 0% 96%);
-  --main: hsl(217 100% 72%);
-  --main-foreground: oklch(0% 0 0);
-  --border: hsl(0 0% 88%);
-  --ring: hsl(48 100% 60%);
-  --overlay: oklch(0% 0 0 / 0.85);
+  --background: #171d0e;
+  --secondary-background: #272e1e;
+  --foreground: #dae6f1;
+  --main: #8db3d2;
+  --main-foreground: var(--theme-ink);
+  --border: var(--foreground);
+  --ring: var(--celebrate);
+  --overlay: color-mix(in srgb, var(--background) 80%, transparent);
   --danger: hsl(0 90% 72%);
   --danger-foreground: oklch(0% 0 0);
-  --celebrate: hsl(48 100% 60%);
-  --shadow-color: hsl(0 0% 88%);
+  --celebrate: #b8dd7b;
+  --celebrate-foreground: var(--theme-ink);
+  --shadow-color: var(--foreground);
   --shadow-x: 4px;
   --shadow-y: 4px;
   --radius: 5px;
@@ -19,4 +20,16 @@
   --font-heading: "Lexend", ui-sans-serif, system-ui, sans-serif;
   --font-weight-base: 500;
   --font-weight-heading: 700;
+}
+
+/* The plain values above are for older phones. A second line in the same rule does not work as a fallback:
+   a custom property accepts any text, so the older phone keeps the line it cannot read. */
+@supports (color: oklch(from red l c h)) {
+  [data-theme="dark"] {
+    --background: oklch(from var(--theme-page) 22% 0.03 h);
+    --secondary-background: oklch(from var(--theme-page) 29% 0.03 h);
+    --foreground: oklch(from var(--theme-ink) 92% 0.02 h);
+    --main: oklch(from var(--theme-main) 75% c h);
+    --celebrate: oklch(from var(--theme-celebrate) 85% c h);
+  }
 }
