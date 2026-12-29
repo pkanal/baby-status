@@ -221,11 +221,12 @@ supabase/migrations/
   <timestamp>_fn_notes.sql       the notes table, post_note, get_status with the newest 3 notes
   <timestamp>_fn_notes_log.sql   list_notes, 50 notes a page
   <timestamp>_fn_updates.sql     post_update, and the note kind in get_status and list_notes
+  <timestamp>_fn_notes_admin.sql hide_note, show_note, and the hidden notes in list_notes for admins
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below)
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, updates.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 

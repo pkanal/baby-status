@@ -23,4 +23,6 @@ insert into function_roles (fn, min_role) values
   ('make_new_link()', 'helper'),
   ('post_note(text)', 'guest'),
   ('post_update(text)', 'helper'),
-  ('list_notes(bigint)', 'guest');
+  ('list_notes(bigint,boolean)', 'guest'),
+  ('hide_note(bigint)', 'helper'),
+  ('show_note(bigint)', 'helper');

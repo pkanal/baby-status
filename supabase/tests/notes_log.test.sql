@@ -1,5 +1,6 @@
 -- Rules of list_notes: 50 notes a page, newest first, `before_id` gives the next page, `older`
--- counts the notes after the page, and no page has a hidden note, for a parent too.
+-- counts the notes after the page, and a guest gets no hidden note. notes_hide.test.sql covers what
+-- an admin gets.
 -- generic_roles.test.sql covers removed callers and people not on the list.
 begin;
 create extension if not exists pgtap with schema extensions;
@@ -68,9 +69,13 @@ select results_eq($$ select count(*)::int, max(older) from public.list_notes(51)
   'a last page of exactly 50 has 0 older');
 select is_empty($$ select * from public.list_notes(1) $$, 'nothing is older than the oldest note');
 
+select is_empty($$ select * from public.list_notes() where id = 100 $$, 'a guest gets no hidden note');
+select results_eq($$ select distinct hidden, total, hidden_total from public.list_notes() $$, $$ values (false, 120, 0) $$,
+  'a guest gets the count of visible notes, and no count of hidden ones');
+
 select pg_temp.sign_in(1);
-select is_empty($$ select * from public.list_notes() where id = 100 $$, 'a parent gets no hidden note');
-select is((select max(older) from public.list_notes()), 70, 'older leaves out a hidden note, for a parent too');
+select results_eq($$ select distinct older, total, hidden_total from public.list_notes() $$, $$ values (71, 121, 1) $$,
+  'a parent gets counts with the hidden note');
 reset role;
 
 update public.page set closed_at = now();

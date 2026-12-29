@@ -72,6 +72,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       update_body: 'string',
       update_at: 'string',
     }),
+  hide_note: (body) => body === undefined,
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
   list_people: (body) =>
     allRows<RowOf<'list_people'>>(body, {
@@ -84,7 +85,17 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       is_you: 'boolean',
     }),
   list_notes: (body) =>
-    allRows<RowOf<'list_notes'>>(body, { id: 'number', by: 'string', body: 'string', created_at: 'string', older: 'number', kind: 'string' }),
+    allRows<RowOf<'list_notes'>>(body, {
+      id: 'number',
+      by: 'string',
+      body: 'string',
+      created_at: 'string',
+      older: 'number',
+      kind: 'string',
+      hidden: 'boolean',
+      total: 'number',
+      hidden_total: 'number',
+    }),
   make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
@@ -95,6 +106,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
   save_settings: (body) => body === undefined,
   save_stages: (body) => body === undefined,
   setup_open: (body) => typeof body === 'boolean',
+  show_note: (body) => body === undefined,
 }
 
 /** An error with a code from errors.ts. Screens show errorText(code), never the message. */

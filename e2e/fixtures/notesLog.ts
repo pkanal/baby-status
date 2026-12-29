@@ -27,6 +27,9 @@ export function notesPage(now: Date, total: number, before = total + 1) {
       older,
       // Robin Example is the parent.
       kind: by === fixtureNames[0] ? 'update' : 'note',
+      hidden: false,
+      total,
+      hidden_total: 0,
     }
   })
 }
