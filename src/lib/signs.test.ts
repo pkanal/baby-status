@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bigThree, toUtc } from './signs'
+import { bigThree, checkPlace, toUtc } from './signs'
 
 const toronto = { lat: 43.65, lng: -79.38, timeZone: 'America/Toronto' }
 const utc = (date: string, time: string, timeZone = toronto.timeZone) => toUtc(date, time, timeZone).toISOString()
@@ -46,4 +46,19 @@ test('toUtc takes the first of a doubled hour, and moves a skipped time forward'
 
 test('toUtc works in a zone with a half-hour offset and across midnight', () => {
   expect(utc('2030-06-03', '04:12', 'Asia/Kolkata')).toBe('2030-06-02T22:42:00.000Z')
+})
+
+test('checkPlace accepts real coordinates, with the limits', () => {
+  expect(checkPlace({ lat: 43.65, lng: -79.38 })).toBeNull()
+  expect(checkPlace({ lat: -90, lng: -180 })).toBeNull()
+  expect(checkPlace({ lat: 90, lng: 180 })).toBeNull()
+})
+
+test('checkPlace names the field that is out of range or not a number', () => {
+  expect(checkPlace({ lat: -90.01, lng: 0 })).toBe('lat')
+  expect(checkPlace({ lat: 90.01, lng: 0 })).toBe('lat')
+  expect(checkPlace({ lat: 0, lng: -180.01 })).toBe('lng')
+  expect(checkPlace({ lat: 0, lng: 180.01 })).toBe('lng')
+  expect(checkPlace({ lat: NaN, lng: 0 })).toBe('lat')
+  expect(checkPlace({ lat: 0, lng: NaN })).toBe('lng')
 })

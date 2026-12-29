@@ -79,3 +79,10 @@ export function bigThree({ date, time, lat, lng, timeZone }: Birth): BigThree {
   const at = toUtc(date, time, timeZone)
   return { sun: sunSign(at), moon: moonSign(at), rising: risingSign(at, lat, lng) }
 }
+
+/** The first field of a place that is not a real coordinate, or `null`. An empty or bad number is `NaN`. */
+export function checkPlace({ lat, lng }: { lat: number; lng: number }): 'lat' | 'lng' | null {
+  if (!(Math.abs(lat) <= 90)) return 'lat'
+  if (!(Math.abs(lng) <= 180)) return 'lng'
+  return null
+}
