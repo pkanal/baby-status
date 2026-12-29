@@ -170,6 +170,11 @@ isOneToOne: false
               "first_join": boolean,"page_name": string,"role": string,"you": string
             }[]
                            },
+"list_notes":
+{ Args: { "before_id"?: number }; Returns: {
+              "body": string,"by": string,"created_at": string,"id": number,"older": number
+            }[]
+                           },
 "list_people":
 { Args: Record<PropertyKey, never>; Returns: {
               "added_by": string,"email": string,"id": string,"is_you": boolean,"joined_at": string,"name": string,"role": string

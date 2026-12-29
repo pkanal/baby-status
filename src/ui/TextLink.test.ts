@@ -10,6 +10,13 @@ test('with href, TextLink is a link to that href', () => {
   expect(html).toMatch(/^<a href="#\/signin"[^>]*>Sign in<\/a>$/)
 })
 
+test('a row link has a box and a › that screen readers skip', () => {
+  const html = renderToStaticMarkup(TextLink({ href: '#/', variant: 'row', children: 'See all' }))
+  expect(html).toMatch(/>See all<span[^>]* aria-hidden="true">›<\/span><\/a>$/)
+  expect(classes(html)).toEqual(expect.arrayContaining(['border-2', 'w-full']))
+  expect(classes(html)).not.toContain('underline')
+})
+
 test('with onClick, TextLink is a button with the same look', () => {
   const link = renderToStaticMarkup(TextLink({ href: '#/', children: 'Go back' }))
   const button = renderToStaticMarkup(TextLink({ onClick: () => undefined, children: 'Go back' }))

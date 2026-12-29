@@ -31,7 +31,7 @@ export function finishSetup(): Promise<string> {
 /** The small refresh check: the newest change id, when notes last changed, and the closed flag. */
 export type StatusCheck = { changeId: number; notesChangedAt: string; closed: boolean }
 
-/** A note on the status page. `by` is the writer's name. */
+/** A note on the status page or in the full log. `by` is the writer's name. */
 export type Note = { id: number; by: string; body: string; createdAt: string }
 
 /**
@@ -101,6 +101,18 @@ export async function moveStage(move: 'next' | 'back', note: string): Promise<vo
 /** Posts a note. Raises note_empty, note_too_long, or note_rate_limit after 10 notes in an hour. */
 export async function postNote(body: string): Promise<void> {
   await rpc('post_note', { body })
+}
+
+/**
+ * Up to 50 notes older than the note `before`, newest first, or the newest 50 for null. `older`
+ * counts the notes after them.
+ */
+export async function listNotes(before: number | null): Promise<{ notes: Note[]; older: number }> {
+  const rows = await rpc('list_notes', before === null ? {} : { before_id: before })
+  return {
+    notes: rows.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at })),
+    older: rows[0]?.older ?? 0,
+  }
 }
 
 /** Closes the page. Nobody new can join and nothing changes after that. A second close changes nothing. */
