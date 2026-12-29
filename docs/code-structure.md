@@ -123,7 +123,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │       └── track.ts               telemetry, off until a key is set
 └── supabase/
     ├── config.jsonc               local Supabase config: 6-digit code, email limits, exposed schemas. The deploy reads its `functions` part.
-    ├── functions/send-push/       the push sender, a Supabase Edge Function. It runs on Deno, not in the page.
+    ├── functions/send-push/       the push sender, a Supabase Edge Function on Deno. send.ts decides who gets which alert, with send.test.ts. index.ts connects it.
     ├── migrations/                one file per change, never edited after merge
     ├── tests/                     pgTAP tests (see SQL layout)
     └── seed.sql                   made-up local test data, example.com only
@@ -240,11 +240,12 @@ supabase/migrations/
   <timestamp>_fn_notes_admin.sql hide_note, show_note, and the hidden notes in list_notes for admins
   <timestamp>_fn_push.sql        push_subscriptions, save_push_subscription, remove_push_subscription, and remove_person with the phones
   <timestamp>_base_photos.sql    the private photos bucket, photo_role_ok, the policies on storage.objects
+  <timestamp>_fn_push_stage.sql  the trigger that calls send-push, its access, and at most 10 phones for each person
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below), and who can use the photos bucket
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 
@@ -307,7 +308,7 @@ A PR with files of both types fails: "Split this PR: tooling and feature changes
 | Download notes | `export_notes`, and a button in `AdminNotes`. | `notes.hidden_at`, `AdminNotes` |
 | Helpers and roles | `set_role`. A `RoleTabs` part on the `Tabs` part. | `private.require_role()` already ranks parent, helper and guest |
 | Removed log and restore | `list_removed`, `restore_person`, a tab in People | `remove_person` already writes `people_events` |
-| Send the alerts | A trigger, and the sending in the Edge Function `supabase/functions/send-push/` | `push_subscriptions`, `usePush`, the handlers in `src/sw.ts` |
+| More alerts (#60, #77) | A `pushed_at` column and a trigger on another table, and the text in `supabase/functions/send-push/` | `private.call_send_push()`, `send-push` |
 | Alerts | `check_alerts` function and `alerts.yml`, which replaces `ping.yml` | Daily ping job |
 | Telemetry | A key in a repository variable and a Vault secret. No code change. | `track()` and `private.log_event()` calls are in place |
 | More themes | One file in `src/themes/` per theme (`docs/frontend.md`, Add a theme) | Tokens, `data-theme`, the theme test, screenshots per theme |

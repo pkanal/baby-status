@@ -16,7 +16,7 @@ Sections named in a line are in [architecture.md](architecture.md).
 10. 2026-12-16. Notes: every member sees them. Admins can hide a note and show it again. The status page shows the newest 3. The full log shows 50 a page.
 11. 2026-12-16. Public and generic: the repo is public. The code holds no personal details. Each family's details live only in its own Supabase.
 12. 2026-12-16. PWA in the first version: people can add the page to the home screen.
-13. 2026-12-16. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Later: push".
+13. 2026-12-16. Push notifications: they come right after the first version. The first version is push-ready, so push needs no rebuild. See "Push-ready parts" and "Push".
 14. 2026-12-16. Telemetry and alerts: later. The code is ready for telemetry from the start. See "Telemetry hooks" and "Later: alerts".
 15. 2026-12-16. Photos: later. They come after the first version is live.
 16. 2026-12-17. Babel as a dependency of a build plugin is OK, for example `vite-plugin-pwa` through `workbox-build`. Our code never runs through it.
