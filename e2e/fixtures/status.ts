@@ -5,14 +5,14 @@ export function statusFixtures(now: Date) {
   const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
   const notesAt = minutesAgo(120)
 
-  /** The newest 3 notes on a page with 120, as in mockup 01. */
+  /** The newest 3 notes on a page with 120, as in mockup 01. The second one is a parent update. */
   const notes = [
-    { id: 120, by: fixtureNames[4], body: 'Thinking of you all! Sending big hugs.', created_at: minutesAgo(60) },
-    { id: 119, by: fixtureNames[0], body: 'Bags are packed. We will post here when things start!', created_at: minutesAgo(2 * 60) },
-    { id: 118, by: fixtureNames[3], body: 'The crib is ready at our house too.\nCan’t wait!', created_at: minutesAgo(3 * 60) },
+    { id: 120, by: fixtureNames[4], body: 'Thinking of you all! Sending big hugs.', created_at: minutesAgo(60), kind: 'note' },
+    { id: 119, by: fixtureNames[0], body: 'Bags are packed. We will post here when things start!', created_at: minutesAgo(2 * 60), kind: 'update' },
+    { id: 118, by: fixtureNames[3], body: 'The crib is ready at our house too.\nCan’t wait!', created_at: minutesAgo(3 * 60), kind: 'note' },
   ]
 
-  /** A get_status row: the page at "Waiting", with no note. */
+  /** A get_status row: the page at "Waiting", with no note. The move is newer than the newest update. */
   const waiting = {
     change_id: 1,
     notes_changed_at: notesAt,
@@ -30,6 +30,9 @@ export function statusFixtures(now: Date) {
     closed: false,
     notes,
     note_count: 120,
+    update_by: fixtureNames[0],
+    update_body: 'Bags are packed. We will post here when things start!',
+    update_at: minutesAgo(2 * 60),
   }
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
@@ -49,7 +52,7 @@ export function statusFixtures(now: Date) {
   }
 
   /** The same page after a parent closed it, 3 days later, as in mockup 26. */
-  const closed = { ...born, changed_at: minutesAgo(3 * 24 * 60), arrived_at: minutesAgo(3 * 24 * 60), closed: true }
+  const closed = { ...born, changed_at: minutesAgo(3 * 24 * 60), arrived_at: minutesAgo(3 * 24 * 60), update_at: minutesAgo(4 * 24 * 60), closed: true }
 
   return { minutesAgo, notesAt, notes, waiting, labor, hospital, born, closed }
 }
@@ -74,8 +77,11 @@ export function saved(row: StatusRow): Record<string, string> {
     role: row.role,
     arrivedAt: row.arrived_at,
     closed: row.closed,
-    notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at })),
+    notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
     noteCount: row.note_count,
+    updateBy: row.update_by,
+    updateBody: row.update_body,
+    updateAt: row.update_at,
   }
   return { 'baby-status-status': JSON.stringify(status) }
 }

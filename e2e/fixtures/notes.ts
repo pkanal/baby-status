@@ -13,7 +13,7 @@ export function noteStates(now: Date) {
 
   /** A guest at "Waiting" with a parent's note, as in mockup 01. */
   const page = { ...waiting, changed_at: minutesAgo(120), note: 'Bags are packed. We will post here when things start!', you: fixtureNames[4] }
-  const mine = { id: 121, by: fixtureNames[4], body: typed, created_at: minutesAgo(0) }
+  const mine = { id: 121, by: fixtureNames[4], body: typed, created_at: minutesAgo(0), kind: 'note' }
   const after = { ...page, notes: [mine, ...notes.slice(0, 2)], note_count: 121 }
   const check = { body: [{ change_id: page.change_id, notes_changed_at: notesAt, closed: false }] }
 

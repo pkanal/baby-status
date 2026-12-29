@@ -150,7 +150,7 @@ One row only. The settings for the page, and the shared link. `claim_setup` make
 | `link_made_at` | `timestamptz`, null | When the current shared link was made |
 | `setup_done_at` | `timestamptz`, null | Null until the first parent finishes setup. Guests cannot join before it. |
 | `closed_at` | `timestamptz`, null | Set when an admin closes the page |
-| `notes_changed_at` | `timestamptz` | Set when a note is posted, hidden or shown. The refresh check reads it. |
+| `notes_changed_at` | `timestamptz` | Set when a note or a parent update is posted, and when a note is hidden or shown. The refresh check reads it. |
 
 The shared link is 2 columns here, not its own table. Only one link works at a time, and nothing needs the old links.
 
@@ -222,6 +222,7 @@ Notes from members.
 | `id` | `bigint` identity primary key | Order, and the cursor for paging |
 | `person_id` | `uuid` references `people` | Who wrote it. The page shows their name. |
 | `body` | `text`, max 500 characters | The note |
+| `kind` | `text`, check in `note`, `update` | `update` is a parent update from `post_update`. It shows with a "Parent" tag, and next to the stage while it is the newest news. |
 | `created_at` | `timestamptz` | Shown with the note, and used for the rate limit |
 | `hidden_at` | `timestamptz`, null | Set when an admin hides the note |
 | `hidden_by` | `uuid` references `people`, null | The admin who hid it |
@@ -262,9 +263,10 @@ Functions:
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
 | `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
-| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, and the caller's name and role. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
-| `list_notes(before_id)` | Member | Returns up to 50 visible notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. Each row has `older`, the count of visible notes after this page. Later, admins also get hidden notes, marked as hidden (#54). |
+| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, and the caller's name and role. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
+| `list_notes(before_id)` | Member | Returns up to 50 visible notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. Each row has its `kind`, and `older`, the count of visible notes after this page. Later, admins also get hidden notes, marked as hidden (#54). |
 | `post_note(body)` | Member | Saves a note, trimmed, and sets `page.notes_changed_at`. Refuses a blank note (`note_empty`), more than 500 characters (`note_too_long`), and more than 10 an hour from one person (`note_rate_limit`). |
+| `post_update(body)` | Admin | Saves a parent update as a note with the kind `update`, trimmed, and sets `page.notes_changed_at`. It adds no `status_changes` row, so the stage and `arrived_at` stay. Refuses a blank update (`note_empty`), more than 200 characters (`update_too_long`), and more than 10 notes and updates an hour from one person (`note_rate_limit`). |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage |
 | `hide_note(note_id)`, `show_note(note_id)` | Admin | Hides a note, or shows it again |
 | `export_notes()` | Admin | Returns all notes, hidden ones included. The page turns them into a download. |
@@ -336,7 +338,7 @@ Server: one internal SQL function, `log_event(name, fields)`.
 
 - It reads a Honeycomb key from Supabase Vault. If there is no key, it returns at once. So it is off by default.
 - If the key is set, it calls `net.http_post` from `pg_net` to the `server` dataset. `pg_net` is async, so the function does not wait.
-- `join`, `next_stage`, `previous_stage`, `post_note` and `remove_person` call it from the start.
+- `join`, `next_stage`, `previous_stage`, `post_note`, `post_update` and `remove_person` call it from the start.
 
 Event names:
 
@@ -349,6 +351,7 @@ Event names:
 | `joined` | server | `pre_approved` (true or false) |
 | `stage_changed` | server | `stage_index` |
 | `note_posted` | server | `note_length` |
+| `update_posted` | server | `note_length` |
 | `person_removed` | server | `new_link` (true or false) |
 
 Common fields on every event: `name`, `role`, `app_version`, `installed`. Never sent: emails, names, note text, the link secret, user ids, person ids, codes, tokens, the page name, the due date, stage names and IP addresses.
@@ -377,7 +380,7 @@ Email limits:
 - Helpers can remove only guests. Only a parent can make a parent, or remove or demote a helper or a parent. A restored person comes back as a guest, so a restore never gives admin access.
 - Setup claim: the primary key on `page.id` lets only one person become the first parent. After that, `claim_setup` always refuses. The risk is a stranger who opens a new copy's URL before the family does. The owner accepts this risk, because the app is unknown for now. So there is no GitHub secret and no first-parent email check. The family signs in right after the first deploy (step 7 of "Set up your own copy").
 - Sign-up rate limit: each new person needs a new email code. So the Supabase email limit (60 an hour) and the Gmail limit (500 a day) cap new sign-ups. `join` adds at most one row for each signed-in user.
-- Note rate limit: each person can post 10 notes an hour, up to 500 characters each.
+- Note rate limit: each person can post 10 notes an hour, up to 500 characters each. Parent updates count too, up to 200 characters each.
 - Egress: the "Refresh rule" keeps each 30-second check to a few dozen bytes.
 - Only admins can read the shared link secret, through `get_share_link()`. An admin can make a new link at any time, and the old one stops working.
 - Admins see each person's name and email, with a "new" mark, so they spot people they do not know.
@@ -435,4 +438,4 @@ The plan comes after the first version.
 10. **Remove and restore.** Done when: an admin removes a person within the role rules, sees them in the removed list with who and when, and restores them. The removed email gets "You no longer have access" with no code sent. The restored person signs in again as a guest.
 11. **Note tools.** Done when: an admin hides a note, guests stop seeing it within 30 seconds, and the admin shows it again or downloads all notes.
 12. **PWA, push-ready.** Done when: a guest adds the page to the home screen on iPhone and Android, opens it, and signs in inside it. The push-ready parts are in place: our own service worker registers on first load, and the manifest meets the iPhone home-screen rules.
-13. **Telemetry hooks.** Done when: with no Honeycomb key, the page and the database send no events. The 8 event calls are in the code.
+13. **Telemetry hooks.** Done when: with no Honeycomb key, the page and the database send no events. The 9 event calls are in the code.

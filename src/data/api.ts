@@ -31,13 +31,14 @@ export function finishSetup(): Promise<string> {
 /** The small refresh check: the newest change id, when notes last changed, and the closed flag. */
 export type StatusCheck = { changeId: number; notesChangedAt: string; closed: boolean }
 
-/** A note on the status page or in the full log. `by` is the writer's name. */
-export type Note = { id: number; by: string; body: string; createdAt: string }
+/** A note on the status page or in the full log. `by` is the writer's name. A parent update has the kind 'update'. */
+export type Note = { id: number; by: string; body: string; createdAt: string; kind: string }
+
 
 /**
  * The full status. Empty strings stand for no due date, no note and no name. `current` counts
  * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it. `notes`
- * holds the newest 3 notes, newest first, and `noteCount` counts all of them.
+ * holds the newest 3 notes and `noteCount` counts all. `updateBody` is the newest parent update.
  */
 export type Status = {
   changeId: number
@@ -56,6 +57,9 @@ export type Status = {
   closed: boolean
   notes: Note[]
   noteCount: number
+  updateBy: string
+  updateBody: string
+  updateAt: string
 }
 
 /** The small refresh call, every 30 seconds while the tab is visible (F24). */
@@ -84,8 +88,11 @@ export async function getStatus(): Promise<Status> {
     role: row.role,
     arrivedAt: row.arrived_at,
     closed: row.closed,
-    notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at })),
+    notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
     noteCount: row.note_count,
+    updateBy: row.update_by,
+    updateBody: row.update_body,
+    updateAt: row.update_at,
   }
 }
 
@@ -103,6 +110,11 @@ export async function postNote(body: string): Promise<void> {
   await rpc('post_note', { body })
 }
 
+/** Posts a parent update, with no stage move. Raises note_empty, update_too_long or note_rate_limit. */
+export async function postUpdate(body: string): Promise<void> {
+  await rpc('post_update', { body })
+}
+
 /**
  * Up to 50 notes older than the note `before`, newest first, or the newest 50 for null. `older`
  * counts the notes after them.
@@ -110,7 +122,7 @@ export async function postNote(body: string): Promise<void> {
 export async function listNotes(before: number | null): Promise<{ notes: Note[]; older: number }> {
   const rows = await rpc('list_notes', before === null ? {} : { before_id: before })
   return {
-    notes: rows.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at })),
+    notes: rows.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
     older: rows[0]?.older ?? 0,
   }
 }

@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "notes": {
                   Row: {
-                    "body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": number,"person_id": string
+                    "body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": number,"kind": string,"person_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"person_id": string
+                    "body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"kind"?: string,"person_id": string
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"person_id"?: string
+                    "body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"kind"?: string,"person_id"?: string
                   }
                   Relationships: [
                     {
@@ -162,7 +162,7 @@ isOneToOne: false
                            },
 "get_status":
 { Args: Record<PropertyKey, never>; Returns: {
-              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"you": string
+              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"role": string,"stage": string,"stages": (string)[],"update_at": string,"update_body": string,"update_by": string,"you": string
             }[]
                            },
 "join":
@@ -172,7 +172,7 @@ isOneToOne: false
                            },
 "list_notes":
 { Args: { "before_id"?: number }; Returns: {
-              "body": string,"by": string,"created_at": string,"id": number,"older": number
+              "body": string,"by": string,"created_at": string,"id": number,"kind": string,"older": number
             }[]
                            },
 "list_people":
@@ -190,6 +190,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "post_note":
+{ Args: { "body": string }; Returns: undefined
+                           },
+"post_update":
 { Args: { "body": string }; Returns: undefined
                            },
 "previous_stage":

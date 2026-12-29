@@ -18,12 +18,15 @@ export function notesPage(now: Date, total: number, before = total + 1) {
   return Array.from({ length: before - 1 - older }, (_, i) => {
     const id = before - 1 - i
     const age = total - id
+    const by = writers[age % writers.length]
     return {
       id,
-      by: writers[age % writers.length],
+      by,
       body: bodies[age % bodies.length],
       created_at: new Date(now.getTime() - (1 + age * 3) * 3_600_000).toISOString(),
       older,
+      // Robin Example is the parent.
+      kind: by === fixtureNames[0] ? 'update' : 'note',
     }
   })
 }
