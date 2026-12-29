@@ -67,6 +67,7 @@ insert into allowed values
   ('status_changes', 'pushed_at', 'UPDATE'), ('stages', 'id', 'SELECT'), ('stages', 'position', 'SELECT'),
   ('notes', 'id', 'SELECT'), ('notes', 'person_id', 'SELECT'), ('notes', 'body', 'SELECT'), ('notes', 'hidden_at', 'SELECT'),
   ('notes', 'pushed_at', 'SELECT'), ('notes', 'pushed_at', 'UPDATE'), ('people', 'name', 'SELECT'),
+  ('people', 'role', 'SELECT'), ('people', 'join_pushed_at', 'SELECT'), ('people', 'join_pushed_at', 'UPDATE'),
   ('people', 'id', 'SELECT'), ('people', 'removed_at', 'SELECT'), ('push_subscriptions', 'id', 'SELECT'),
   ('push_subscriptions', 'person_id', 'SELECT'), ('push_subscriptions', 'endpoint', 'SELECT'),
   ('push_subscriptions', 'p256dh', 'SELECT'), ('push_subscriptions', 'auth', 'SELECT');
