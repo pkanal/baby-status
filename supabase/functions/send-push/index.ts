@@ -1,8 +1,8 @@
-// The push sender, a Supabase Edge Function (docs/architecture.md, "Push"). A trigger on status_changes calls it.
+// The push sender, a Supabase Edge Function (docs/architecture.md, "Push"). Triggers on status_changes and notes call it.
 // Anyone can call it, because config.jsonc turns the sign-in check off. So it never reads what a caller sends, and
 // its answer says nothing about people or phones. A call with no waiting alert does nothing.
 import { generateRequestDetails } from 'npm:web-push@4.0.0'
-import { sendStageAlert, type Connections } from './send.ts'
+import { sendAlert, type Connections } from './send.ts'
 
 declare const EdgeRuntime: { waitUntil: (work: Promise<unknown>) => void }
 
@@ -32,9 +32,15 @@ async function rest(method: 'GET' | 'PATCH' | 'DELETE', path: string, body?: obj
   return method === 'DELETE' ? undefined : response.json()
 }
 
-// One update marks the moves and returns them, so the database gives each move to one call only.
-const takeMoves: Connections['takeMoves'] = () =>
-  rest('PATCH', 'status_changes?pushed_at=is.null&select=id,stage_id,label,note,changed_by', { pushed_at: new Date().toISOString() })
+// One update marks the rows and returns them, so the database gives each row to one call only.
+const take = (table: string, columns: string) =>
+  rest('PATCH', `${table}?pushed_at=is.null&select=${columns}`, { pushed_at: new Date().toISOString() })
+
+const takeMoves: Connections['takeMoves'] = () => take('status_changes', 'id,stage_id,label,note,changed_by')
+
+// Names the link to the writer, because hidden_by links notes to people too.
+const takeUpdates: Connections['takeUpdates'] = () =>
+  take('notes', 'id,body,person_id,hidden_at,people!notes_person_id_fkey(name)')
 
 const lastStage: Connections['lastStage'] = async () =>
   (await rest('GET', 'stages?select=id&order=position.desc&limit=1'))[0]?.id
@@ -65,7 +71,7 @@ const push: Connections['push'] = async ({ endpoint, p256dh, auth }, text) => {
 
 async function run(): Promise<void> {
   try {
-    const { sent, failed, deleted } = await sendStageAlert({ takeMoves, lastStage, phones, deletePhones, push })
+    const { sent, failed, deleted } = await sendAlert({ takeMoves, takeUpdates, lastStage, phones, deletePhones, push })
     console.log(`Pushes: ${sent} sent, ${failed} failed, ${deleted} deleted`)
   } catch (error) {
     console.error('Alert not sent:', error instanceof Error ? error.message : 'unknown error')
