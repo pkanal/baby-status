@@ -53,7 +53,7 @@ export default defineConfig({
   build: { assetsInlineLimit: 0 },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts', 'e2e/**/*.test.ts', 'scripts/**/*.test.mjs'],
+    include: ['src/**/*.test.ts', 'supabase/functions/**/*.test.ts', 'e2e/**/*.test.ts', 'scripts/**/*.test.mjs'],
     coverage: {
       provider: 'v8',
       include: ['src/features/**/[!u]*.ts', 'src/data/errors.ts'],
