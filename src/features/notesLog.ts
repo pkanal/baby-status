@@ -14,9 +14,17 @@ export function nextCursor(shown: NotesPage | null): number | null {
   return shown?.notes.at(-1)?.id ?? null
 }
 
-/** "120 notes, newest first. 50 at a time." The count holds the notes on screen and the older ones. */
+/** The most notes that list_notes() gives in one page. */
+const pageSize = 50
+
+/**
+ * "120 notes, newest first. 50 at a time.", or "12 notes, newest first." when they all fit on one
+ * page. The count holds the notes on screen and the older ones.
+ */
 export function logSubtitle({ notes, older }: NotesPage): string {
-  return `${noteCountText(notes.length + older)}, newest first. 50 at a time.`
+  const count = notes.length + older
+  const line = `${noteCountText(count)}, newest first.`
+  return count > pageSize ? `${line} ${pageSize} at a time.` : line
 }
 
 /** "Load more (70 older)", or null when no older notes are left. */

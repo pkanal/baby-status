@@ -24,6 +24,12 @@ test('the subtitle counts the notes on screen and the older ones, so it stays th
   expect(logSubtitle(addPage(first, notesPage(70, 21)))).toBe('120 notes, newest first. 50 at a time.')
 })
 
+test('the subtitle says "50 at a time" only with more than 50 notes', () => {
+  expect(logSubtitle(notesPage(12, 1))).toBe('12 notes, newest first.')
+  expect(logSubtitle(notesPage(50, 1))).toBe('50 notes, newest first.')
+  expect(logSubtitle(notesPage(51, 2))).toBe('51 notes, newest first. 50 at a time.')
+})
+
 test('the first page has no cursor', () => {
   expect(nextCursor(null)).toBeNull()
   expect(nextCursor({ notes: [], older: 0 })).toBeNull()
