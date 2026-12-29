@@ -1,6 +1,6 @@
 name: Deploy
 
-# On each merge to main: apply new migrations, build the page, deploy it to GitHub Pages.
+# On each merge to main: apply new migrations, deploy the push function, build the page, deploy it to GitHub Pages.
 # Run it by hand once on a new copy to set up its database and its first deploy.
 on:
   push:
@@ -23,11 +23,16 @@ jobs:
       SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
+      # Checks the push keys here, before the first change. So a missing key never leaves half a deploy.
       - name: Check the repository secrets
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
         run: |
-          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD; do
+          for name in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF SUPABASE_DB_PASSWORD VAPID_PRIVATE_KEY; do
             if [ -z "${!name}" ]; then echo "::error::Add the repository secret $name. See README.md, Set up your own copy."; exit 1; fi
           done
+          if [ -z "$VAPID_PUBLIC_KEY" ]; then echo "::error::Add the repository variable VAPID_PUBLIC_KEY. See README.md, Set up your own copy."; exit 1; fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -37,14 +42,47 @@ jobs:
       # Applies only migrations that the project does not have yet. It never runs seed.sql.
       - run: npx supabase db push --remote="$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --yes
 
-  build:
+  functions:
     needs: migrate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/configure-pages@v5
+        id: pages
+      # A file, not arguments: arguments show in the list of running programs. mktemp makes it private to this user.
+      - name: Copy the push keys to the function's secrets
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
+          # Push services want a contact address. The site URL holds no email.
+          VAPID_SUBJECT: ${{ steps.pages.outputs.base_url }}
+        run: |
+          file=$(mktemp)
+          trap 'rm -f "$file"' EXIT
+          for name in VAPID_PRIVATE_KEY VAPID_PUBLIC_KEY VAPID_SUBJECT; do printf '%s=%s\n' "$name" "${!name}" >> "$file"; done
+          npx supabase secrets set --remote="$SUPABASE_PROJECT_REF" --env-file "$file" --yes
+      # --use-api bundles on Supabase's side, so the job pulls no Docker image.
+      - run: npx supabase functions deploy send-push --remote="$SUPABASE_PROJECT_REF" --use-api --yes
+
+  build:
+    # After functions, so a new page never goes live without its function.
+    needs: functions
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
       VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       VITE_HONEYCOMB_WEB_KEY: ${{ vars.HONEYCOMB_WEB_KEY }}
+      VITE_VAPID_PUBLIC_KEY: ${{ vars.VAPID_PUBLIC_KEY }}
     steps:
       - name: Check the repository variables
         run: |

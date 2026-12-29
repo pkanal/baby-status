@@ -1,4 +1,4 @@
-// The service worker and the manifest (F43, F44). Only this file lets a service worker run:
+// The service worker and the manifest (F43, F44). Only this file and push.spec.ts let a service worker run:
 // playwright.config.ts blocks it everywhere else.
 import { expect, test, type Page } from '@playwright/test'
 import { fixtureNames } from './fixtures/names'

@@ -15,7 +15,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    // Our own service worker (src/sw.ts), so push handlers can go in it later. src/main.tsx registers it.
+    // Our own service worker (src/sw.ts), because it also handles pushes. src/main.tsx registers it.
     VitePWA({
       strategies: 'injectManifest',
       srcDir: 'src',

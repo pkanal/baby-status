@@ -465,6 +465,13 @@
     // },
   },
 
+  "functions": {
+    "send-push": {
+      // The database calls this function, and it has no user token to send.
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

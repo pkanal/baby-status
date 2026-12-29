@@ -46,10 +46,10 @@ These are the steps another family follows, in order. This text also goes into t
 
 1. On GitHub, open the public repo and click "Use this template". Make a new public repo. A template copy is not a fork, so its scheduled jobs run.
 2. Make a free Supabase project.
-3. In the new repo, add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`.
+3. In the new repo, add the repository variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. Add the repository secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` and `SUPABASE_DB_PASSWORD`. Then do the "Push keys" steps in the README. They add the variable `VAPID_PUBLIC_KEY` and the secret `VAPID_PRIVATE_KEY`.
 4. Do the "Email setup" steps in Gmail and the Supabase dashboard.
 5. In the repo settings, set Pages to deploy from GitHub Actions.
-6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, builds the page and deploys it. After this, each merge to `main` runs it again.
+6. In the Actions tab, run the "Deploy" workflow. It applies the schema to your Supabase project, deploys the push sender, builds the page and deploys it. After this, each merge to `main` runs it again.
 7. Open your Pages URL at once and sign in. You become the first parent. Do not share the URL before this step.
    To test first, run the "Empty the database" workflow when you finish testing, then do this step again. The README section "Before you share the page" has the steps.
 8. Follow the setup screens: page name, due date, stages, admins. Copy the shared link and send it to your guests.
@@ -299,7 +299,9 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 
 ## Deploy
 
-`.github/workflows/deploy.yml` runs on each merge to `main`. It applies new migrations, builds the page and deploys it to GitHub Pages.
+`.github/workflows/deploy.yml` runs on each merge to `main`. It applies new migrations, deploys the push sender, builds the page and deploys it to GitHub Pages.
+
+The `functions` job copies `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` into the Supabase Edge Function secrets, then deploys `send-push`. `VAPID_SUBJECT` is the site URL, so no email is in it. If a push key is missing, the deploy stops before the migrations, so nothing changes.
 
 Each Pages deploy replaces the whole site, but an open page loads its screen files later, by the old names. So after `npm run build`, one step downloads the `assets/` files of the live site that `dist/assets/` does not have (#29). It keeps only the deploy before. Vite puts a hash in each file name, so an old file never replaces a new one.
 
@@ -318,7 +320,7 @@ The first version is an installable PWA.
 
 These parts are in the first version, so push needs no rebuild:
 
-1. The service worker is our own file and registers from the start. Push adds a `push` handler and a `notificationclick` handler to `src/sw.ts`. Nobody has to install the app again.
+1. The service worker is our own file and registers from the start. It has a `push` handler and a `notificationclick` handler. A new alert replaces the old one, and a tap opens the status page. Nobody has to install the app again.
 2. The manifest meets the iPhone home-screen rules: `display: 'standalone'`, icons and `apple-touch-icon`. iPhone sends web push only to an app on the home screen.
 3. Sign-in works inside the installed app, through `/#/signin`.
 4. The data model names the `push_subscriptions` table and its delete rule. See "`push_subscriptions`" above.
@@ -390,10 +392,14 @@ Email limits:
 
 Push comes right after the first version. The first version holds the "Push-ready parts".
 
+The plumbing is in place: the key pair, the handlers in `src/sw.ts`, and the Edge Function `supabase/functions/send-push/`. The function only checks its secrets until #59 adds the sending. The build gets the public key as `VITE_VAPID_PUBLIC_KEY`. The private key is only in the GitHub secret and the Supabase secrets.
+
+These parts come next:
+
 1. Add the `push_subscriptions` table from the data model.
 2. Add 2 functions: `save_push_subscription(endpoint, p256dh, auth)` and `remove_push_subscription(endpoint)`. Both are for members.
 3. Add a "Turn on alerts" button. The permission request follows the tap.
-4. A Postgres trigger on `status_changes` calls one Supabase Edge Function through `pg_net`. The function holds the private VAPID key as a secret. It sends the pushes to people who are not removed, and deletes rows that get a 404 or 410.
+4. A Postgres trigger on `status_changes` calls `send-push` through `pg_net`. The function sends the pushes to people who are not removed, and deletes rows that get a 404 or 410.
 5. `remove_person` deletes that person's `push_subscriptions` rows in the same transaction.
 
 iPhone guests must add the page to the home screen and sign in there first.

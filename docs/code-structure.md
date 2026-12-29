@@ -20,10 +20,10 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── .size-limit.json               bundle budgets (F46)
 ├── playwright.config.ts           390 x 844 viewport, light and dark runs, built site
 ├── components.json                shadcn CLI config for the neobrutalism files
-├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY (empty)
+├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY, VITE_VAPID_PUBLIC_KEY (empty)
 ├── .github/
 │   ├── workflows/pr.yml           jobs changes, rules, sql, e2e, pr (see docs/checks.md)
-│   ├── workflows/deploy.yml       on merge to main: migrations, build, Pages deploy, main screenshots
+│   ├── workflows/deploy.yml       on merge to main: migrations, push function, build, Pages deploy, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
 │   ├── workflows/empty-db.yml     run by hand: empties the database before the page is shared
@@ -42,6 +42,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── page-checks.ts             the page measures that screens.spec.ts uses: sizes, focus, requests
 │   ├── route-coverage.test.ts     Vitest: every route has states, fixture names come from names.ts
 │   ├── screens.spec.ts            each state in each theme: axe, sizes, focus, screenshots
+│   ├── pwa.spec.ts                the service worker's saved files and the manifest
+│   ├── push.spec.ts               a test push shows an alert, and a tap on it opens the status page
 │   └── flows/                     one flow test file per area: sign-in, toast, status, stage, join
 ├── public/
 │   ├── icons/                     icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
@@ -58,7 +60,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── src/
 │   ├── main.tsx                   mounts the app, registers the service worker
 │   ├── index.css                  Tailwind, tokens.css, one @import per theme, Lexend @font-face
-│   ├── sw.ts                      service worker: precache every built file. Push handlers go here later.
+│   ├── sw.ts                      service worker: precache every built file, show each push as an alert
 │   ├── themes/                    tokens.css, light.css, dark.css, names.ts, color.ts, themes.test.ts (frontend.md, Themes)
 │   ├── app/
 │   │   ├── App.tsx                session context, Toaster, current route, page_load event
@@ -111,9 +113,12 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   ├── components/ui/             base files from the neobrutalism CLI
 │   └── lib/
 │       ├── utils.ts               cn(), which the base files import
+│       ├── openStatus.ts          the message from the service worker to an open page after a tap on an alert
+│       ├── pushMessage.ts         the title and body of a push, with pushMessage.test.ts
 │       └── track.ts               telemetry, off until a key is set
 └── supabase/
-    ├── config.jsonc               local Supabase config: 6-digit code, email limits, exposed schemas
+    ├── config.jsonc               local Supabase config: 6-digit code, email limits, exposed schemas. The deploy reads its `functions` part.
+    ├── functions/send-push/       the push sender, a Supabase Edge Function. It runs on Deno, not in the page.
     ├── migrations/                one file per change, never edited after merge
     ├── tests/                     pgTAP tests (see SQL layout)
     └── seed.sql                   made-up local test data, example.com only
@@ -271,7 +276,7 @@ Each issue and each PR has exactly one label: `tooling` or `feature` (P5). The p
 
 | Type | Paths |
 |---|---|
-| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, top-level `e2e/*.spec.ts` only. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
+| `tooling` | CI and scripts: `.github/`, `scripts/`, `rules/`. Root config: `package.json`, the lock file, `vite.config.ts`, `tsconfig.json`, `.oxlintrc.json`, `sgconfig.yml`. More root config: `.size-limit.json`, `playwright.config.ts`, `components.json`, `index.html`, `public/`. Front end: `src/ui/`, `src/components/ui/`, `src/themes/`, `src/index.css`, `src/lib/`, `src/main.tsx`, `src/sw.ts`. More front end: `src/app/` except `routes.ts`, `src/data/rpc.ts`, `src/data/auth.ts`, top-level `e2e/*.spec.ts` only. Server: `supabase/functions/`. SQL: `supabase/config.jsonc`, `*_base*.sql` and `*_private*.sql` migrations, `locked_tables.test.sql`, `generic_roles.test.sql`. |
 | `feature` | `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/data/api.ts`, `src/data/errors.ts`, `supabase/migrations/*_fn_*.sql`, `supabase/tests/function_roles.sql`, the group tests in `supabase/tests/`, `supabase/seed.sql`, `e2e/states.ts`, `e2e/fixtures/`, `e2e/flows/*.spec.ts` |
 | either | `docs/`, `README.md`, `src/data/database.types.ts`. Also edits to existing files in `src/ui/`, `src/components/ui/`, `src/themes/`, `src/lib/`, `src/data/rpc.ts`, `src/data/auth.ts`, `src/app/screens.ts` and top-level `e2e/*.spec.ts` only. A new file there is still `tooling`. In a `tooling` PR that changes `.oxlintrc.json` or `rules/`: edits to existing `feature` files, to fix what the new rule flags. A new file there is still `feature`. |
 
