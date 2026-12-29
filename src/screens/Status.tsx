@@ -11,11 +11,11 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
 
 /**
  * #/ the stage and the newest notes for every member. Parents also get the note field and the "Next
- * stage" and "Back" buttons. After close, everyone sees the last status with "This page is
+ * stage", "Post update" and "Back" buttons. After close, everyone sees the last status with "This page is
  * closed". On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, signedOut, update, updated, arrived, now, reload, retry, ...moves } = useStatus()
+  const { data, loading, error, removed, toSetup, signedOut, update, newest, updated, arrived, now, reload, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
@@ -23,7 +23,7 @@ export function Status() {
   }, [toSetup, signedOut])
 
   useEffect(() => {
-    if (update !== null) notify('New update!', 'info', `The stage is now: ${update.stage}`)
+    if (update !== null) notify('New update!', 'info', update.text)
   }, [update])
 
   if (removed) {
@@ -60,6 +60,8 @@ export function Status() {
   // At the last stage, everyone sees the celebrate card with the arrival time.
   const last = moveTarget(data.stages, data.current, 'next') === undefined
   const celebrate = last ? { emoji: '🎉', line: arrived } : undefined
+  // Before the last stage, a parent sees no note of their own move, only an update.
+  const note = !parent || last || newest?.kind === 'update' ? newest : null
   const menu = parent ? <AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.home.href} /> : undefined
   return (
     <Page top={menu}>
@@ -80,11 +82,11 @@ export function Status() {
           <Emoji>💙</Emoji>
         </Callout>
       )}
-      {(!parent || last) && data.note !== '' && <StageNote by={data.changedBy} text={data.note} />}
+      {note !== null && <StageNote by={note.by} text={note.text} />}
       <StageList stages={data.stages} current={data.current} />
       {parent && (
         <Suspense fallback={null}>
-          <ParentView data={data} {...moves} />
+          <ParentView data={data} reload={reload} {...moves} />
         </Suspense>
       )}
       <NotesBlock

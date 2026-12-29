@@ -6,6 +6,7 @@ import { fixtureNames } from './fixtures/names'
 import { noteStates } from './fixtures/notes'
 import { notesLogStates } from './fixtures/notesLog'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
+import { updateStates } from './fixtures/updates'
 
 const { anHourLater, codeFailed, codeSent, done204, savedSession, signedIn, signedOut } = authFixtures(fixedTime)
 
@@ -55,6 +56,7 @@ export const states = {
     list: true,
     states: {
       ...noteStates(fixedTime),
+      ...updateStates(fixedTime),
       loading: { rpc: { get_status: 'hang' }, storage: savedSession },
       error: { rpc: { get_status: 'offline' }, storage: savedSession },
       filled: { rpc: { get_status: { body: [waiting] } }, storage: savedSession, ready: 'Stage 1 of 4' },

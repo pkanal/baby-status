@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Status } from '@/data/api'
-import { afterNoAccess, errorView, needsFull, newStage, refreshMs } from './refresh'
+import { afterNoAccess, errorView, needsFull, newsText, refreshMs } from './refresh'
 
 const status: Status = {
   changeId: 4,
@@ -17,8 +17,11 @@ const status: Status = {
   role: 'guest',
   arrivedAt: '',
   closed: false,
-  notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z' }],
+  notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z', kind: 'note' }],
   noteCount: 1,
+  updateBy: '',
+  updateBody: '',
+  updateAt: '',
 }
 const check = { changeId: 4, notesChangedAt: status.notesChangedAt, closed: false }
 
@@ -42,14 +45,35 @@ describe('needsFull', () => {
   })
 })
 
-describe('newStage', () => {
-  it('gives the stage after a new move', () => {
-    expect(newStage(status, { ...status, changeId: 5, stage: 'Labor started' })).toBe('Labor started')
+describe('newsText', () => {
+  const update = { updateBy: 'Robin Example', updateBody: 'Still going.', updateAt: '2030-01-01T09:50:00.123456Z' }
+  const moved = { ...status, changeId: 5, stage: 'Labor started' }
+
+  it('gives the stage after a new move, also on a page that just opened', () => {
+    expect(newsText(status, moved, true)).toBe('The stage is now: Labor started')
+    expect(newsText(status, moved, false)).toBe('The stage is now: Labor started')
   })
 
-  it('gives nothing on the first load, or when only notes changed', () => {
-    expect(newStage(null, status)).toBeNull()
-    expect(newStage(status, { ...status, notesChangedAt: '2030-01-01T11:00:00Z' })).toBeNull()
+  it('names the parent after a new update, on a page that was open', () => {
+    expect(newsText(status, { ...status, ...update }, true)).toBe('Robin Example posted an update.')
+    const next = { ...update, updateAt: '2030-01-01T09:55:00Z' }
+    expect(newsText({ ...status, ...update }, { ...status, ...next }, true)).toBe('Robin Example posted an update.')
+  })
+
+  it('gives nothing for an update that came before the page opened', () => {
+    expect(newsText(status, { ...status, ...update }, false)).toBeNull()
+    expect(newsText(null, { ...status, ...update }, true)).toBeNull()
+  })
+
+  it('gives only the move when both are new', () => {
+    expect(newsText(status, { ...moved, ...update }, true)).toBe('The stage is now: Labor started')
+  })
+
+  it('gives nothing when only notes changed, or when the newest update went away', () => {
+    expect(newsText(null, status, true)).toBeNull()
+    expect(newsText(status, { ...status, notesChangedAt: '2030-01-01T11:00:00Z' }, true)).toBeNull()
+    expect(newsText({ ...status, ...update }, status, true)).toBeNull()
+    expect(newsText({ ...status, ...update }, { ...status, ...update, updateAt: '2030-01-01T09:10:00Z' }, true)).toBeNull()
   })
 })
 

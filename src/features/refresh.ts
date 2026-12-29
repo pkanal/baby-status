@@ -12,10 +12,17 @@ export function needsFull(saved: Status | null, check: StatusCheck): boolean {
   return saved.changeId !== check.changeId || saved.notesChangedAt !== check.notesChangedAt || saved.closed !== check.closed
 }
 
-/** The new stage when a refresh finds a new move, for the "New update!" toast. Otherwise null. */
-export function newStage(before: Status | null, after: Status): string | null {
-  if (before === null || before.changeId === after.changeId) return null
-  return after.stage
+/**
+ * The text of the "New update!" toast when a refresh finds a new move or a new parent update,
+ * otherwise null. With both, the move wins. An update counts only when `live` is true: the page
+ * was open when it came. A saved status from an earlier visit gives no toast for it.
+ */
+export function newsText(before: Status | null, after: Status, live: boolean): string | null {
+  if (before === null) return null
+  if (before.changeId !== after.changeId) return `The stage is now: ${after.stage}`
+  // An older update can become the newest one, when an admin hides the newest. That is no news.
+  const newer = after.updateAt !== '' && (before.updateAt === '' || Date.parse(after.updateAt) > Date.parse(before.updateAt))
+  return live && newer ? `${after.updateBy} posted an update.` : null
 }
 
 /**

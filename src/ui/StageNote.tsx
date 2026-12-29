@@ -5,12 +5,12 @@ type StageNoteProps = {
   text: string
 }
 
-/** The short note that a parent adds when the stage moves. */
+/** The newest short note from a parent, with its line breaks: from a stage move, or an update. */
 export function StageNote({ by, text }: StageNoteProps) {
   return (
     <Panel size="sm" gap="sm">
       <p className="text-base font-heading">Note from {by}</p>
-      <p className="text-xl">“{text}”</p>
+      <p className="text-xl wrap-break-word whitespace-pre-line">“{text}”</p>
     </Panel>
   )
 }

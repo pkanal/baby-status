@@ -32,6 +32,7 @@ describe('errorText', () => {
   it('gives the note texts', () => {
     expect(errorText('note_empty')).toBe('Please write something first.')
     expect(errorText('note_too_long')).toBe('Your note is too long. Please keep it under 500 characters.')
+    expect(errorText('update_too_long')).toBe('Your update is too long. Please keep it under 200 characters.')
     expect(errorText('note_rate_limit')).toBe('You posted 10 notes this hour. Try again later.')
   })
 
