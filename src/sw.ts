@@ -17,10 +17,10 @@ cleanupOutdatedCaches()
 // asks the network for a screen file that a later deploy has dropped.
 
 self.addEventListener('push', (event) => {
-  const { title, body } = pushMessage(event.data?.text())
+  const { title, body, tag } = pushMessage(event.data?.text())
   const icon = new URL('icons/icon-192.png', self.registration.scope).href
-  // One tag for every alert, so a new alert replaces the old one.
-  event.waitUntil(self.registration.showNotification(title, { body, icon, tag: 'status' }))
+  // A new alert replaces the old one with the same tag. So a join alert never replaces news about the baby.
+  event.waitUntil(self.registration.showNotification(title, { body, icon, tag }))
 })
 
 self.addEventListener('notificationclick', (event) => {
