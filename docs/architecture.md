@@ -257,7 +257,7 @@ There is no server of our own. Supabase is the server.
 5. Only the `authenticated` role can run the functions. `ping`, `setup_open` and `check_email` are the only functions that `anon` can run.
 6. The shared link secret is 32 random bytes from `pgcrypto`. The database stores the secret itself in `page.join_secret`, so admins can copy the link again. No table is readable from the browser, and only `get_share_link()` returns the secret, to admins. A new link replaces it. This reverses the hash-only plan.
 
-The birth photo goes in Supabase Storage, in a private bucket called `photos`. It takes JPEG files up to 2 MB. The browser calls the Storage API for a file, not a SQL function. So policies on `storage.objects` hold the access rules, and each one calls `photo_role_ok`. Every member can read a file. Only parents and helpers can add, change or remove one. A file link without the sign-in gives nothing, and nobody can make a signed link, which works without the sign-in.
+The birth photo goes in Supabase Storage, in a private bucket called `photos`. It takes JPEG files up to 2 MB. The phone makes each photo smaller before the upload, and this also removes the GPS data. The browser calls the Storage API for a file, not a SQL function. So policies on `storage.objects` hold the access rules, and each one calls `photo_role_ok`. Every member can read a file. Only parents and helpers can add, change or remove one. A file link without the sign-in gives nothing, and nobody can make a signed link, which works without the sign-in.
 
 Functions:
 

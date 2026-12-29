@@ -3,8 +3,8 @@ import { Panel } from './Panel'
 
 type LoadingProps = {
   label?: string
-  /** `rows` is a column of blocks. `status` has the shape of the status page. */
-  variant?: 'rows' | 'status'
+  /** `rows` is a column of blocks. `status` has the shape of the status page. `fill` is one block that fills its box. */
+  variant?: 'rows' | 'status' | 'fill'
   /** The number of blocks for `rows`. */
   rows?: number
 }
@@ -30,6 +30,13 @@ export function Loading({ label = 'Loading', variant = 'rows', rows = 3 }: Loadi
         </div>
         <Skeleton className="h-24 w-full" />
         <Skeleton className="h-24 w-full" />
+      </output>
+    )
+  }
+  if (variant === 'fill') {
+    return (
+      <output data-part="loading" aria-label={label} className="block size-full">
+        <Skeleton className="size-full" />
       </output>
     )
   }

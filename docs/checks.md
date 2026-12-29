@@ -90,7 +90,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | Rule | Check | Tool | Catches | Deterministic |
 |---|---|---|---|---|
 | H1 | Changed migration files against `main` | `check-repo.sh` | A migration on `main` edited, renamed or deleted | yes |
-| H2 | Call pattern ban, direct `select` test | ast-grep, pgTAP | `.from(`, `.storage`, `.channel(` in `src/`. A table that answers a direct read. | yes |
+| H2 | Call pattern ban, direct `select` test | ast-grep, pgTAP | `.from(`, `.storage`, `.channel(` in `src/`. A `/storage/v1/` address outside `src/data/photo.ts`, the only exception: it calls the Storage API for the 1 photo. A table that answers a direct read. | yes |
 | H3 | Import ban, package deny-list | oxlint, `check-repo.sh` | `@supabase/*` imported outside `src/data/`. `@supabase/supabase-js` in `package.json`. | yes |
 | H4 | Catalog query | pgTAP `locked_tables` | A public function without `security definer` or with another `search_path` | yes |
 | H5 | Generic role test | pgTAP `generic_roles` | A listed function that runs for a removed person or a lower role. A public function missing from `function_roles.sql`. | yes |
@@ -156,7 +156,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | F18 | Dark and light color scheme runs | Playwright | A wrong or late `data-theme` | yes |
 | F19 | Package deny-list | `check-repo.sh` | A theme or CSS-in-JS package | yes |
 | F20 | Built `index.html`, page color of each theme | Playwright, Vitest `themes.test.ts` | A missing `theme-color` tag for a scheme. A tag or manifest color that is not the page color. | yes |
-| F21 | Call pattern, package deny-list | ast-grep, `check-repo.sh` | `fetch(` outside `rpc.ts` and `track.ts` | yes |
+| F21 | Call pattern, package deny-list | ast-grep, `check-repo.sh` | `fetch(` outside `rpc.ts`, `photo.ts` and `track.ts` | yes |
 | F22 | Import count | ast-grep | A screen with a third hook from `features` | yes |
 | F23 | Call pattern, package deny-list | ast-grep, `check-repo.sh` | `createContext` outside `src/app/`. A state library. | yes |
 | F24 | Plain function test, fake clock run | Vitest, Playwright | A call other than `check_status()` on the timer. A call in a hidden tab. | yes |
@@ -178,7 +178,7 @@ A PR from a fork cannot push to the repo. For a fork PR, the job saves the image
 | F40 | Call pattern, package deny-list | ast-grep, `check-repo.sh` | `history.pushState`, a router package | yes |
 | F41 | String pattern | ast-grep | A `#/` string outside `routes.ts` | yes |
 | F42 | Address bar, storage and requests after join | Playwright | The secret left anywhere | yes |
-| F43 | Cache Storage and precache list | Playwright | A cached `/rest/v1/` or `/auth/v1/` URL | yes |
+| F43 | Cache Storage and precache list | Playwright | A cached `/rest/v1/`, `/auth/v1/` or `/storage/v1/` URL | yes |
 | F44 | Built manifest | Playwright | A `name` or `short_name` that is not the fixed value | yes |
 | F45 | Import pattern | ast-grep | A direct import of `Setup`, `People` or `Install` | yes |
 | F46 | Gzip sizes | size-limit | A chunk or the first load over budget | yes |

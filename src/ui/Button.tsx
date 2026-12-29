@@ -23,6 +23,8 @@ type Common = {
   pending?: boolean
   /** For a screen that moves focus to the button, for example after a move hides the opener. */
   ref?: Ref<HTMLButtonElement>
+  /** The ids of the text that explains the button, for example its hint and its error. */
+  describedBy?: string
 }
 
 type ButtonProps = Common &
@@ -50,7 +52,7 @@ type ButtonProps = Common &
   )
 
 /** The one button part. Text, an emoji and text, or an icon only, in 3 sizes and 3 widths. */
-export function Button({ children, variant, size, width, label, name, type = 'button', onClick, disabled, pending, ref }: ButtonProps) {
+export function Button({ children, variant, size, width, label, name, type = 'button', onClick, disabled, pending, ref, describedBy }: ButtonProps) {
   const shape = label === undefined ? 'text' : 'icon'
   const w = shape === 'icon' ? 'fit' : (width ?? 'full')
   return (
@@ -64,6 +66,7 @@ export function Button({ children, variant, size, width, label, name, type = 'bu
       disabled={disabled === true || pending === true}
       aria-busy={pending === true ? true : undefined}
       aria-label={label ?? name}
+      aria-describedby={describedBy}
       className={button({ variant, size: shape === 'icon' ? 'sm' : size, width: w, shape })}
     >
       {children}
