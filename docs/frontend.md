@@ -89,7 +89,7 @@ Dark themes need extra care. Black borders and black shadows disappear on a dark
 
 ## State and data
 
-- **F21.** Only `src/data/rpc.ts` and `src/lib/track.ts` call `fetch`. `@supabase/supabase-js` is not a dependency.
+- **F21.** Only `src/data/rpc.ts`, `src/data/photo.ts` and `src/lib/track.ts` call `fetch`. `photo.ts` calls only the Storage API, for the 1 photo. `@supabase/supabase-js` is not a dependency.
 - **F22.** A screen imports at most 2 hooks from `src/features/`: `useSession` and its own hook. Its hook returns `{ data, loading, error }` plus actions.
 - **F23.** `createContext` appears only in `src/app/`. No state library: no `redux`, `zustand`, `jotai`, `mobx`, `valtio`, `recoil`, `@tanstack/react-query` or `swr`.
 - **F24.** The refresh rule. On open, the status screen shows the saved status from local storage at once, then calls `check_status()`. If there is no saved status, or `check_status()` shows a change, it calls `get_status()`. While the tab is visible, it calls `check_status()` every 30 seconds and nothing else. While the tab is hidden, it calls nothing. On open, a phone with alerts on also calls `save_push_subscription()` one time.
@@ -133,7 +133,7 @@ User-facing text follows H12 in `CLAUDE.md`.
 
 The service worker is our own `src/sw.ts`, built by `vite-plugin-pwa` with `injectManifest`. It precaches every built file: `index.html`, every JS and CSS file in `assets/`, the font and the icons. So an open page of an old build always finds its own screen files. The same file shows each push as an alert, and a tap on the alert opens the status page.
 
-- **F43.** After sign-in and RPC calls, Cache Storage holds no URL with `/rest/v1/` or `/auth/v1/`. The precache list holds no Supabase URL.
+- **F43.** After sign-in and RPC calls, Cache Storage holds no URL with `/rest/v1/`, `/auth/v1/` or `/storage/v1/`. The precache list holds no Supabase URL.
 - **F44.** The built manifest has the fixed generic `name` and `short_name` from `vite.config.ts`. It never holds a family's page name.
 
 ## Page load

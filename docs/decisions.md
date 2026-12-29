@@ -32,3 +32,4 @@ Sections named in a line are in [architecture.md](architecture.md).
 26. 2026-12-28. People has no "Latest notes" block. Admins hide and show notes only on the Notes screen.
 27. 2026-12-29. A feature PR can change the push sender (`supabase/functions/`) and the existing `src/sw.ts` (P5). Each alert needs a database change and a sender change, so each alert is one PR. `deploy.yml` stays `tooling`.
 28. 2026-12-29. `photo_role_ok` is the 6th function that skips `private.require_role` as its first line (H5). The photo storage policies need a yes or no, so it returns false where a member function raises `no_access`.
+31. 2026-12-29. Photo code: `src/data/photo.ts` is the only exception to H2 and F21. It calls the Storage API with plain `fetch`, because a SQL function cannot take a file. The phone makes each photo smaller before the upload: a JPEG with a long edge of 1600 px, under 1 MB, and no GPS data. The largest file a person can pick is 25 MB.

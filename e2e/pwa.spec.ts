@@ -40,10 +40,10 @@ test('F43: the service worker caches no Supabase call', async ({ page }) => {
 
   const urls = await cachedUrls(page)
   expect(urls.some((u) => new URL(u).pathname === '/index.html'), 'the worker precached the app shell').toBe(true)
-  expect(urls.filter((u) => /\/(rest|auth)\/v1\//.test(u)), 'F43: no Supabase URL in Cache Storage').toEqual([])
+  expect(urls.filter((u) => /\/(rest|auth|storage)\/v1\//.test(u)), 'F43: no Supabase URL in Cache Storage').toEqual([])
 
   const worker = await (await page.request.get('/sw.js')).text()
-  expect(worker, 'F43: no Supabase URL in the precache list').not.toMatch(/supabase|\/rest\/v1\/|\/auth\/v1\//)
+  expect(worker, 'F43: no Supabase URL in the precache list').not.toMatch(/supabase|\/(rest|auth|storage)\/v1\//)
 })
 
 test('F44: the manifest has the fixed generic names', async ({ page }) => {
