@@ -31,10 +31,10 @@ function allRows<R>(body: unknown, kinds: { [K in keyof R]-?: Kind }): body is R
 }
 
 /** One note in the `notes` list of get_status. SQL returns it as jsonb, so the generated type is only Json. */
-type NoteRow = { id: number; by: string; body: string; created_at: string }
+type NoteRow = { id: number; by: string; body: string; created_at: string; kind: string }
 
 export function isNotes(value: unknown): value is NoteRow[] {
-  return allRows<NoteRow>(value, { id: 'number', by: 'string', body: 'string', created_at: 'string' })
+  return allRows<NoteRow>(value, { id: 'number', by: 'string', body: 'string', created_at: 'string', kind: 'string' })
 }
 
 /**
@@ -68,6 +68,9 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       closed: 'boolean',
       notes: 'notes',
       note_count: 'number',
+      update_by: 'string',
+      update_body: 'string',
+      update_at: 'string',
     }),
   join: (body) => oneRow<RowOf<'join'>>(body, { role: 'string', first_join: 'boolean', you: 'string', page_name: 'string' }),
   list_people: (body) =>
@@ -81,11 +84,12 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       is_you: 'boolean',
     }),
   list_notes: (body) =>
-    allRows<RowOf<'list_notes'>>(body, { id: 'number', by: 'string', body: 'string', created_at: 'string', older: 'number' }),
+    allRows<RowOf<'list_notes'>>(body, { id: 'number', by: 'string', body: 'string', created_at: 'string', older: 'number', kind: 'string' }),
   make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
   ping: (body) => typeof body === 'string',
   post_note: (body) => body === undefined,
+  post_update: (body) => body === undefined,
   previous_stage: (body) => body === undefined,
   remove_person: (body) => body === undefined,
   save_settings: (body) => body === undefined,

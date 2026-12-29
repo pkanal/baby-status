@@ -17,8 +17,11 @@ const status: Status = {
   role: 'guest',
   arrivedAt: '',
   closed: false,
-  notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z' }],
+  notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z', kind: 'note' }],
   noteCount: 1,
+  updateBy: 'Robin Example',
+  updateBody: 'Still going, all good.',
+  updateAt: '2030-01-01T09:40:00Z',
 }
 
 function memory(): Store & { items: Map<string, string> } {
@@ -69,6 +72,10 @@ describe('saved status', () => {
     // A status saved before notes has no list of notes, so the page loads a new one.
     const { notes: _notes, ...noNotes } = status
     store.setItem(savedKey, JSON.stringify(noNotes))
+    expect(loadSaved(store)).toBeNull()
+    // A status saved before parent updates has no update, so the page loads a new one.
+    const { updateAt: _updateAt, ...noUpdate } = status
+    store.setItem(savedKey, JSON.stringify(noUpdate))
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, JSON.stringify({ ...status, notes: [{ id: 7 }] }))
     expect(loadSaved(store)).toBeNull()

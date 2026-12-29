@@ -1,6 +1,9 @@
 /** The 2 stage moves: "Next stage" and "Back". */
 export type Move = 'next' | 'back'
 
+/** The stage after a move. `id` goes up by 1, so each move gives one toast. */
+export type StageUpdate = { stage: string; id: number }
+
 /**
  * True for the roles that see the parent view and can move the stage. v1 has parents only.
  * Helpers come later: add 'helper' here. The SQL functions already allow helpers.
