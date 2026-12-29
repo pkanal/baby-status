@@ -98,6 +98,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
     }),
   make_new_link: (body) => typeof body === 'string',
   next_stage: (body) => body === undefined,
+  photo_role_ok: (body) => typeof body === 'boolean',
   ping: (body) => typeof body === 'string',
   post_note: (body) => body === undefined,
   post_update: (body) => body === undefined,

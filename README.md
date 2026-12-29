@@ -37,7 +37,7 @@ You can test on your page first: sign in, run setup, move stages. Before you sen
 2. Type `delete all data` and run it. Any other text stops the run, and nothing changes.
 3. When the run is green, open your Pages URL at once and sign in. You become the first parent again.
 
-The workflow deletes all data and all users in your Supabase project, but it keeps the schema. There is no undo. So run it only before guests use the page.
+The workflow deletes all data, all users and all photos in your Supabase project, but it keeps the schema. If it cannot delete the photos, it stops before it deletes anything else. There is no undo. So run it only before guests use the page.
 
 ### Push keys
 

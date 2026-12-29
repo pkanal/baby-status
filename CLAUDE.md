@@ -64,7 +64,7 @@ Each rule is pass or fail. `docs/checks.md` names the check for each one.
 - **H2.** The front end never reads or writes a table. No `.from(`, `.storage` or `.channel(` in `src/`. SQL functions run only through `rpc()` in `src/data/rpc.ts`.
 - **H3.** Only `src/data/` imports a `@supabase/*` package. v1 uses `@supabase/auth-js` only.
 - **H4.** Every function in the `public` schema is `security definer` with `set search_path = ''`.
-- **H5.** Every member function starts with `private.require_role('<role>')`, and `supabase/tests/function_roles.sql` lists its minimum role. Only `ping`, `setup_open`, `check_email`, `claim_setup` and `join` skip it.
+- **H5.** Every member function starts with `private.require_role('<role>')`, and `supabase/tests/function_roles.sql` lists its minimum role. Only `ping`, `setup_open`, `check_email`, `claim_setup`, `join` and `photo_role_ok` skip it. `photo_role_ok` returns false where the others raise `no_access`.
 - **H6.** Each function revokes `execute` from `public` and `anon`, then grants it to `authenticated`. Only `ping`, `setup_open` and `check_email` are open to `anon`.
 - **H7.** Internal helpers (role checks, `log_event`) live in the `private` schema. The API does not expose it.
 - **H8.** Every table has row level security on and no policies. `anon` and `authenticated` have no table privileges.
