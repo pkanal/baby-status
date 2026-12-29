@@ -17,10 +17,12 @@ cleanupOutdatedCaches()
 // asks the network for a screen file that a later deploy has dropped.
 
 self.addEventListener('push', (event) => {
-  const { title, body } = pushMessage(event.data?.text())
+  const { title, body, tag } = pushMessage(event.data?.text())
   const icon = new URL('icons/icon-192.png', self.registration.scope).href
-  // One tag for every alert, so a new alert replaces the old one.
-  event.waitUntil(self.registration.showNotification(title, { body, icon, tag: 'status' }))
+  // A new alert replaces the old one with the same tag. So a join alert never replaces news about the baby.
+  // renotify: without it, Android shows a new alert with the same tag with no sound.
+  const options: NotificationOptions & { renotify: boolean } = { body, icon, tag, renotify: true }
+  event.waitUntil(self.registration.showNotification(title, options))
 })
 
 self.addEventListener('notificationclick', (event) => {

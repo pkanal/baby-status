@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "notes": {
                   Row: {
-                    "body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": number,"kind": string,"person_id": string
+                    "body": string,"created_at": string,"hidden_at": string | null,"hidden_by": string | null,"id": number,"kind": string,"person_id": string,"pushed_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"kind"?: string,"person_id": string
+                    "body": string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"kind"?: string,"person_id": string,"pushed_at"?: string | null
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"kind"?: string,"person_id"?: string
+                    "body"?: string,"created_at"?: string,"hidden_at"?: string | null,"hidden_by"?: string | null,"id"?: never,"kind"?: string,"person_id"?: string,"pushed_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -47,14 +47,14 @@ isOneToOne: false
                   ]
                 },"people": {
                   Row: {
-                    "added_by": string | null,"email": string,"id": string,"joined_at": string | null,"name": string | null,"people_seen_at": string | null,"removed_at": string | null,"role": string,"user_id": string | null
+                    "added_by": string | null,"email": string,"id": string,"join_pushed_at": string | null,"joined_at": string | null,"name": string | null,"people_seen_at": string | null,"removed_at": string | null,"role": string,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "added_by"?: string | null,"email": string,"id"?: string,"joined_at"?: string | null,"name"?: string | null,"people_seen_at"?: string | null,"removed_at"?: string | null,"role": string,"user_id"?: string | null
+                    "added_by"?: string | null,"email": string,"id"?: string,"join_pushed_at"?: string | null,"joined_at"?: string | null,"name"?: string | null,"people_seen_at"?: string | null,"removed_at"?: string | null,"role": string,"user_id"?: string | null
                   }
                   Update: {
-                    "added_by"?: string | null,"email"?: string,"id"?: string,"joined_at"?: string | null,"name"?: string | null,"people_seen_at"?: string | null,"removed_at"?: string | null,"role"?: string,"user_id"?: string | null
+                    "added_by"?: string | null,"email"?: string,"id"?: string,"join_pushed_at"?: string | null,"joined_at"?: string | null,"name"?: string | null,"people_seen_at"?: string | null,"removed_at"?: string | null,"role"?: string,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -127,14 +127,14 @@ isOneToOne: false
                   ]
                 },"status_changes": {
                   Row: {
-                    "changed_at": string,"changed_by": string,"id": number,"label": string,"note": string | null,"stage_id": number | null
+                    "changed_at": string,"changed_by": string,"id": number,"label": string,"note": string | null,"pushed_at": string | null,"stage_id": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "changed_at"?: string,"changed_by": string,"id"?: never,"label": string,"note"?: string | null,"stage_id"?: number | null
+                    "changed_at"?: string,"changed_by": string,"id"?: never,"label": string,"note"?: string | null,"pushed_at"?: string | null,"stage_id"?: number | null
                   }
                   Update: {
-                    "changed_at"?: string,"changed_by"?: string,"id"?: never,"label"?: string,"note"?: string | null,"stage_id"?: number | null
+                    "changed_at"?: string,"changed_by"?: string,"id"?: never,"label"?: string,"note"?: string | null,"pushed_at"?: string | null,"stage_id"?: number | null
                   }
                   Relationships: [
                     {
