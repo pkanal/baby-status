@@ -41,7 +41,7 @@ export function PlaceField({ legend, value, onChange, mode, errors }: PlaceField
       {mode === 'saved' && !changing ? (
         <div className="flex items-center justify-between gap-3 rounded-base border-2 border-border bg-background px-4 py-3">
           <div className="flex min-w-0 flex-col gap-1 text-sm wrap-break-word">
-            <p className="text-lg font-heading">{place.name}</p>
+            {place.name !== '' && <p className="text-lg font-heading">{place.name}</p>}
             <p>
               {place.lat}, {place.lng}
             </p>

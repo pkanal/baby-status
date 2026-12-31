@@ -57,7 +57,7 @@ for (const [route, entry] of Object.entries(all)) {
         if (withPhoto !== undefined) await photoShown(page)
         if (`${route} ${name}` === stateTooBig) {
           await pickFile(page, { mb: 26 })
-          await expect(page.getByText('This photo is 26 MB. Please pick a photo up to 25 MB.')).toBeVisible()
+          await expect(page.getByText('This photo is 26 MB. Pick a photo up to 25 MB.')).toBeVisible()
         }
         // A dialog that a step closed can still fade out, so wait until it is gone.
         await expect(page.locator('[role="alertdialog"][data-closed], [role="dialog"][data-closed]')).toHaveCount(0)

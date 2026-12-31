@@ -45,7 +45,7 @@ export function PhotoField({ label, photoUrl, onPick, hint, error, pending }: Ph
         }}
       />
       <Button variant="neutral" size="sm" pending={pending} describedBy={describedBy(id, { hint, error })} onClick={() => input.current?.click()}>
-        {photoUrl === undefined ? 'Add a photo' : 'Pick a different photo'}
+        {photoUrl === undefined ? 'Pick a photo' : 'Pick a different photo'}
       </Button>
     </FieldFrame>
   )

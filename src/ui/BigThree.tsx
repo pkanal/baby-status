@@ -2,12 +2,10 @@ import { Emoji } from './Emoji'
 import { Heading } from './Heading'
 import { Panel } from './Panel'
 
-const glyphs = {
+const glyphs: Record<string, string | undefined> = {
   Aries: '♈', Taurus: '♉', Gemini: '♊', Cancer: '♋', Leo: '♌', Virgo: '♍',
   Libra: '♎', Scorpio: '♏', Sagittarius: '♐', Capricorn: '♑', Aquarius: '♒', Pisces: '♓',
 }
-
-type Sign = keyof typeof glyphs
 
 const bodies = [
   { key: 'sun', label: 'Sun', emoji: '☀️' },
@@ -21,8 +19,8 @@ const asText = '\uFE0E'
 type BigThreeProps = {
   /** The baby's name, for the heading. */
   name: string
-  /** A `null` sign is not shown. */
-  signs: { sun: Sign | null; moon: Sign | null; rising: Sign | null }
+  /** English sign names. `null`, or a name that is no sign, is not shown. */
+  signs: { sun: string | null; moon: string | null; rising: string | null }
   /** `tiles` is one card for each sign. `list` is a flat list that sits inside a `Panel`. */
   layout: 'tiles' | 'list'
   /** Replaces the heading "{name}'s big three". */
@@ -33,7 +31,8 @@ type BigThreeProps = {
 export function BigThree({ name, signs, layout, title }: BigThreeProps) {
   const shown = bodies.flatMap(({ key, ...body }) => {
     const sign = signs[key]
-    return sign === null ? [] : [{ ...body, sign, glyph: glyphs[sign] + asText }]
+    const glyph = sign === null ? undefined : glyphs[sign]
+    return glyph === undefined ? [] : [{ ...body, sign, glyph: glyph + asText }]
   })
   if (shown.length === 0) return null
   const heading = title ?? (shown.length === bodies.length ? `${name}'s big three` : `${name}'s signs`)

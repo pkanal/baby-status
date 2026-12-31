@@ -1,7 +1,8 @@
-import { getStatus, removePhoto, savePhoto, type Photo, type Status } from '@/data/api'
+import { getStatus, removePhoto, saveDetails, savePhoto, type Photo, type Status } from '@/data/api'
 import { deletePhoto, uploadPhoto } from '@/data/photo'
 import { AppError } from '@/data/rpc'
 import { adminNotesFor } from './adminNotes'
+import { noDetails, type ReadDetails } from './detailsForm'
 import { moveTarget } from './moveStage'
 
 /**
@@ -42,6 +43,24 @@ export async function sharePhoto(picked: Blob | null, saved: Photo | null, alt: 
     old = saved?.path ?? null
   }
   if (old !== null) drop(old)
+}
+
+/**
+ * Shares the whole form. The details go first: the call is small, and a second one with the same
+ * values is safe. So when it fails, nothing is uploaded. Then the photo goes. `onDetails` runs
+ * between them, so a retry after a failed photo sends only the photo. A part with no change sends nothing.
+ */
+export async function shareForm(
+  next: ReadDetails & { picked: Blob | null; alt: string },
+  saved: { details: Status['details']; place: Status['place']; photo: Photo | null },
+  onDetails: () => void,
+): Promise<void> {
+  // Both sides come from this app with their keys in one order. A difference costs one more safe save.
+  if (JSON.stringify([next.details, next.place]) !== JSON.stringify([saved.details ?? noDetails, saved.place])) {
+    await saveDetails(next.details, next.place)
+    onDetails()
+  }
+  if (next.picked !== null || (saved.photo !== null && next.alt.trim() !== saved.photo.alt)) await sharePhoto(next.picked, saved.photo, next.alt)
 }
 
 /** Takes the photo off the page, then deletes its file. */

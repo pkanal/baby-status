@@ -41,8 +41,8 @@ describe('errorText', () => {
   })
 
   it('gives the photo texts, with the size when there is one', () => {
-    expect(errorText('photo_too_big', 31)).toBe('This photo is 31 MB. Please pick a photo up to 25 MB.')
-    expect(errorText('photo_too_big')).toBe('Please pick a photo up to 25 MB.')
+    expect(errorText('photo_too_big', 31)).toBe('This photo is 31 MB. Pick a photo up to 25 MB.')
+    expect(errorText('photo_too_big')).toBe('Pick a photo up to 25 MB.')
     expect(errorText('photo_unreadable')).toBe('Please pick a JPEG or PNG.')
   })
 

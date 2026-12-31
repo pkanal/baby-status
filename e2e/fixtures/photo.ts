@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { ScreenState } from '@e2e/harness'
 import { authFixtures } from './auth'
+import { fixtureNames } from './names'
 import { statusFixtures } from './status'
 
 /** The paths and the description of the test photos. */
@@ -75,7 +76,11 @@ export async function photoShown(page: Page) {
 export const statesWithPhoto: Record<string, { width: number; height: number }> = {
   'home photo': { width: 1200, height: 900 },
   'home photo-tall': { width: 900, height: 1200 },
-  'details photo': { width: 1200, height: 900 },
+  'home born-v2': { width: 1200, height: 900 },
+  'home born-v2-no-time': { width: 1200, height: 900 },
+  'home closed-v2': { width: 1200, height: 900 },
+  'details preview': { width: 1200, height: 900 },
+  'details confirm': { width: 1200, height: 900 },
   'details remove-confirm': { width: 1200, height: 900 },
 }
 /** The state where a person picks a file that is too big. */
@@ -93,26 +98,45 @@ export async function pickFile(page: Page, file: { jpeg: string } | { mb: number
   }, file)
 }
 
-/** The page at the last stage with a photo, and the same page for a parent. */
+const place = { place_name: fixtureNames[7], lat: 43.65, lng: -79.38, time_zone: 'America/Toronto' }
+const robin = { baby_name: fixtureNames[6], weight_oz: 116, born_on: '2030-06-03', born_at: '04:12', sun_sign: 'Gemini', moon_sign: 'Cancer', rising_sign: 'Taurus' }
+
+/** The page at the last stage with a photo or with every detail, and the same pages for a parent. Only a parent gets the place. */
 export function photoFixtures(now: Date) {
-  const { born, minutesAgo } = statusFixtures(now)
+  const { born, closed, minutesAgo } = statusFixtures(now)
   const withPhoto = { ...born, notes_changed_at: minutesAgo(1), photo_path: photoPath, photo_alt: photoAlt }
-  return { born, bornParent: { ...born, role: 'parent' }, withPhoto, withPhotoParent: { ...withPhoto, role: 'parent' } }
+  const withDetails = { ...withPhoto, ...robin }
+  return {
+    born, withPhoto, withDetails,
+    bornParent: { ...born, role: 'parent', ...place },
+    withPhotoParent: { ...withPhoto, role: 'parent', ...place },
+    withDetailsParent: { ...withDetails, role: 'parent', ...place },
+    closedDetails: { ...closed, ...robin, photo_path: photoPath, photo_alt: photoAlt },
+  }
 }
 
-/** The states of the birth photo on the status page. */
+/** The last stage on the status page: with no details, with the photo, with every detail, and closed. */
 export function photoStates(now: Date) {
   const { savedSession } = authFixtures(now)
-  const photo = { rpc: { get_status: { body: [photoFixtures(now).withPhoto] } }, storage: savedSession, shows: 'filled', ready: 'Baby Bean arrived on' } as const
-  return { photo, 'photo-tall': photo } satisfies Record<string, ScreenState>
+  const { born, withPhoto, withDetails, closedDetails } = photoFixtures(now)
+  const at = (row: typeof born, ready: string) => ({ rpc: { get_status: { body: [row] } }, storage: savedSession, shows: 'filled', ready }) as const
+  const photo = at(withPhoto, 'Note from Robin Example')
+  return {
+    photo,
+    'photo-tall': photo,
+    'born-v2-no-details': at(born, 'Note from Robin Example'),
+    'born-v2': at(withDetails, 'Robin\'s big three'),
+    'born-v2-no-time': at({ ...withDetails, born_at: null, rising_sign: null }, 'Robin\'s signs'),
+    'closed-v2': at(closedDetails, 'Robin\'s big three'),
+  } satisfies Record<string, ScreenState>
 }
 
 /** The details form (`#/details`) with its states. */
 export function detailsStates(now: Date) {
   const { savedSession } = authFixtures(now)
-  const { bornParent, withPhotoParent } = photoFixtures(now)
+  const { bornParent, withDetailsParent } = photoFixtures(now)
   const rpc: ScreenState['rpc'] = { get_status: { body: [bornParent] } }
-  const withPhoto: ScreenState['rpc'] = { get_status: { body: [withPhotoParent] } }
+  const full: ScreenState['rpc'] = { get_status: { body: [withDetailsParent] } }
   return {
     details: {
       hash: '#/details',
@@ -120,9 +144,10 @@ export function detailsStates(now: Date) {
       states: {
         loading: { rpc: { get_status: 'hang' }, storage: savedSession },
         error: { rpc: { get_status: 'offline' }, storage: savedSession },
-        filled: { rpc, storage: savedSession, ready: 'Photo description' },
-        photo: { rpc: withPhoto, storage: savedSession, shows: 'filled', ready: 'Remove photo', dialog: 'Save and share' },
-        'remove-confirm': { rpc: withPhoto, storage: savedSession, steps: [{ click: 'Remove photo' }], shows: 'filled', ready: 'Remove the photo?' },
+        empty: { rpc, storage: savedSession, shows: 'filled', ready: 'Photo description' },
+        preview: { rpc: full, storage: savedSession, shows: 'filled', ready: 'Rising in Taurus', dialog: 'Save and share' },
+        confirm: { rpc: full, storage: savedSession, steps: [{ click: 'Save and share' }], shows: 'filled', ready: 'Share Robin\'s details?' },
+        'remove-confirm': { rpc: full, storage: savedSession, steps: [{ click: 'Remove photo' }], shows: 'filled', ready: 'Remove the photo?' },
         'photo-too-big': { rpc, storage: savedSession, shows: 'filled', ready: 'Photo description' },
       } satisfies Record<string, ScreenState>,
     },

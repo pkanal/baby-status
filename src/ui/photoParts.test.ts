@@ -5,7 +5,7 @@ import { BabyPhoto } from './BabyPhoto'
 import { PhotoField } from './PhotoField'
 
 const field = (props: Partial<Parameters<typeof PhotoField>[0]>) =>
-  renderToStaticMarkup(createElement(PhotoField, { label: 'Photo', hint: 'A JPG or PNG photo, up to 25 MB.', onPick: () => {}, ...props }))
+  renderToStaticMarkup(createElement(PhotoField, { label: 'Photo', hint: 'JPG or PNG, up to 25 MB.', onPick: () => {}, ...props }))
 
 test('BabyPhoto shows the photo with its text, or a loading box while it has no address', () => {
   expect(renderToStaticMarkup(createElement(BabyPhoto, { src: 'blob:a', alt: 'Robin asleep', size: 'lg' }))).toContain('alt="Robin asleep"')
@@ -15,7 +15,7 @@ test('BabyPhoto shows the photo with its text, or a loading box while it has no 
 })
 
 test('PhotoField names its button for no photo and for a photo', () => {
-  expect(field({})).toContain('Add a photo')
+  expect(field({})).toContain('Pick a photo')
   expect(field({})).not.toContain('<img')
   expect(field({ photoUrl: 'blob:a' })).toContain('Pick a different photo')
 })

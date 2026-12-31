@@ -8,7 +8,7 @@ import { fixedTime, openState } from '@e2e/harness'
 import { states } from '@e2e/states'
 
 const { home, details } = states
-const { born, bornParent, withPhoto, withPhotoParent } = photoFixtures(fixedTime)
+const { born, bornParent, withPhoto, withPhotoParent, withDetailsParent } = photoFixtures(fixedTime)
 const session = home.states.filled.storage
 const photo = (page: Page) => page.getByRole('img', { name: photoAlt })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
@@ -26,7 +26,7 @@ test.describe('the birth photo', () => {
     await page.clock.install({ time: fixedTime })
     await fakeStorage(page)
     await openState(page, home.hash, { ...home.states.photo, rpc: { get_status: { body: [born] }, check_status: { body: checkOf(born) } } })
-    await expect(page.getByText('Baby Bean arrived on')).toBeVisible()
+    await expect(page.getByText('Note from Robin Example')).toBeVisible()
     await expect(page.locator('img')).toHaveCount(0)
 
     await serve(page, withPhoto)
@@ -57,23 +57,23 @@ test.describe('the birth photo', () => {
     page.on('request', (r) => r.url().endsWith('/rpc/save_photo') && r.method() === 'POST' && sent.push(r.postDataJSON()))
     await fakeStorage(page)
     await openState(page, home.hash, { ...home.states.photo, rpc: { get_status: { body: [bornParent] }, check_status: { body: checkOf(bornParent) } } })
-    await button(page, 'Add a photo').click()
+    await button(page, 'Add baby details').click()
     await button(page, 'Save and share').click()
-    await expect(page.getByText('Please pick a JPEG or PNG.')).toBeVisible()
-    await expect(page.getByText('Please describe the photo.')).toBeVisible()
+    await expect(page.getByText('Please add a photo or a detail first.')).toBeVisible()
 
     await pickFile(page, { jpeg: await drawPhoto(page, 400, 300) })
     await photoShown(page)
+    await button(page, 'Save and share').click()
+    await expect(page.getByText('Please describe the photo.')).toBeVisible()
     await page.getByLabel('Photo description').fill(photoAlt)
     await expect(page.getByText('Please describe the photo.')).toHaveCount(0)
     await button(page, 'Save and share').click()
     await page.route('**/rest/v1/rpc/save_photo', reply(null))
     await serve(page, withPhotoParent)
-    await expect(page.getByText('Everyone on the page sees the photo. You can change it later.')).toBeVisible()
-    await button(page, 'Yes, share it').click()
-    await expect(page.getByText('Everyone now sees the photo.')).toBeVisible()
+    await button(page, 'Yes, share them').click()
+    await expect(page.getByText('Details shared')).toBeVisible()
     await expect(photo(page)).toBeVisible()
-    await expect(button(page, 'Change the photo')).toBeVisible()
+    await expect(button(page, 'Edit details')).toBeVisible()
     await expect(page.getByText('New update!')).toHaveCount(0)
     const calls = await storageCalls(page)
     expect(calls).toEqual([expect.stringMatching(/^POST [0-9a-f-]{36}\.jpg$/), `GET ${photoPath}`])
@@ -84,17 +84,17 @@ test.describe('the birth photo', () => {
     const removals: string[] = []
     page.on('request', (r) => r.url().endsWith('/rpc/remove_photo') && removals.push(r.method()))
     await fakeStorage(page)
-    await openState(page, details.hash, { ...details.states.photo, rpc: { ...details.states.photo.rpc, save_photo: { body: photoPath }, remove_photo: { body: photoPath }, check_status: { body: checkOf(withPhotoParent) } } })
+    await openState(page, details.hash, { ...details.states.preview, rpc: { ...details.states.preview.rpc, save_photo: { body: photoPath }, remove_photo: { body: photoPath }, check_status: { body: checkOf(withDetailsParent) } } })
     await photoShown(page)
     await expect(page.getByLabel('Photo description')).toHaveValue(photoAlt)
     await pickFile(page, { jpeg: await drawPhoto(page, 300, 400) })
     await expect(button(page, 'Pick a different photo')).toBeEnabled()
     await button(page, 'Save and share').click()
-    await button(page, 'Yes, share it').click()
-    await expect(page.getByText('Photo shared')).toBeVisible()
+    await button(page, 'Yes, share them').click()
+    await expect(page.getByText('Details shared')).toBeVisible()
     await expect.poll(() => storageCalls(page)).toContain(`DELETE ${photoPath}`)
 
-    await button(page, 'Change the photo').click()
+    await button(page, 'Edit details').click()
     await expect(button(page, 'Remove photo')).toBeEnabled()
     await serve(page, { ...bornParent, notes_changed_at: fixedTime.toISOString() })
     // The toast can still cover the button, so the test presses a key.
@@ -106,8 +106,10 @@ test.describe('the birth photo', () => {
     expect(removals, 'Cancel calls no server function').toEqual([])
     await button(page, 'Remove photo').press('Enter')
     await button(page, 'Yes, remove it').click()
-    await expect(button(page, 'Add a photo'), 'back on the status page').toBeVisible()
+    await expect(page.getByText('Photo removed')).toBeVisible()
     await expect(page.locator('img')).toHaveCount(0)
+    await expect(page.getByLabel('Name', { exact: true }), 'the form stays open with its text').toHaveValue('Robin')
+    await expect(button(page, 'Save and share'), 'the focus moves off the hidden button').toBeFocused()
     await expect.poll(async () => (await storageCalls(page)).filter((call) => call === `DELETE ${photoPath}`)).toHaveLength(2)
   })
 
@@ -115,10 +117,10 @@ test.describe('the birth photo', () => {
     await fakeStorage(page)
     for (const row of [withPhoto, { ...withPhotoParent, closed: true }, { ...bornParent, current_index: 2, stage: 'At the hospital' }]) {
       await page.unrouteAll()
-      await openState(page, details.hash, { ...details.states.filled, rpc: { get_status: { body: [row] }, check_status: { body: [{ ...checkOf(row)[0], closed: row.closed }] } } })
+      await openState(page, details.hash, { ...details.states.empty, rpc: { get_status: { body: [row] }, check_status: { body: [{ ...checkOf(row)[0], closed: row.closed }] } } })
       await page.reload()
       await expect(page.getByText('Notes from everyone')).toBeVisible()
-      await expect(page.getByRole('button', { name: /photo$/ })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: /details$/ })).toHaveCount(0)
       if (row.stage === born.stage) await expect(photo(page), 'the photo stays, also after close').toBeVisible()
     }
   })
@@ -129,7 +131,7 @@ test.describe('the birth photo', () => {
     await openState(page, home.hash, { ...home.states.photo, storage: { ...session, ...saved(withPhoto) }, rpc: { check_status: { body: checkOf(withPhoto) } } })
     await expect.poll(() => storageCalls(page)).toEqual([`GET ${photoPath}`])
     await expect(page.locator('[data-part="loading"], [data-part="error-box"], img')).toHaveCount(0)
-    await expect(page.getByText('Baby Bean arrived on')).toBeVisible()
+    await expect(page.getByText('Note from Robin Example')).toBeVisible()
     const checks = rpcCalls(page)
     for (const [done, tries] of [[1, 2], [2, 3], [3, 3]] as const) {
       // openState() stops the clock at one time, so each check gets its own time here.

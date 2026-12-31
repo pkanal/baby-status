@@ -10,12 +10,12 @@ const status: Status = {
 }
 
 vi.mock('@/data/photo', () => ({ uploadPhoto: vi.fn(), deletePhoto: vi.fn() }))
-vi.mock('@/data/api', () => ({ getStatus: vi.fn(), savePhoto: vi.fn(), removePhoto: vi.fn() }))
+vi.mock('@/data/api', () => ({ getStatus: vi.fn(), savePhoto: vi.fn(), removePhoto: vi.fn(), saveDetails: vi.fn() }))
 
 const { deletePhoto, uploadPhoto } = await import('@/data/photo')
-const { getStatus, removePhoto, savePhoto } = await import('@/data/api')
+const { getStatus, removePhoto, saveDetails, savePhoto } = await import('@/data/api')
 const { AppError } = await import('@/data/rpc')
-const { detailsFor, failure, sharePhoto, unsharePhoto } = await import('./sharePhoto')
+const { detailsFor, failure, shareForm, sharePhoto, unsharePhoto } = await import('./sharePhoto')
 
 const file = new Blob(['jpeg'])
 const saved = { path: 'old.jpg', alt: 'Asleep' }
@@ -26,6 +26,7 @@ beforeEach(() => {
   vi.mocked(savePhoto).mockImplementation(async ({ path }) => (calls.push(`save ${path}`), path === 'old.jpg' ? null : 'old.jpg'))
   vi.mocked(deletePhoto).mockImplementation(async (path) => void calls.push(`delete ${path}`))
   vi.mocked(removePhoto).mockImplementation(async () => (calls.push('remove'), 'old.jpg'))
+  vi.mocked(saveDetails).mockImplementation(async () => void calls.push('details'))
   vi.mocked(getStatus).mockImplementation(async () => status)
 })
 
@@ -74,6 +75,42 @@ describe('sharePhoto', () => {
     vi.mocked(deletePhoto).mockRejectedValue(new AppError('network'))
     await expect(sharePhoto(file, saved, 'Awake')).resolves.toBeUndefined()
     await expect(unsharePhoto(saved)).resolves.toBeUndefined()
+  })
+})
+
+describe('shareForm', () => {
+  const details = { name: 'Robin', weightOz: 116, bornOn: null, bornAt: null, sun: null, moon: null, rising: null }
+  const place = { name: 'Toronto', lat: 43.65, lng: -79.38, timeZone: 'America/Toronto' }
+  const next = { details, place, picked: file, alt: 'Awake' }
+  const before = { details: null, place, photo: saved }
+  const onDetails = () => void calls.push('kept')
+
+  it('saves the details first, then the photo', async () => {
+    await shareForm(next, before, onDetails)
+    expect(calls).toEqual(['details', 'kept', 'upload', 'save new.jpg', 'delete old.jpg'])
+    expect(saveDetails).toHaveBeenLastCalledWith(details, place)
+  })
+
+  it('uploads nothing when the details fail', async () => {
+    vi.mocked(saveDetails).mockRejectedValueOnce(new AppError('network'))
+    await expect(shareForm(next, before, onDetails)).rejects.toMatchObject({ code: 'network' })
+    expect(calls).toEqual([])
+  })
+
+  it('sends only the photo again after a failed photo', async () => {
+    vi.mocked(uploadPhoto).mockRejectedValueOnce(new AppError('network'))
+    await expect(shareForm(next, before, onDetails)).rejects.toMatchObject({ code: 'network' })
+    await shareForm(next, { ...before, details }, onDetails)
+    expect(calls).toEqual(['details', 'kept', 'upload', 'save new.jpg', 'delete old.jpg'])
+  })
+
+  it('sends only what changed', async () => {
+    await shareForm({ ...next, picked: null, alt: ' Asleep ' }, before, onDetails)
+    expect(calls).toEqual(['details', 'kept'])
+    calls.length = 0
+    await shareForm({ ...next, picked: null }, { ...before, details }, onDetails)
+    await shareForm({ ...next, picked: null, alt: '' }, { details, place, photo: null }, onDetails)
+    expect(calls).toEqual(['save old.jpg'])
   })
 })
 
