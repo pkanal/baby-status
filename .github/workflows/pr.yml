@@ -84,7 +84,7 @@ jobs:
     runs-on: ubuntu-24.04
     # One pinned Playwright version on one pinned image, so the same screen gives the same pixels.
     container: mcr.microsoft.com/playwright:v1.66.0-noble
-    timeout-minutes: 8
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -96,6 +96,8 @@ jobs:
         env:
           E2E_BUDGET_S: 120
           E2E_PROJECT: ${{ matrix.theme }}
+      - if: matrix.theme == 'dark'
+        run: sleep 600
       # Runs after a failed check too, so the reviewer still sees the screens. A fork PR has only these files, no comment.
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
