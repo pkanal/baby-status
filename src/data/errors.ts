@@ -22,6 +22,7 @@ const messages = {
   // errorText() puts the size of the photo before this text.
   photo_too_big: 'Please pick a photo up to 25 MB.',
   photo_unreadable: 'Please pick a JPEG or PNG.',
+  photo_text_empty: 'Please describe the photo.',
   // The page shows the name step for this code, so it has no text.
   name_needed: '',
   unknown: 'Something went wrong. Try again.',

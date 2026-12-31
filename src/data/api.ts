@@ -34,29 +34,24 @@ export type StatusCheck = { changeId: number; notesChangedAt: string; closed: bo
 /** A note on the status page or in the full log. `by` is the writer's name. A parent update has the kind 'update'. */
 export type Note = { id: number; by: string; body: string; createdAt: string; kind: string }
 
+/** The birth photo: its path in the photos bucket, and what it shows, for a screen reader. */
+export type Photo = { path: string; alt: string }
+
 /**
  * The full status. Empty strings stand for no due date, no note and no name. `current` counts
  * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it. `notes`
  * holds the newest 3 notes and `noteCount` counts all. `updateBody` is the newest parent update.
  */
 export type Status = {
-  changeId: number
-  notesChangedAt: string
-  pageName: string
-  dueDate: string
-  stages: string[]
-  current: number
-  stage: string
-  note: string
-  changedAt: string
-  changedBy: string
-  you: string
-  role: string
-  arrivedAt: string
-  closed: boolean
-  notes: Note[]
-  noteCount: number
+  changeId: number; notesChangedAt: string
+  pageName: string; dueDate: string
+  stages: string[]; current: number; stage: string
+  note: string; changedAt: string; changedBy: string
+  you: string; role: string
+  arrivedAt: string; closed: boolean
+  notes: Note[]; noteCount: number
   updateBy: string; updateBody: string; updateAt: string
+  photo: Photo | null
 }
 
 /** The small refresh call, every 30 seconds while the tab is visible (F24). */
@@ -71,25 +66,16 @@ export async function getStatus(): Promise<Status> {
   const [row] = await rpc('get_status')
   if (row === undefined || !isNotes(row.notes)) throw new AppError('unknown')
   return {
-    changeId: row.change_id,
-    notesChangedAt: row.notes_changed_at,
-    pageName: row.page_name,
-    dueDate: row.due_date,
-    stages: row.stages,
-    current: row.current_index,
-    stage: row.stage,
-    note: row.note,
-    changedAt: row.changed_at,
-    changedBy: row.changed_by,
-    you: row.you,
-    role: row.role,
-    arrivedAt: row.arrived_at,
-    closed: row.closed,
+    changeId: row.change_id, notesChangedAt: row.notes_changed_at,
+    pageName: row.page_name, dueDate: row.due_date,
+    stages: row.stages, current: row.current_index, stage: row.stage,
+    note: row.note, changedAt: row.changed_at, changedBy: row.changed_by,
+    you: row.you, role: row.role,
+    arrivedAt: row.arrived_at, closed: row.closed,
     notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
     noteCount: row.note_count,
-    updateBy: row.update_by,
-    updateBody: row.update_body,
-    updateAt: row.update_at,
+    updateBy: row.update_by, updateBody: row.update_body, updateAt: row.update_at,
+    photo: row.photo_path && row.photo_alt ? { path: row.photo_path, alt: row.photo_alt } : null,
   }
 }
 
@@ -130,6 +116,19 @@ export async function listNotes(before: number | null, onlyHidden = false) {
 /** Hides a note from guests, or shows it again. Admins only. Raises closed on a closed page. */
 export async function setNoteHidden(id: number, hidden: boolean): Promise<void> {
   await (hidden ? rpc('hide_note', { note_id: id }) : rpc('show_note', { note_id: id }))
+}
+
+/**
+ * Puts an uploaded photo on the page. Returns the path of the photo it replaced, or null when it
+ * replaced none, also when only the description changed. Raises photo_text_empty and closed.
+ */
+export function savePhoto({ path, alt }: Photo): Promise<string | null> {
+  return rpc('save_photo', { path, alt })
+}
+
+/** Takes the photo off the page. Returns its path, or null when there was no photo. Raises closed. */
+export function removePhoto(): Promise<string | null> {
+  return rpc('remove_photo')
 }
 
 /** Closes the page. Nobody new can join and nothing changes after that. A second close changes nothing. */

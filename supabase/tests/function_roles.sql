@@ -5,7 +5,8 @@
 --     ('next_stage(text)', 'parent'),
 --     ('get_status()', 'guest');
 --
--- The 5 open functions (ping, setup_open, check_email, claim_setup, join) are not listed.
+-- The 5 open functions (ping, setup_open, check_email, claim_setup, join) and photo_role_ok, which
+-- returns false where the others raise no_access, are not listed.
 
 insert into function_roles (fn, min_role) values
   ('save_settings(text,date)', 'helper'),
@@ -27,4 +28,6 @@ insert into function_roles (fn, min_role) values
   ('hide_note(bigint)', 'helper'),
   ('show_note(bigint)', 'helper'),
   ('save_push_subscription(text,text,text)', 'guest'),
-  ('remove_push_subscription(text)', 'guest');
+  ('remove_push_subscription(text)', 'guest'),
+  ('save_photo(text,text)', 'helper'),
+  ('remove_photo()', 'helper');

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { fakeStorage, photoShown, pickFile, statesWithPhoto, stateTooBig } from './fixtures/photo'
 import { fakePhone, phones } from './fixtures/push'
 import { kindOf, openState, supabaseUrl, type StateKind, type States } from './harness'
 import { focusRing, narrowFullButtons, outsideRequests, smallInputText, smallTargets, widthAt320 } from './page-checks'
@@ -46,8 +47,15 @@ for (const [route, entry] of Object.entries(all)) {
     test(`${route} ${name}`, async ({ page }, info) => {
       const theme = info.project.name
       await fakePhone(page, phones[name] ?? 'off')
+      const withPhoto = statesWithPhoto[`${route} ${name}`]
+      if (withPhoto !== undefined) await fakeStorage(page, withPhoto)
       const opened = await openState(page, entry.hash, state)
       await waitForState(page, kind, state.ready)
+      if (withPhoto !== undefined) await photoShown(page)
+      if (`${route} ${name}` === stateTooBig) {
+        await pickFile(page, { mb: 26 })
+        await expect(page.getByText('This photo is 26 MB. Please pick a photo up to 25 MB.')).toBeVisible()
+      }
       // A dialog that a step closed can still fade out, so wait until it is gone.
       await expect(page.locator('[role="alertdialog"][data-closed], [role="dialog"][data-closed]')).toHaveCount(0)
 

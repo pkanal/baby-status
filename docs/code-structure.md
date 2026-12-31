@@ -75,6 +75,8 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── People.tsx             #/people list, add a parent, remove, copy link (lazy)
 │   │   ├── Install.tsx            #/install home screen steps for iPhone and Android (lazy)
 │   │   ├── NotesLog.tsx           #/notes every note, 50 at a time (lazy)
+│   │   ├── BabyDetails.tsx        #/details the birth photo and its description, for admins at the last stage (lazy)
+│   │   ├── shared/BirthPhoto.tsx  the birth photo under the stage card (lazy in Status, only with a photo)
 │   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
 │   │   ├── shared/AlertsPanel.tsx turn alerts on or off on this phone, used by Status
 │   │   ├── shared/NoteList.tsx    notes with writer and time, used by NotesBlock, NotesLog and AdminNotes
@@ -91,6 +93,10 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── arrivedAt.ts           "Baby Bean arrived on Jun 3 at 4:12 AM." with Intl, with arrivedAt.test.ts
 │   │   ├── newestNote.ts          the stage-move note or the newest update, with newestNote.test.ts
 │   │   ├── usePostUpdate.ts       post_update, for "Post update" in the parent view
+│   │   ├── useBabyDetails.ts      the details form: pick, check, share and remove the photo
+│   │   ├── sharePhoto.ts          the order of the file calls and save_photo, and who can open the form, with sharePhoto.test.ts
+│   │   ├── usePhoto.ts            the address of the photo for an <img>
+│   │   ├── photoHolder.ts         downloads each path once and frees the old photo, with photoHolder.test.ts
 │   │   ├── useNotes.ts            post_note, for the note form on the status page
 │   │   ├── usePush.ts             alerts on this phone: ask, subscribe, save, and turn off
 │   │   ├── alerts.ts              on, off, blocked or install first, with alerts.test.ts
@@ -178,8 +184,8 @@ Each part is one file in `src/ui/`. Screens carry no styling (F6), so every look
 | `FieldFrame` | The label, hint and error line that the 3 fields and the `PlaceField` select share. `fieldIds.ts` builds their `aria-describedby` ids. Not exported, so screens never use it. | Label | Field, TextAreaField, CodeField, PlaceField |
 | `CodeField` | A visible label and 6-digit code boxes. `invalid` or `error` sets `aria-invalid` and the `--danger` border. | Input OTP | SignInSteps |
 | `StageCard` | "{pageName} news", the current stage, "updated X min ago", by whom. `aria-live="polite"`. The last stage passes `celebrate` (an emoji and a line) and uses `--celebrate`. | Card, Tag | Status |
-| `BabyPhoto` | The photo in a 4 to 3 box, cut to fit. `size`: `lg` (full width), `sm` (160 px). While `src` is empty, it shows a `Loading` box of the same size. | Loading | PhotoField, the final baby page (#74) |
-| `PhotoField` | Label, the photo or a dashed box, a button that opens the phone's photo picker, hint, error line. `onPick` gets the file. An empty `photoUrl` shows the loading box. | FieldFrame, BabyPhoto, Button, Emoji | the details form (#74) |
+| `BabyPhoto` | The photo in a 4 to 3 box, cut to fit. `size`: `lg` (full width), `sm` (160 px). While `src` is empty, it shows a `Loading` box of the same size. | Loading | PhotoField, Status (BirthPhoto) |
+| `PhotoField` | Label, the photo or a dashed box, a button that opens the phone's photo picker, hint, error line. `onPick` gets the file. An empty `photoUrl` shows the loading box. | FieldFrame, BabyPhoto, Button, Emoji | BabyDetails |
 | `StageNote` | "Note from {by}" and the note in quotes, with its line breaks: the note of the stage move or the newest parent update | Panel | Status |
 | `StageList` | "Stage 2 of 4" and a progress bar (a `StepBar`), then the stage list with check marks | StepBar, NumberBox | Status |
 | `NumberBox` | The small square with a step number. `variant`: `main`, `plain`. Not exported, so screens never use it. | layout only | StageList, NumberedSteps |
@@ -248,11 +254,12 @@ supabase/migrations/
   <timestamp>_fn_push_stage.sql  the trigger that calls send-push, its access, and at most 10 phones for each person
   <timestamp>_fn_push_updates.sql post_update with the alert, and the trigger on notes
   <timestamp>_fn_push_joins.sql  join with the alert, and the trigger on people
+  <timestamp>_fn_photo.sql       the baby table, save_photo, remove_photo, and the photo in get_status
 supabase/tests/
   locked_tables.test.sql         catalog checks for every table and function (below), and who can use the photos bucket
   generic_roles.test.sql         calls every listed function as a removed person and each lower role
   function_roles.sql             each member function and its minimum role
-  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql, push_joins.test.sql   rules of each function group
+  setup.test.sql, access.test.sql, status.test.sql, people.test.sql, notes.test.sql, notes_log.test.sql, notes_hide.test.sql, updates.test.sql, push.test.sql, push_stage.test.sql, push_updates.test.sql, push_joins.test.sql, photo.test.sql   rules of each function group
 supabase/seed.sql                made-up users at example.com, for local tests only
 ```
 

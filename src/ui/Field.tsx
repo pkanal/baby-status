@@ -19,10 +19,12 @@ type FieldProps = {
   error?: string
   required?: boolean
   disabled?: boolean
+  /** The most characters a person can type. */
+  maxLength?: number
 }
 
 /** A label, an input with an optional unit after it, an optional hint below it and an error line. */
-export function Field({ label, type, inputMode, autoComplete, value, onChange, placeholder, hint, suffix, error, required, disabled }: FieldProps) {
+export function Field({ label, type, inputMode, autoComplete, value, onChange, placeholder, hint, suffix, error, required, disabled, maxLength }: FieldProps) {
   const id = useId()
   const input = (
     <Input
@@ -35,6 +37,7 @@ export function Field({ label, type, inputMode, autoComplete, value, onChange, p
       placeholder={placeholder}
       required={required}
       disabled={disabled}
+      maxLength={maxLength}
       aria-invalid={error !== undefined ? true : undefined}
       aria-describedby={describedBy(id, { hint, error })}
       className="h-button text-lg aria-invalid:border-danger"

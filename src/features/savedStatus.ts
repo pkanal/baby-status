@@ -14,6 +14,11 @@ function isNote(value: unknown): value is Note {
   return typeof field('id') === 'number' && ['by', 'body', 'createdAt', 'kind'].every((name) => typeof field(name) === 'string')
 }
 
+function isPhoto(value: unknown): value is Status['photo'] {
+  if (typeof value !== 'object') return false
+  return value === null || ['path', 'alt'].every((name) => typeof Reflect.get(value, name) === 'string')
+}
+
 function isStatus(value: unknown): value is Status {
   if (typeof value !== 'object' || value === null) return false
   const field = (name: string): unknown => Reflect.get(value, name)
@@ -26,6 +31,7 @@ function isStatus(value: unknown): value is Status {
     typeof field('noteCount') === 'number' &&
     Array.isArray(notes) &&
     notes.every(isNote) &&
+    isPhoto(field('photo')) &&
     Array.isArray(stages) &&
     stages.every((s) => typeof s === 'string') &&
     textFields.every((name) => typeof field(name) === 'string')

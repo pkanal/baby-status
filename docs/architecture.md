@@ -29,7 +29,7 @@ Terms used in this doc:
 | Notes | Members write notes, and every member sees them. The status page shows the newest 3. The note form is there too, but not in the parent view. A full log shows 50 a page. | $0 |
 | PWA | Manifest, icons and a service worker in the first version. The service worker is push-ready. | $0 |
 | Telemetry | A `track()` module and a server hook, both off until a Honeycomb key is set. | $0 |
-| Photos | Later. | $0 |
+| Photos | 1 birth photo, at the last stage, in a private Supabase Storage bucket. | $0 |
 | Push | A phone alert for each stage move forward and each parent update, and for parents when a guest joins. See "Push". | $0 |
 
 Accounts each family needs, all on a personal email:
@@ -150,7 +150,7 @@ One row only. The settings for the page, and the shared link. `claim_setup` make
 | `link_made_at` | `timestamptz`, null | When the current shared link was made |
 | `setup_done_at` | `timestamptz`, null | Null until the first parent finishes setup. Guests cannot join before it. |
 | `closed_at` | `timestamptz`, null | Set when an admin closes the page |
-| `notes_changed_at` | `timestamptz` | Set when a note or a parent update is posted, and when a note is hidden or shown. The refresh check reads it. |
+| `notes_changed_at` | `timestamptz` | Set when a note or a parent update is posted, when a note is hidden or shown, and when the photo changes. The refresh check reads it. |
 
 The shared link is 2 columns here, not its own table. Only one link works at a time, and nothing needs the old links.
 
@@ -230,6 +230,17 @@ Notes from members.
 | `hidden_by` | `uuid` references `people`, null | The admin who hid it |
 | `pushed_at` | `timestamptz`, default `now()` | When the push sender took this update. Null means that its alert waits. Only `post_update` sets null. |
 
+### `baby`
+
+The birth photo. One row only, and no row before the first photo.
+
+| Column | Type | What it is for |
+|---|---|---|
+| `id` | `int` primary key, references `page`, check `id = 1` | Keeps the table to one row |
+| `photo_path` | `text`, null | The name of the file in the `photos` bucket. Null for no photo. |
+| `photo_alt` | `text`, null, 1 to 120 characters | What the photo shows. A screen reader reads it out. |
+| `updated_at` | `timestamptz` | When the photo or its description last changed |
+
 ### `push_subscriptions`
 
 The phones that get alerts, one row per phone. See "Push".
@@ -260,6 +271,8 @@ There is no server of our own. Supabase is the server.
 
 The birth photo goes in Supabase Storage, in a private bucket called `photos`. It takes JPEG files up to 2 MB. The phone makes each photo smaller before the upload, and this also removes the GPS data. The browser calls the Storage API for a file, not a SQL function. So policies on `storage.objects` hold the access rules, and each one calls `photo_role_ok`. Every member can read a file. Only parents and helpers can add, change or remove one. A file link without the sign-in gives nothing, and nobody can make a signed link, which works without the sign-in.
 
+The page shows a photo only when `baby.photo_path` names it. So the browser uploads the new file first, then calls `save_photo`, then deletes the old file. If `save_photo` fails, it deletes the new file. If only the last delete fails, the save still counts, and an unused file stays in the bucket. The policies do not look at `closed_at`, but the page offers no change after close, and both photo functions refuse it.
+
 Functions:
 
 | Function | Who can call it | What it does |
@@ -271,10 +284,12 @@ Functions:
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
 | `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. The first join of a guest starts the phone alert to parents. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
-| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, and the caller's name and role. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
+| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, the photo's path and description, and the caller's name and role. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
 | `list_notes(before_id, only_hidden)` | Member | Returns up to 50 notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. A guest gets visible notes only. An admin also gets the hidden notes, with `hidden` true, and with `only_hidden` gets only those. After close, an admin gets what a guest gets. Each row has its `kind`, `older` (the count of notes after this page), `total` and `hidden_total`. |
 | `post_note(body)` | Member | Saves a note, trimmed, and sets `page.notes_changed_at`. Refuses a blank note (`note_empty`), more than 500 characters (`note_too_long`), and more than 10 an hour from one person (`note_rate_limit`). |
 | `post_update(body)` | Admin | Saves a parent update as a note with the kind `update`, trimmed, and sets `page.notes_changed_at`. It adds no `status_changes` row, so the stage and `arrived_at` stay. It also starts the phone alert. Refuses a blank update (`note_empty`), more than 200 characters (`update_too_long`), and more than 10 notes and updates an hour from one person (`note_rate_limit`). |
+| `save_photo(path, alt)` | Admin | Puts an uploaded photo on the page with its description, trimmed, and sets `page.notes_changed_at`. Refuses a path with a wrong shape or no file (`bad_photo`), a blank description (`photo_text_empty`), and more than 120 characters (`photo_text_too_long`). Returns the path of the photo it replaced, or null. |
+| `remove_photo()` | Admin | Takes the photo off the page and sets `page.notes_changed_at`. Returns its path, or null when there was none. |
 | `save_push_subscription(endpoint, p256dh, auth)` | Member | Saves the caller's phone for alerts. A phone that another person saved before moves to the caller. Refuses a value with a wrong shape (`bad_subscription`), because the values come from the browser. Keeps the newest 10 phones of a person. |
 | `remove_push_subscription(endpoint)` | Member | Deletes the caller's phone. Another person's phone stays. |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage. `next_stage` also starts the phone alert. `previous_stage` sends none, and it stops an alert that still waits. |
@@ -305,7 +320,9 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 3. If the newest `status_changes.id` or `notes_changed_at` changed, the page calls `get_status()` again.
 4. When a person opens the full log, the page calls `get_status` once for their role, and `list_notes`. "Load more", and a tab in the admin view, call `list_notes` again. The 30-second check never calls it.
 
-`notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check.
+`notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check. A photo change sets it too, but it is no news: it gives no "New update!" toast and no phone alert.
+
+The page downloads the photo once each time it opens, and again only when `photo_path` changes. The 30-second check never downloads a photo that loaded. If a download fails, the next checks try again, up to 3 tries for one path. The count starts over when the phone is online again.
 
 ## Deploy
 
@@ -352,7 +369,7 @@ Server: one internal SQL function, `log_event(name, fields)`.
 
 - It reads a Honeycomb key from Supabase Vault. If there is no key, it returns at once. So it is off by default.
 - If the key is set, it calls `net.http_post` from `pg_net` to the `server` dataset. `pg_net` is async, so the function does not wait.
-- `join`, `next_stage`, `previous_stage`, `post_note`, `post_update` and `remove_person` call it from the start.
+- `join`, `next_stage`, `previous_stage`, `post_note`, `post_update`, `remove_person`, `save_photo` and `remove_photo` call it.
 
 Event names:
 
@@ -366,6 +383,7 @@ Event names:
 | `stage_changed` | server | `stage_index` |
 | `note_posted` | server | `note_length` |
 | `update_posted` | server | `note_length` |
+| `photo_saved`, `photo_removed` | server | none |
 | `person_removed` | server | `new_link` (true or false) |
 
 Common fields on every event: `name`, `role`, `app_version`, `installed`. Never sent: emails, names, note text, the link secret, user ids, person ids, codes, tokens, the page name, the due date, stage names and IP addresses.

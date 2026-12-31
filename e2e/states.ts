@@ -5,6 +5,7 @@ import { peopleStates } from './fixtures/people'
 import { fixtureNames } from './fixtures/names'
 import { noteStates } from './fixtures/notes'
 import { notesLogStates } from './fixtures/notesLog'
+import { detailsStates, photoStates } from './fixtures/photo'
 import { alertStates } from './fixtures/push'
 import { asParent, noAccess, saved, statusFixtures } from './fixtures/status'
 import { updateStates } from './fixtures/updates'
@@ -59,6 +60,7 @@ export const states = {
       ...noteStates(fixedTime),
       ...updateStates(fixedTime),
       ...alertStates(fixedTime),
+      ...photoStates(fixedTime),
       loading: { rpc: { get_status: 'hang' }, storage: savedSession },
       error: { rpc: { get_status: 'offline' }, storage: savedSession },
       filled: { rpc: { get_status: { body: [waiting] } }, storage: savedSession, ready: 'Stage 1 of 4' },
@@ -192,4 +194,5 @@ export const states = {
   ...joinStates(fixedTime),
   ...peopleStates(fixedTime),
   ...notesLogStates(fixedTime),
+  ...detailsStates(fixedTime),
 } satisfies States

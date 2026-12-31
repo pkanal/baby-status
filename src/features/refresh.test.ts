@@ -22,6 +22,7 @@ const status: Status = {
   updateBy: '',
   updateBody: '',
   updateAt: '',
+  photo: null,
 }
 const check = { changeId: 4, notesChangedAt: status.notesChangedAt, closed: false }
 
@@ -74,6 +75,12 @@ describe('newsText', () => {
   it('gives nothing when only notes changed', () => {
     expect(newsText(null, status, true)).toBeNull()
     expect(newsText(posted, { ...posted, notesChangedAt: '2030-01-01T11:00:00Z' }, true)).toBeNull()
+  })
+
+  it('gives nothing for a new, changed or removed photo', () => {
+    const photo = { ...posted, notesChangedAt: '2030-01-01T11:00:00Z', photo: { path: 'a.jpg', alt: 'Asleep' } }
+    expect(newsText(posted, photo, true)).toBeNull()
+    expect(newsText(photo, { ...posted, notesChangedAt: '2030-01-01T12:00:00Z' }, true)).toBeNull()
   })
 
   it('gives nothing when an admin hides the newest update, with or without an older one', () => {

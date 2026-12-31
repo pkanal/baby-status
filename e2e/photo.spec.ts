@@ -1,4 +1,4 @@
-// The photo code in a real browser. No screen uses it yet, so the test builds src/data/photo.ts on its own.
+// The photo code in a real browser. The test builds src/data/photo.ts on its own, so it needs no screen.
 import { fileURLToPath } from 'node:url'
 import { expect, test } from '@playwright/test'
 import { build } from 'vite'
