@@ -81,6 +81,8 @@ test.describe('the birth photo', () => {
   })
 
   test('Done when: a parent picks a different photo, then removes it, and each old file goes', async ({ page }) => {
+    const removals: string[] = []
+    page.on('request', (r) => r.url().endsWith('/rpc/remove_photo') && removals.push(r.method()))
     await fakeStorage(page)
     await openState(page, details.hash, { ...details.states.photo, rpc: { ...details.states.photo.rpc, save_photo: { body: photoPath }, remove_photo: { body: photoPath }, check_status: { body: checkOf(withPhotoParent) } } })
     await photoShown(page)
@@ -97,6 +99,13 @@ test.describe('the birth photo', () => {
     await serve(page, { ...bornParent, notes_changed_at: fixedTime.toISOString() })
     // The toast can still cover the button, so the test presses a key.
     await button(page, 'Remove photo').press('Enter')
+    await expect(page.getByText('Nobody on the page can see it after that.')).toBeVisible()
+    await button(page, 'Cancel').click()
+    await expect(page.getByRole('alertdialog')).toHaveCount(0)
+    await expect(page.locator('img'), 'Cancel keeps the photo').toBeVisible()
+    expect(removals, 'Cancel calls no server function').toEqual([])
+    await button(page, 'Remove photo').press('Enter')
+    await button(page, 'Yes, remove it').click()
     await expect(button(page, 'Add a photo'), 'back on the status page').toBeVisible()
     await expect(page.locator('img')).toHaveCount(0)
     await expect.poll(async () => (await storageCalls(page)).filter((call) => call === `DELETE ${photoPath}`)).toHaveLength(2)

@@ -76,6 +76,7 @@ export const statesWithPhoto: Record<string, { width: number; height: number }> 
   'home photo': { width: 1200, height: 900 },
   'home photo-tall': { width: 900, height: 1200 },
   'details photo': { width: 1200, height: 900 },
+  'details remove-confirm': { width: 1200, height: 900 },
 }
 /** The state where a person picks a file that is too big. */
 export const stateTooBig = 'details photo-too-big'
@@ -121,6 +122,7 @@ export function detailsStates(now: Date) {
         error: { rpc: { get_status: 'offline' }, storage: savedSession },
         filled: { rpc, storage: savedSession, ready: 'Photo description' },
         photo: { rpc: withPhoto, storage: savedSession, shows: 'filled', ready: 'Remove photo', dialog: 'Save and share' },
+        'remove-confirm': { rpc: withPhoto, storage: savedSession, steps: [{ click: 'Remove photo' }], shows: 'filled', ready: 'Remove the photo?' },
         'photo-too-big': { rpc, storage: savedSession, shows: 'filled', ready: 'Photo description' },
       } satisfies Record<string, ScreenState>,
     },

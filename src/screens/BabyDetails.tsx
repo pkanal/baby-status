@@ -7,6 +7,7 @@ import { AdminNav, Button, ConfirmDialog, ErrorBox, Field, Loading, notify, Page
 export function BabyDetails() {
   const { data, loading, error, home, retry, photoUrl, pick, alt, setAlt, errors, busy, check, share, remove, done } = useBabyDetails()
   const [confirming, setConfirming] = useState(false)
+  const [removing, setRemoving] = useState(false)
 
   useEffect(() => {
     if (done === 'shared') notify('Photo shared', 'success', 'Everyone now sees the photo.')
@@ -47,7 +48,7 @@ export function BabyDetails() {
         Save and share
       </Button>
       {data.photo !== null && (
-        <Button variant="neutral" pending={busy} onClick={remove}>
+        <Button variant="neutral" pending={busy} onClick={() => setRemoving(true)}>
           Remove photo
         </Button>
       )}
@@ -61,6 +62,17 @@ export function BabyDetails() {
           share()
         }}
         onCancel={() => setConfirming(false)}
+      />
+      <ConfirmDialog
+        open={removing}
+        title="Remove the photo?"
+        text="Nobody on the page can see it after that."
+        confirmLabel="Yes, remove it"
+        onConfirm={() => {
+          setRemoving(false)
+          remove()
+        }}
+        onCancel={() => setRemoving(false)}
       />
     </Page>
   )
