@@ -150,7 +150,7 @@ One row only. The settings for the page, and the shared link. `claim_setup` make
 | `link_made_at` | `timestamptz`, null | When the current shared link was made |
 | `setup_done_at` | `timestamptz`, null | Null until the first parent finishes setup. Guests cannot join before it. |
 | `closed_at` | `timestamptz`, null | Set when an admin closes the page |
-| `notes_changed_at` | `timestamptz` | Set when a note or a parent update is posted, when a note is hidden or shown, and when the photo changes. The refresh check reads it. |
+| `notes_changed_at` | `timestamptz` | Set when a note or a parent update is posted, when a note is hidden or shown, and when the photo or the baby details change. The refresh check reads it. |
 
 The shared link is 2 columns here, not its own table. Only one link works at a time, and nothing needs the old links.
 
@@ -232,14 +232,19 @@ Notes from members.
 
 ### `baby`
 
-The birth photo. One row only, and no row before the first photo.
+The birth photo, the baby details and the birth place. One row only. The first save of a place, a photo or a detail makes it, so a row can exist before the birth. Null means not known yet.
 
 | Column | Type | What it is for |
 |---|---|---|
 | `id` | `int` primary key, references `page`, check `id = 1` | Keeps the table to one row |
 | `photo_path` | `text`, null | The name of the file in the `photos` bucket. Null for no photo. |
 | `photo_alt` | `text`, null, 1 to 120 characters | What the photo shows. A screen reader reads it out. |
-| `updated_at` | `timestamptz` | When the photo or its description last changed |
+| `name` | `text`, null, 1 to 40 characters | The name of the baby |
+| `weight_oz` | `int`, null, 1 to 320 | The weight in ounces. The page shows pounds, ounces and kilograms. |
+| `born_on`, `born_at` | `date` and `time`, null | The birth as the parent typed it, in `time_zone`. There is no `born_at` without `born_on`. Each phone shows it as typed. |
+| `sun_sign`, `moon_sign`, `rising_sign` | `text`, null, one of the 12 names | The signs. The browser of the parent computes them. |
+| `place_name`, `lat`, `lng`, `time_zone` | `text`, `numeric`, `numeric` and `text`, null | The birth place, typed by hand. Only parents and helpers can read it. |
+| `updated_at` | `timestamptz` | When a value in this row last changed |
 
 ### `push_subscriptions`
 
@@ -284,12 +289,13 @@ Functions:
 | `claim_setup(name)` | Anyone signed in | Makes the `page` row and the first parent in one step, and returns their name. If the `page` row exists, it refuses with "setup_closed". The first parent can call it again until setup is done, and it returns their name. |
 | `join(link_secret, name)` | Anyone signed in | Finds the `people` row by the caller's email. If the row is removed, it refuses. This is a second check, after `check_email`. If a row exists, it links `user_id`, sets the name and `joined_at`, and keeps the role. If no row exists, it checks the secret against `page.join_secret`, then adds the caller as Guest. Before setup is done, it refuses everyone with no pre-approved row. When the page is closed, it refuses everyone who is not on the list. A member on a new phone and a pre-approved person still get in. The first join of a guest starts the phone alert to parents. |
 | `check_status()` | Member | The small refresh call. Returns the newest `status_changes.id`, `page.notes_changed_at`, and whether the page is closed. |
-| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, the photo's path and description, and the caller's name and role. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. `closed` is true after close. |
+| `get_status()` | Member | Returns the page name, due date, stage list, current stage, its note and time, the newest 3 visible notes with the count of all visible notes, the newest visible parent update, the photo's path and description, the baby details with the signs, and the caller's name and role. A parent or a helper also gets the birth place. For a guest, the 4 place values are null. Each note has its `kind`. At the last stage, `arrived_at` is the time of the move to it. The page does not show it now, but a page that is already open needs it. `closed` is true after close. |
 | `list_notes(before_id, only_hidden)` | Member | Returns up to 50 notes older than `before_id`, newest first. With no `before_id`, it returns the newest 50. A guest gets visible notes only. An admin also gets the hidden notes, with `hidden` true, and with `only_hidden` gets only those. After close, an admin gets what a guest gets. Each row has its `kind`, `older` (the count of notes after this page), `total` and `hidden_total`. |
 | `post_note(body)` | Member | Saves a note, trimmed, and sets `page.notes_changed_at`. Refuses a blank note (`note_empty`), more than 500 characters (`note_too_long`), and more than 10 an hour from one person (`note_rate_limit`). |
 | `post_update(body)` | Admin | Saves a parent update as a note with the kind `update`, trimmed, and sets `page.notes_changed_at`. It adds no `status_changes` row, so the stage and `arrived_at` stay. It also starts the phone alert. Refuses a blank update (`note_empty`), more than 200 characters (`update_too_long`), and more than 10 notes and updates an hour from one person (`note_rate_limit`). |
 | `save_photo(path, alt)` | Admin | Puts an uploaded photo on the page with its description, trimmed, and sets `page.notes_changed_at`. Refuses a path with a wrong shape or no file (`bad_photo`), a blank description (`photo_text_empty`), and more than 120 characters (`photo_text_too_long`). Returns the path of the photo it replaced, or null. |
 | `remove_photo()` | Admin | Takes the photo off the page and sets `page.notes_changed_at`. Returns its path, or null when there was none. |
+| `save_details(name, weight_oz, born_on, born_at, sun_sign, moon_sign, rising_sign, place_name, lat, lng, time_zone)` | Admin | Saves every detail and the birth place in one step, and sets `page.notes_changed_at`. A value that is left out is cleared. Refuses a name over 40 characters (`baby_name_too_long`), a wrong weight (`bad_weight`), a time with no date (`birth_date_needed`), an unknown sign (`bad_sign`) and a wrong place (`bad_lat`, `bad_lng`, `bad_place`, `bad_time_zone`). |
 | `save_push_subscription(endpoint, p256dh, auth)` | Member | Saves the caller's phone for alerts. A phone that another person saved before moves to the caller. Refuses a value with a wrong shape (`bad_subscription`), because the values come from the browser. Keeps the newest 10 phones of a person. |
 | `remove_push_subscription(endpoint)` | Member | Deletes the caller's phone. Another person's phone stays. |
 | `next_stage(note)`, `previous_stage(note)` | Admin | Adds a `status_changes` row for the next or previous stage. `next_stage` also starts the phone alert. `previous_stage` sends none, and it stops an alert that still waits. |
@@ -303,7 +309,7 @@ Functions:
 | `restore_person(person_id)` | Admin | Clears `removed_at`, sets the role to Guest and adds a `restored` event |
 | `get_share_link()` | Admin | Returns the current shared link secret, so the People screen can show and copy the link |
 | `make_new_link()` | Admin | Makes a new secret, stores it in place of the old one and returns it. The old link stops working. People who already joined keep access. |
-| `save_settings(name, due_date)` | Admin | Saves the page name and due date. Used by setup and settings. |
+| `save_settings(name, due_date, place_name, lat, lng, time_zone)` | Admin | Saves the page name, the due date and the birth place. With no place values, the saved place stays. An empty `place_name` alone clears it. It refuses a wrong place, as `save_details` does. Used by setup. |
 | `save_stages(stages)` | Admin | Saves the ordered stage list. Refuses to remove the current stage. |
 | `finish_setup()` | Parent | Needs a page name and at least 2 stages. Sets `setup_done_at`, adds the first `status_changes` row at stage 1, and returns the first shared link. |
 | `close_page()` | Admin | Sets `closed_at`. A second close changes nothing. After close, `get_status()` and `check_status()` still work, so everyone keeps the last status. `join` refuses everyone who is not on the list with "closed". Every write function raises "closed", through `private.require_open()`. |
@@ -320,7 +326,7 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 3. If the newest `status_changes.id` or `notes_changed_at` changed, the page calls `get_status()` again.
 4. When a person opens the full log, the page calls `get_status` once for their role, and `list_notes`. "Load more", and a tab in the admin view, call `list_notes` again. The 30-second check never calls it.
 
-`notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check. A photo change sets it too, but it is no news: it gives no "New update!" toast and no phone alert.
+`notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check. A change of the photo or of the details sets it too, but it is no news: it gives no "New update!" toast and no phone alert.
 
 The page downloads the photo once each time it opens, and again only when `photo_path` changes. The 30-second check never downloads a photo that loaded. If a download fails, the next checks try again, up to 3 tries for one path. The count starts over when the phone is online again.
 
@@ -383,7 +389,7 @@ Event names:
 | `stage_changed` | server | `stage_index` |
 | `note_posted` | server | `note_length` |
 | `update_posted` | server | `note_length` |
-| `photo_saved`, `photo_removed` | server | none |
+| `photo_saved`, `photo_removed`, `details_saved` | server | none |
 | `person_removed` | server | `new_link` (true or false) |
 
 Common fields on every event: `name`, `role`, `app_version`, `installed`. Never sent: emails, names, note text, the link secret, user ids, person ids, codes, tokens, the page name, the due date, stage names and IP addresses.
