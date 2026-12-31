@@ -322,7 +322,7 @@ This rule protects the 5 GB a month egress limit. Research found that a refresh 
 
 `notes_changed_at` changes on a hide, not only on a new note. So a hidden note leaves guests' screens within one check. A photo change sets it too, but it is no news: it gives no "New update!" toast and no phone alert.
 
-The page downloads the photo once each time it opens, and again only when `photo_path` changes. The 30-second check never downloads it.
+The page downloads the photo once each time it opens, and again only when `photo_path` changes. The 30-second check never downloads a photo that loaded. If a download fails, the next checks try again, up to 3 tries for one path. The count starts over when the phone is online again.
 
 ## Deploy
 

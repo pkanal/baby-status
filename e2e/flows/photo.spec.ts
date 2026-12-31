@@ -123,13 +123,22 @@ test.describe('the birth photo', () => {
     }
   })
 
-  test('a photo that does not load leaves the page as it is, and comes back when the phone is online', async ({ page }) => {
+  test('a photo that does not load leaves the page as it is, and tries 3 times, then again when the phone is online', async ({ page }) => {
+    await page.clock.install({ time: fixedTime })
     await fakeStorage(page, { works: false })
     await openState(page, home.hash, { ...home.states.photo, storage: { ...session, ...saved(withPhoto) }, rpc: { check_status: { body: checkOf(withPhoto) } } })
     await expect.poll(() => storageCalls(page)).toEqual([`GET ${photoPath}`])
     await expect(page.locator('[data-part="loading"], [data-part="error-box"], img')).toHaveCount(0)
     await expect(page.getByText('Baby Bean arrived on')).toBeVisible()
+    const checks = rpcCalls(page)
+    for (const [done, tries] of [[1, 2], [2, 3], [3, 3]] as const) {
+      // openState() stops the clock at one time, so each check gets its own time here.
+      await page.clock.setFixedTime(new Date(fixedTime.getTime() + done * 30_000))
+      await page.clock.runFor(30_000)
+      await expect.poll(() => checks, 'the page checks again').toHaveLength(done)
+      await expect.poll(() => storageCalls(page), 'each check tries again, up to 3 tries').toHaveLength(tries)
+    }
     await page.evaluate(() => window.dispatchEvent(new Event('online')))
-    await expect.poll(() => storageCalls(page), 'it tries once more').toHaveLength(2)
+    await expect.poll(() => storageCalls(page), 'it tries once more').toHaveLength(4)
   })
 })

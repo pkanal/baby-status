@@ -80,7 +80,7 @@ export function Status() {
       />
       {last && data.photo !== null && (
         <Suspense fallback={null}>
-          <BirthPhoto {...data.photo} />
+          <BirthPhoto {...data.photo} checked={now} />
         </Suspense>
       )}
       {data.closed && (
