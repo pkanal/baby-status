@@ -47,7 +47,7 @@ One workflow, `pr.yml`. A first `changes` job reads the changed paths. Then thes
 | `rules` | the same checks as `npm run check` | only `docs/` changed | 1 min |
 | `sql` | pgTAP on `supabase db start` | `supabase/` has no change | 2 min |
 | `e2e-light`, `e2e-dark` | Playwright on the built site, one job per theme, and its screenshots | no change in `src/`, `e2e/`, `index.html` or the browser test scripts | 2 min |
-| `e2e` | passes only if both theme jobs passed, then posts the screenshot comment for both themes | the same as the theme jobs | 45 s |
+| `e2e` | passes only if both theme jobs passed, then posts the screenshot comment for both themes | the same as the theme jobs | 30 s |
 | `pr` | labels, work type paths, PR body sections, the issue title, the decisions log, new dependency lines, lint rules turned off | never | 15 s |
 
 The wall time is the slowest theme job plus `e2e`, because `e2e` waits for both.
