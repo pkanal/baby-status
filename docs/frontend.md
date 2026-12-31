@@ -156,4 +156,4 @@ Repeat visits are fast because the service worker serves the shell (F43) and the
 ## Testing a front-end PR
 
 - **F50.** Plain functions in `src/features/` (files that do not start with `use`) and `src/data/errors.ts` keep at least 90% line coverage in Vitest.
-- **F51.** The `e2e` job saves one screenshot per route, state and theme, at 390 px wide. Fixtures take person names only from `e2e/fixtures/names.ts`, which holds made-up names. The PR author never takes screenshots by hand. P6 in `CLAUDE.md` and `docs/checks.md` say how CI posts them.
+- **F51.** Each theme job in CI saves one screenshot per route, state and theme, at 390 px wide. Fixtures take person names only from `e2e/fixtures/names.ts`, which holds made-up names. The PR author never takes screenshots by hand. P6 in `CLAUDE.md` and `docs/checks.md` say how CI posts them.

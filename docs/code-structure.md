@@ -22,7 +22,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── components.json                shadcn CLI config for the neobrutalism files
 ├── .env.example                   VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, VITE_HONEYCOMB_WEB_KEY, VITE_VAPID_PUBLIC_KEY (empty)
 ├── .github/
-│   ├── workflows/pr.yml           jobs changes, rules, sql, e2e, pr (see docs/checks.md)
+│   ├── workflows/pr.yml           jobs changes, rules, sql, e2e-light, e2e-dark, e2e, pr (see docs/checks.md)
 │   ├── workflows/deploy.yml       on merge to main: migrations, push function, build, Pages deploy, main screenshots
 │   ├── workflows/pr-closed.yml    deletes the closed PR's screenshots
 │   ├── workflows/ping.yml         daily ping() so the free project does not pause
@@ -53,7 +53,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 ├── scripts/
 │   ├── check.mjs                  the one runner: runs checks, prints the table by rule id
 │   ├── check-repo.sh              git, file, package and PR facts (see docs/checks.md)
-│   ├── check-e2e.mjs              the Playwright rows of the table, and the time limits
+│   ├── check-e2e.mjs              the Playwright rows of the table, the time limits, one theme or both
 │   ├── screenshots.mjs            pixelmatch compare, push to the screenshots branch, PR comment
 │   ├── screenshots-lib.mjs        plain functions of screenshots.mjs, with screenshots-lib.test.mjs
 │   ├── empty-db.sql               the SQL that the empty-db workflow runs
