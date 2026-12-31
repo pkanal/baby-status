@@ -1,10 +1,12 @@
 import { joinLink, routes } from '@/app/routes'
-import { pageLine, stagesLine } from '@/features/setupSummary'
+import type { PlaceText } from '@/features/placeForm'
+import { pageLine, placeLine, stagesLine } from '@/features/setupSummary'
 import { Button, CopyLink, List, ListRow, notify, Page } from '@/ui'
 
 type DoneStepProps = {
   pageName: string
   dueDate: string
+  place: PlaceText
   stages: string[]
   /** The first parent's name, then each added parent's email. */
   parents: string
@@ -21,21 +23,17 @@ function goHome() {
 }
 
 /** The done step: a summary and the first shared link. */
-export function DoneStep({ pageName, dueDate, stages, parents, secret }: DoneStepProps) {
+export function DoneStep({ pageName, dueDate, place, stages, parents, secret }: DoneStepProps) {
+  const birthPlace = placeLine(place)
   return (
-    <Page title="All set!" subtitle="Your page is ready. Send the shared link to your family.">
+    <Page title="All set!">
       <List label="Summary">
         <ListRow label="Page" detail={pageLine(pageName, dueDate)} />
+        {birthPlace !== '' && <ListRow label="Birth place" detail={birthPlace} />}
         <ListRow label="Stages" detail={stagesLine(stages)} />
         <ListRow label="Parents" detail={parents} />
       </List>
-      <CopyLink
-        label="Shared link"
-        url={joinLink(secret)}
-        hint="Each person opens it and types their email. Then they type the code from the email and their name."
-        hintPlace="bottom"
-        onCopied={copied}
-      />
+      <CopyLink label="Shared link" url={joinLink(secret)} onCopied={copied} />
       <Button variant="neutral" size="sm" onClick={goHome}>
         Go to admin home
       </Button>

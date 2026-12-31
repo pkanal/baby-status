@@ -24,12 +24,14 @@ const open: ScreenState['rpc'] = { setup_open: { body: true } }
 
 /** The email and code steps, then the claim. */
 const toPage: Step[] = [...toCode, { fill: 'Enter your code', value: '615204' }, { click: 'Start setup' }]
-const toStages: Step[] = [
+/** Setup step 1 with the birth place typed, as in mockup 09. */
+const toPlace: Step[] = [
   ...toPage,
   { fill: 'Page name', value: fixtureNames[2] },
   { fill: 'Due date (optional)', value: '2030-06-01' },
-  { click: 'Next' },
+  { fill: 'Birth place name', value: fixtureNames[7] }, { fill: 'Latitude', value: '43.65' }, { fill: 'Longitude', value: '-79.38' },
 ]
+const toStages: Step[] = [...toPlace, { click: 'Next' }]
 const toParents: Step[] = [...toStages, { click: 'Next' }]
 const toAdded: Step[] = [...toParents, { fill: 'Email', value: 'riley@example.com' }, { click: 'Add' }]
 const toDone: Step[] = [...toParents, { click: 'Finish' }]
@@ -149,7 +151,7 @@ export const states = {
         steps: [...toCode, { fill: 'Enter your code', value: '482913' }, { clock: anHourLater }, { click: 'Start setup' }],
         shows: 'error',
       },
-      page: { rpc: claimed, auth: signedIn, steps: toPage, shows: 'filled', ready: 'Welcome!' },
+      welcome: { rpc: claimed, auth: signedIn, steps: toPlace, shows: 'filled', ready: 'Welcome!' },
       'claim-closed': {
         rpc: { ...open, claim_setup: { status: 400, body: { code: 'P0001', message: 'setup_closed' } } },
         auth: signedIn,

@@ -47,9 +47,10 @@ export function Setup() {
     case 'page':
       return (
         <PageStep
-          you={setup.you}
           name={setup.settings.name}
           dueDate={setup.settings.dueDate}
+          place={setup.settings.place}
+          placeErrors={setup.placeErrors}
           total={steps}
           pending={setup.pending}
           error={setup.stepError}
@@ -88,6 +89,7 @@ export function Setup() {
         <DoneStep
           pageName={setup.settings.name}
           dueDate={setup.settings.dueDate}
+          place={setup.settings.place}
           stages={setup.labels}
           parents={parentsLine(setup.you, setup.parents)}
           secret={setup.secret}

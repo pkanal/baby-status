@@ -23,6 +23,9 @@ const messages = {
   photo_too_big: 'Please pick a photo up to 25 MB.',
   photo_unreadable: 'Please pick a JPEG or PNG.',
   photo_text_empty: 'Please describe the photo.',
+  bad_lat: 'Type a number from -90 to 90.',
+  bad_lng: 'Type a number from -180 to 180.',
+  bad_time_zone: 'Pick a different time zone.',
   // The page shows the name step for this code, so it has no text.
   name_needed: '',
   unknown: 'Something went wrong. Try again.',

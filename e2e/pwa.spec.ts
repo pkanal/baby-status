@@ -31,7 +31,7 @@ async function installWorker(page: Page) {
 test('F43: the service worker caches no Supabase call', async ({ page }) => {
   // The first load installs the worker. The next open is under it, so the sign-in below passes through it.
   await installWorker(page)
-  const setup = states.setup.states.page
+  const setup = states.setup.states.welcome
   const opened = await openState(page, states.setup.hash, setup)
   expect(await page.evaluate(() => navigator.serviceWorker.controller !== null), 'the worker runs the page').toBe(true)
   await expect(page.getByText('Welcome!')).toBeVisible()

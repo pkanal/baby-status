@@ -3,6 +3,7 @@ import { claimSetup, finishSetup, saveSettings, saveStages, setupOpen } from '@/
 import { accessToken } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
+import { placeText, readPlace, type PlaceErrors, type PlaceText } from './placeForm'
 import { afterClaimError, afterSetupOpen, afterStagesError } from './setupFlow'
 import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
 
@@ -23,7 +24,8 @@ export function useSetup() {
   // The name from the email step, so a claim retry sends it again. Empty on a resume.
   const [claimName, setClaimName] = useState('')
   // Saved values, so "Back" and the done step show them.
-  const [settings, setSettings] = useState({ name: '', dueDate: '' })
+  const [settings, setSettings] = useState({ name: '', dueDate: '', place: placeText(null) })
+  const [placeErrors, setPlaceErrors] = useState<PlaceErrors>({})
   // A write in a step: its pending flag and the error it shows inline.
   const [pending, setPending] = useState(false)
   const [stepError, setStepError] = useState<string | null>(null)
@@ -86,13 +88,21 @@ export function useSetup() {
     )
   }, [])
 
-  /** Step 1: save the page name and the due date, then go to the stages. */
+  /** Step 1: save the page name, the due date and the birth place, then go to the stages. A bad place saves nothing. */
   const savePage = useCallback(
-    (name: string, dueDate: string) => {
+    (name: string, dueDate: string, typed: PlaceText) => {
+      let saved = false
       write(
-        () => saveSettings(name, dueDate, null),
+        async () => {
+          const { place, errors } = await readPlace(typed)
+          setPlaceErrors(errors)
+          if (Object.keys(errors).length > 0) return
+          await saveSettings(name, dueDate, place)
+          saved = true
+        },
         () => {
-          setSettings({ name, dueDate })
+          if (!saved) return
+          setSettings({ name, dueDate, place: typed })
           setStep('stages')
         },
       )
@@ -149,6 +159,7 @@ export function useSetup() {
     error,
     you,
     settings,
+    placeErrors,
     stages,
     labels: toLabels(stages),
     secret,
