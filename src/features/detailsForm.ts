@@ -1,6 +1,6 @@
 import type { Details, Place } from '@/data/api'
 import { errorText } from '@/data/errors'
-import { placeText, readPlace, type PlaceErrors, type PlaceText } from './placeForm'
+import { keepPlaceErrors, placeText, readPlace, type PlaceErrors, type PlaceText } from './placeForm'
 
 /** The details form as a person types it. An empty value is not known. */
 export type DetailsText = { name: string; lb: string; oz: string; date: string; time: string; place: PlaceText }
@@ -11,6 +11,14 @@ export type ReadDetails = { details: Details; place: Place | null }
 export type DetailsErrors = PlaceErrors & { photo?: string; alt?: string; lb?: string; oz?: string; date?: string; save?: string }
 
 export type Signs = Pick<Details, 'sun' | 'moon' | 'rising'>
+
+// Only this form finds these errors, so their text loads with it and not with the first page (F46).
+const texts = {
+  pounds: 'Type a whole number from 0 to 20.',
+  ounces: 'Type a whole number from 0 to 15.',
+  empty: 'Please add a photo or a detail first.',
+  photoFailed: 'Everyone now sees the details, but the photo did not save. Please try again.',
+}
 
 const noSigns: Signs = { sun: null, moon: null, rising: null }
 export const noDetails: Details = { name: null, weightOz: null, bornOn: null, bornAt: null, ...noSigns }
@@ -33,7 +41,7 @@ export function readWeight(lb: string, oz: string): { weightOz: number | null; e
   if (pounds === null || ounces === null) {
     return {
       weightOz: null,
-      errors: { ...(pounds === null ? { lb: errorText('bad_pounds') } : {}), ...(ounces === null ? { oz: errorText('bad_ounces') } : {}) },
+      errors: { ...(pounds === null ? { lb: texts.pounds } : {}), ...(ounces === null ? { oz: texts.ounces } : {}) },
     }
   }
   const weightOz = pounds * 16 + ounces
@@ -79,15 +87,23 @@ export function shareErrors(form: { hasPhoto: boolean; alt: string; details: Det
   if (form.hasPhoto) return described ? {} : { alt: errorText('photo_text_empty') }
   if (described) return { photo: errorText('photo_unreadable') }
   const empty = form.saved === null && Object.values(form.details).every((value) => value === null)
-  return empty ? { save: errorText('details_empty') } : {}
+  return empty ? { save: texts.empty } : {}
+}
+
+/**
+ * The text for a failed save. `detailsShared` is true when this form put the details on the page
+ * before the photo failed. When the person can change nothing now, the text says that.
+ */
+export function saveErrorText(code: string, detailsShared: boolean): string {
+  return detailsShared && code !== 'closed' && code !== 'no_access' ? texts.photoFailed : errorText(code)
 }
 
 /** The errors that stay after a change: all but those of the changed fields and of the last save. */
-export function keepErrors({ photo, alt, lb, oz, date, lat, lng }: DetailsErrors, change: Partial<DetailsText>): DetailsErrors {
+export function keepErrors({ photo, alt, lb, oz, date, lat, lng }: DetailsErrors, before: DetailsText, change: Partial<DetailsText>): DetailsErrors {
   return {
     photo, alt,
     ...('lb' in change || 'oz' in change ? {} : { lb, oz }),
     ...('date' in change || 'time' in change ? {} : { date }),
-    ...('place' in change ? {} : { lat, lng }),
+    ...keepPlaceErrors({ lat, lng }, before.place, change.place ?? before.place),
   }
 }

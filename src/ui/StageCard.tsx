@@ -40,7 +40,7 @@ export function StageCard({ pageName, stage, updated, by, celebrate }: StageCard
           <Emoji size="xl">{celebrate.emoji}</Emoji>
         )}
         <Heading level="display">{stage}</Heading>
-        {celebrate?.line !== undefined && <p className="text-xl">{celebrate.line}</p>}
+        {celebrate?.line !== undefined && <p className="text-xl wrap-anywhere">{celebrate.line}</p>}
         <div className={meta({ look })}>
           <Tag>{updated}</Tag>
           {by !== undefined && <span className="text-base">by {by}</span>}

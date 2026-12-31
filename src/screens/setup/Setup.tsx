@@ -54,6 +54,7 @@ export function Setup() {
           total={steps}
           pending={setup.pending}
           error={setup.stepError}
+          onPlaceChange={setup.placeChanged}
           onNext={setup.savePage}
         />
       )

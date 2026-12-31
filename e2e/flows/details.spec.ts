@@ -37,6 +37,17 @@ async function saveAndShare(page: Page) {
   await button(page, 'Yes, share them').click()
 }
 
+/** A corrected latitude loses its error at once, and the longitude keeps its own. */
+async function onlyLongitudeStays(page: Page) {
+  await field(page, 'Latitude').fill('43.65')
+  await expect(field(page, 'Latitude')).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(field(page, 'Longitude')).toHaveAttribute('aria-invalid', 'true')
+}
+
+/** The content that is wider than its box, in pixels: of the page and of an open confirm. */
+const sideways = (page: Page) =>
+  page.evaluate(() => [document.documentElement, ...document.querySelectorAll('[role="alertdialog"]')].map((box) => Math.max(0, box.scrollWidth - box.clientWidth)))
+
 test.describe('the baby details', () => {
   test.skip(({ colorScheme }) => colorScheme !== 'light', 'The flow is the same in both themes.')
 
@@ -97,6 +108,23 @@ test.describe('the baby details', () => {
     await expect(page.getByText('Rising')).toHaveCount(0)
   })
 
+  test('a name of 40 letters with no space breaks, so nothing scrolls sideways at 320 px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await fakeStorage(page)
+    const name = 'Robin'.repeat(8)
+    await openState(page, home.hash, { ...home.states['born-v2'], rpc: { get_status: { body: [{ ...withDetails, baby_name: name }] } } })
+    await expect(page.getByText(`${name}'s big three`)).toBeVisible()
+    await expect(page.getByText(`Meet ${name}!`)).toBeVisible()
+    expect(await sideways(page)).toEqual([0])
+
+    await page.unrouteAll()
+    await openState(page, details.hash, { ...details.states.preview, rpc: { get_status: { body: [{ ...withDetailsParent, baby_name: name }] } } })
+    await page.reload()
+    await button(page, 'Save and share').click()
+    await expect(page.getByText(`Share ${name}'s details?`)).toBeVisible()
+    expect(await sideways(page)).toEqual([0, 0])
+  })
+
   test('a failed photo save keeps the text, and a retry sends the photo only', async ({ page }) => {
     const [calls, sent] = [rpcCalls(page), sentTo(page, 'save_details')]
     await fakeStorage(page)
@@ -114,7 +142,7 @@ test.describe('the baby details', () => {
     await page.route('**/rest/v1/rpc/save_details', saved)
     await saveAndShare(page)
     await expect.poll(() => calls).toContain('save_photo')
-    await expect(error).toBeVisible()
+    await expect(error).toHaveText('Everyone now sees the details, but the photo did not save. Please try again.')
     await expect(field(page, 'Name')).toHaveValue('Robin')
     await expect(field(page, 'Photo description')).toHaveValue(photoAlt)
 
@@ -134,6 +162,7 @@ test.describe('the baby details', () => {
     await button(page, 'Save and share').click()
     for (const label of ['Latitude', 'Longitude']) await expect(field(page, label)).toHaveAttribute('aria-invalid', 'true')
     expect(sent).toEqual([])
+    await onlyLongitudeStays(page)
 
     await page.unrouteAll()
     const welcome = setup.states.welcome
@@ -144,5 +173,6 @@ test.describe('the baby details', () => {
     await button(page, 'Next').click()
     for (const label of ['Latitude', 'Longitude']) await expect(field(page, label)).toHaveAttribute('aria-invalid', 'true')
     expect(settings).toEqual([])
+    await onlyLongitudeStays(page)
   })
 })

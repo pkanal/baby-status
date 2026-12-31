@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detailsText, keepErrors, noDetails, previewSigns, readDetails, readWeight, shareErrors } from './detailsForm'
+import { detailsText, keepErrors, noDetails, previewSigns, readDetails, readWeight, saveErrorText, shareErrors } from './detailsForm'
 
 const place = { name: 'Toronto', lat: '43.65', lng: '-79.38', timeZone: 'America/Toronto' }
 const text = { name: ' Robin ', lb: '7', oz: '4', date: '2030-06-03', time: '04:12', place }
@@ -70,7 +70,14 @@ describe('shareErrors', () => {
 
 it('keepErrors drops the errors of the changed field and of the last save', () => {
   const all = { photo: 'p', alt: 'a', lb: 'l', oz: 'o', date: 'd', lat: 'x', lng: 'y', save: 's' }
-  expect(keepErrors(all, { oz: '4' })).toEqual({ photo: 'p', alt: 'a', date: 'd', lat: 'x', lng: 'y' })
-  expect(keepErrors(all, { time: '' })).toEqual({ photo: 'p', alt: 'a', lb: 'l', oz: 'o', lat: 'x', lng: 'y' })
-  expect(keepErrors(all, { place: noPlace })).toEqual({ photo: 'p', alt: 'a', lb: 'l', oz: 'o', date: 'd' })
+  expect(keepErrors(all, text, { oz: '4' })).toEqual({ photo: 'p', alt: 'a', date: 'd', lat: 'x', lng: 'y' })
+  expect(keepErrors(all, text, { time: '' })).toEqual({ photo: 'p', alt: 'a', lb: 'l', oz: 'o', lat: 'x', lng: 'y' })
+  expect(keepErrors(all, text, { place: { ...text.place, lat: '1' } })).toEqual({ photo: 'p', alt: 'a', lb: 'l', oz: 'o', date: 'd', lng: 'y' })
+})
+
+it('saveErrorText says that the details are on the page, but not when nothing can change', () => {
+  const half = 'Everyone now sees the details, but the photo did not save. Please try again.'
+  expect(saveErrorText('network', true)).toBe(half)
+  expect(saveErrorText('network', false)).toBe('You are offline. Check your connection and try again.')
+  expect(saveErrorText('closed', true)).toBe('This page is closed. Nothing can change now.')
 })

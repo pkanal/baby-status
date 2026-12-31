@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeText, readPlace } from './placeForm'
+import { keepPlaceErrors, placeText, readPlace } from './placeForm'
 
 const typed = { name: ' Toronto ', lat: '43.65', lng: ' -79.38 ', timeZone: 'America/Toronto' }
 const toronto = { name: 'Toronto', lat: 43.65, lng: -79.38, timeZone: 'America/Toronto' }
@@ -31,4 +31,11 @@ describe('readPlace', () => {
 it('placeText gives a saved place back as text, and empty text for none', () => {
   expect(placeText(toronto)).toEqual({ name: 'Toronto', lat: '43.65', lng: '-79.38', timeZone: 'America/Toronto' })
   expect(placeText(null)).toEqual({ name: '', lat: '', lng: '', timeZone: '' })
+})
+
+it('keepPlaceErrors drops the error of the changed coordinate only', () => {
+  const errors = { lat: latError, lng: lngError }
+  expect(keepPlaceErrors(errors, typed, { ...typed, lat: '1' })).toEqual({ lng: lngError })
+  expect(keepPlaceErrors(errors, typed, { ...typed, lng: '1' })).toEqual({ lat: latError })
+  expect(keepPlaceErrors(errors, typed, { ...typed, name: 'Riverside' })).toEqual(errors)
 })

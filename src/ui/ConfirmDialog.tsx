@@ -27,7 +27,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel, cancelLabel = '
     <AlertDialog open={open} onOpenChange={(next) => !next && onCancel()}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-2xl">{title}</AlertDialogTitle>
+          <AlertDialogTitle className="text-2xl wrap-anywhere">{title}</AlertDialogTitle>
           <AlertDialogDescription className="text-lg">{text}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

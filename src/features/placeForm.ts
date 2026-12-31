@@ -6,6 +6,11 @@ export type PlaceText = { name: string; lat: string; lng: string; timeZone: stri
 
 export type PlaceErrors = { lat?: string; lng?: string }
 
+/** The errors that stay after a change: all but that of a changed coordinate. */
+export function keepPlaceErrors({ lat, lng }: PlaceErrors, before: PlaceText, after: PlaceText): PlaceErrors {
+  return { lat: before.lat === after.lat ? lat : undefined, lng: before.lng === after.lng ? lng : undefined }
+}
+
 /** The typed text of a saved place, or 4 empty values. */
 export function placeText(place: Place | null): PlaceText {
   const text = (value: string | number | null | undefined) => String(value ?? '')

@@ -3,7 +3,7 @@ import { claimSetup, finishSetup, saveSettings, saveStages, setupOpen } from '@/
 import { accessToken } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
-import { placeText, readPlace, type PlaceErrors, type PlaceText } from './placeForm'
+import { keepPlaceErrors, placeText, readPlace, type PlaceErrors, type PlaceText } from './placeForm'
 import { afterClaimError, afterSetupOpen, afterStagesError } from './setupFlow'
 import { addStage, defaultStages, minStages, moveStage, removeStage, renameStage, toItems, toLabels } from './stageList'
 
@@ -110,6 +110,9 @@ export function useSetup() {
     [write],
   )
 
+  /** Step 1: a changed coordinate loses its error. */
+  const placeChanged = useCallback((before: PlaceText, after: PlaceText) => setPlaceErrors((old) => keepPlaceErrors(old, before, after)), [])
+
   /** Step 2: save the stages, then go to the parents. */
   const saveStageList = useCallback(() => {
     write(
@@ -169,6 +172,7 @@ export function useSetup() {
     stepError,
     claim,
     savePage,
+    placeChanged,
     saveStageList,
     addedParent,
     finish,

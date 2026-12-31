@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 import type { ReactNode } from 'react'
 
-const heading = cva('font-display font-heading leading-tight', {
+const heading = cva('font-display font-heading leading-tight wrap-break-word', {
   variants: {
     level: { page: 'text-3xl', section: 'text-2xl', sub: 'text-base', display: 'text-5xl' },
   },

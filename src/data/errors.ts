@@ -26,12 +26,9 @@ const messages = {
   bad_lat: 'Type a number from -90 to 90.',
   bad_lng: 'Type a number from -180 to 180.',
   bad_time_zone: 'Pick a different time zone.',
-  bad_pounds: 'Type a whole number from 0 to 20.',
-  bad_ounces: 'Type a whole number from 0 to 15.',
   bad_weight: 'The weight goes from 1 oz to 20 lb.',
   birth_date_needed: 'Please add the birth date.',
   baby_name_too_long: 'Please keep the name under 41 characters.',
-  details_empty: 'Please add a photo or a detail first.',
   // The page shows the name step for this code, so it has no text.
   name_needed: '',
   unknown: 'Something went wrong. Try again.',

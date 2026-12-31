@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getStatus, type Status } from '@/data/api'
 import { errorText } from '@/data/errors'
 import { shrinkPhoto } from '@/data/photo'
 import { kgLine } from './babyFacts'
-import { detailsText, keepErrors, previewSigns, readDetails, readWeight, shareErrors, type DetailsErrors, type DetailsText, type ReadDetails, type Signs } from './detailsForm'
+import { detailsText, keepErrors, previewSigns, readDetails, readWeight, saveErrorText, shareErrors, type DetailsErrors, type DetailsText, type ReadDetails, type Signs } from './detailsForm'
 import { saveStatus } from './savedStatus'
 import { detailsFor, failure, shareForm, unsharePhoto } from './sharePhoto'
 import { usePhoto } from './usePhoto'
@@ -34,6 +34,8 @@ export function useBabyDetails() {
   const [busy, setBusy] = useState(false)
   const [shared, setShared] = useState(false)
   const [removed, setRemoved] = useState(0)
+  // True once this form put the details on the page, for the error text of a photo that then fails.
+  const detailsShared = useRef(false)
   const saved = data?.photo ?? null
   const savedUrl = usePhoto(saved?.path ?? null)
 
@@ -93,8 +95,8 @@ export function useBabyDetails() {
 
   const change = useCallback((next: Partial<DetailsText>) => {
     setText((old) => ({ ...old, ...next }))
-    setErrors((old) => keepErrors(old, next))
-  }, [])
+    setErrors((old) => keepErrors(old, text, next))
+  }, [text])
 
   const check = async (): Promise<boolean> => {
     try {
@@ -111,7 +113,7 @@ export function useBabyDetails() {
   }
 
   /** Runs one save. After it, the status page opens with the new status, so it shows nothing old. */
-  const write = (run: Promise<void>, then: () => void) => {
+  const write = (run: Promise<void>, then: () => void, textOf: (code: string) => string = errorText) => {
     setBusy(true)
     setErrors({})
     run
@@ -122,7 +124,7 @@ export function useBabyDetails() {
         then()
       })
       .catch((err: unknown) => {
-        setErrors({ save: errorText(...failure(err)) })
+        setErrors({ save: textOf(failure(err)[0]) })
         setBusy(false)
       })
   }
@@ -130,8 +132,11 @@ export function useBabyDetails() {
   const share = () => {
     if (data === null || ready === null) return
     // A retry after a failed photo starts from the saved details, so it sends only the photo.
-    const keep = () => setData({ ...data, ...ready })
-    write(shareForm({ ...ready, picked: picked?.file ?? null, alt }, data, keep), () => setShared(true))
+    const keep = () => {
+      detailsShared.current = true
+      setData({ ...data, ...ready })
+    }
+    write(shareForm({ ...ready, picked: picked?.file ?? null, alt }, data, keep), () => setShared(true), (code) => saveErrorText(code, detailsShared.current))
   }
 
   const remove = () => {
