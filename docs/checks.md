@@ -17,7 +17,7 @@ The fewest tools that cover the most rules. Each tool covers one kind of fact, a
 | Vitest | Plain logic, theme files, coverage | Shares the Vite config. Fast in the `node` environment. | `check` |
 | size-limit | Bundle budgets | Measures gzip size of build files, with no browser. | `check` |
 | pgTAP | SQL rules from the Postgres catalog, and function behavior | The only way to test row level security and grants for real. | CI `sql` job |
-| Playwright with axe and pixelmatch | Run-time rules on the built site: states, accessibility, tap targets, themes, requests, cache, screenshots | One browser run covers 25 rules. axe and pixelmatch are libraries inside it, not new tools. | CI `e2e` job |
+| Playwright with axe and pixelmatch | Run-time rules on the built site: states, accessibility, tap targets, themes, requests, cache, screenshots | One browser run covers 25 rules. axe and pixelmatch are libraries inside it, not new tools. | CI `e2e-light` and `e2e-dark` jobs |
 
 ast-grep replaces most `grep` lines, because it reads the code's structure. `check-repo.sh` keeps only the facts that are not code.
 
@@ -46,10 +46,13 @@ One workflow, `pr.yml`. A first `changes` job reads the changed paths. Then thes
 |---|---|---|---|
 | `rules` | the same checks as `npm run check` | only `docs/` changed | 1 min |
 | `sql` | pgTAP on `supabase db start` | `supabase/` has no change | 2 min |
-| `e2e` | Playwright on the built site, screenshots, the screenshot comment | no change in `src/`, `e2e/` or `index.html` | 2.5 to 3 min |
+| `e2e-light`, `e2e-dark` | Playwright on the built site, one job per theme, and its screenshots | no change in `src/`, `e2e/`, `index.html` or the browser test scripts | 2 min |
+| `e2e` | passes only if both theme jobs passed, then posts the screenshot comment for both themes | the same as the theme jobs | 30 s |
 | `pr` | labels, work type paths, PR body sections, the issue title, the decisions log, new dependency lines, lint rules turned off | never | 15 s |
 
-The wall time is the slowest job, so `e2e` sets it.
+The wall time is the slowest theme job plus `e2e`, because `e2e` waits for both.
+
+Branch protection requires `e2e`, not the 2 theme jobs. GitHub counts a skipped required check as passed. So `e2e` also runs when a theme job fails, times out or is cancelled, and then it fails. It skips only when the path filter finds no browser test paths, or on a label or body edit.
 
 ## Time limits on the browser run
 
@@ -63,25 +66,25 @@ A stuck wait fails fast with a message. It never hangs a local run or a CI job.
 | The whole Playwright run | 120 s | `playwright.config.ts` |
 | A hard stop on the process | 150 s | `scripts/check-e2e.mjs` |
 
-`node scripts/check.mjs --e2e` adds 2 `Speed` rows to the table. One row fails when a test takes over 3 s. The other row fails when the run takes over 60 s locally, or over `E2E_BUDGET_S` seconds in CI. The reporter is `list`, never `html`, because the html reporter waits for Ctrl+C after a failure. The bootstrap ticket measures it. If it goes over 3 minutes, the screenshot step moves to its own parallel job.
+`node scripts/check.mjs --e2e` adds 2 `Speed` rows to the table. One row fails when a test takes over 3 s. The other row fails when the run takes over 60 s locally, or over `E2E_BUDGET_S` seconds in CI. The reporter is `list`, never `html`, because the html reporter waits for Ctrl+C after a failure. Each theme job has its own limits, because each one starts Playwright once. The `playwright tests pass` row also fails when a test did not run, for example "297 of 340, 43 did not run". A test that skips itself on purpose counts as passed. `E2E_PROJECT=light` or `dark` runs one theme. Without it, both run.
 
 ## Screenshots on every PR
 
 The owner wants screenshots of every visual change, with no manual step.
 
-1. The `e2e` job visits each route in `e2e/states.ts` with fixture data. It saves one PNG for each route, state and theme, at 390 by 844 px. The states are `loading`, `empty`, `error` and `filled`. The themes are `light` and `dark`.
+1. Each theme job visits each route in `e2e/states.ts` with fixture data. It saves one PNG for each route, state and theme, at 390 by 844 px. The states are `loading`, `empty`, `error` and `filled`. The themes are `light` and `dark`. The job saves its PNGs as a build artifact, also after a failed test.
 2. Each screenshot is stable: a fixed clock, animations off, fonts loaded before the shot, and one pinned Playwright version on one pinned runner image.
 3. After each deploy of `main`, the deploy workflow takes the same screenshots and stores them in `main/` on an orphan branch called `screenshots`.
-4. On a PR, pixelmatch compares each new PNG with the one in `main/`. The job keeps only the changed screenshots and the new ones.
+4. On a PR, the `e2e` job downloads both artifacts, and pixelmatch compares each new PNG with the one in `main/`. The job keeps only the changed screenshots and the new ones.
 5. The job pushes them to `pr/<number>/` on the `screenshots` branch. Then it posts or edits one comment by `github-actions[bot]`, found by a hidden marker. The comment has a table per changed screen: before on the left, after on the right. The images use `raw.githubusercontent.com` links, which work for free in a public repo.
 6. Clean-up: the `screenshots` branch is one commit, amended and force-pushed each time, so its history never grows. When a PR closes, a small workflow deletes `pr/<number>/`. Each deploy replaces `main/`. A `concurrency` group serializes the pushes.
 7. Fixtures take names only from `e2e/fixtures/names.ts` and emails only at `example.com`. So the screenshots in the public repo hold no personal details (H9).
 
 Rule P6 makes this a check. A PR that changes `src/screens/`, `src/features/`, `src/ui/` or `src/themes/` produces at least one changed screenshot. Otherwise the PR body has "No visual change:" and a reason. The `e2e` job is a required check, so a failed screenshot job blocks the merge.
 
-Time added: about 60 screenshots at 0.3 s each, a 5 s compare and a 10 s push and comment. That is about 35 s on the `e2e` job.
+Time added: about 60 screenshots at 0.3 s each, a 5 s compare and a 10 s push and comment. Each theme job takes half of the screenshots. The compare, the push and the comment run once, in the `e2e` job.
 
-A PR from a fork cannot push to the repo. For a fork PR, the job saves the images as a build artifact and skips the comment. v1 has no fork PRs.
+A PR from a fork cannot push to the repo. For a fork PR, the `e2e` job skips the comment, and the images are in the artifacts of the theme jobs. v1 has no fork PRs.
 
 ## Rule table
 
@@ -210,7 +213,7 @@ Partly deterministic, 5 rules. CI catches the clear cases, and a person reads th
 
 Later, not v1. Auto-approval means a bot approval. A person still merges, until the owner decides otherwise. These conditions must all be true before a PR can auto-approve:
 
-1. Every job that ran passes: `rules`, `e2e`, `pr` and `sql`.
+1. Every job that ran passes: `rules`, `e2e`, `pr` and `sql`. `e2e` covers the 2 theme jobs.
 2. The PR has the `feature` label. `tooling` PRs never auto-approve at first, because they change shared parts or the checks themselves.
 3. Every changed file is in `src/screens/`, `src/features/`, `src/app/routes.ts`, `src/app/screens.ts`, `e2e/states.ts` or `e2e/fixtures/`, or is a test of those files. No `supabase/`, no `package.json`, no lock file, no `.github/`, no `scripts/`, no `rules/`, no config file.
 4. The diff has fewer than 300 changed lines.

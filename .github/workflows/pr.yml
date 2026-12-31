@@ -71,25 +71,22 @@ jobs:
       - run: npx supabase db start
       - run: node scripts/check.mjs --sql
 
-  e2e:
+  # The browser tests, one job per theme: e2e-light and e2e-dark.
+  e2e-theme:
+    name: e2e-${{ matrix.theme }}
     needs: changes
     if: needs.changes.outputs.e2e == 'true'
+    strategy:
+      # A failure in one theme never stops the other, so the reviewer still sees both.
+      fail-fast: false
+      matrix:
+        theme: [light, dark]
     runs-on: ubuntu-24.04
     # One pinned Playwright version on one pinned image, so the same screen gives the same pixels.
     container: mcr.microsoft.com/playwright:v1.66.0-noble
     timeout-minutes: 8
-    permissions:
-      contents: write
-      pull-requests: write
-    env:
-      FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
     steps:
-      - name: Install git if the image has none
-        run: command -v git >/dev/null || (apt-get update -qq && apt-get install -y -qq git)
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -98,19 +95,56 @@ jobs:
       - run: node scripts/check.mjs --e2e
         env:
           E2E_BUDGET_S: 120
-      # Runs after a failed check too, so the reviewer still sees the screens.
+          E2E_PROJECT: ${{ matrix.theme }}
+      # Runs after a failed check too, so the reviewer still sees the screens. A fork PR has only these files, no comment.
       - if: ${{ !cancelled() }}
-        run: node scripts/screenshots.mjs --pr
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ matrix.theme }}
+          path: screens-out/
+          overwrite: true
+
+  # The required check. GitHub counts a skipped required check as passed, so this job skips only when
+  # the path filter says "no browser tests", or when `changes` itself skipped (a label or body edit).
+  # In every other case it runs, and it passes only if both theme jobs passed.
+  e2e:
+    needs: [changes, e2e-theme]
+    if: ${{ always() && needs.changes.result != 'skipped' && needs.changes.outputs.e2e != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      FORK: ${{ github.event.pull_request.head.repo.full_name != github.repository }}
+      # The result of both theme jobs together: success, failure, cancelled (also after a time-out) or skipped.
+      THEMES: ${{ needs.e2e-theme.result }}
+    steps:
+      - name: Stop if a theme job did not finish
+        if: ${{ always() && env.THEMES != 'success' && env.THEMES != 'failure' }}
+        run: echo "::error::The theme jobs ended as $THEMES." && exit 1
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screens-*
+          path: screens-out
+          merge-multiple: true
+      - run: node scripts/screenshots.mjs --pr
         env:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_BODY: ${{ github.event.pull_request.body }}
           BASE_REF: ${{ github.base_ref }}
-      - if: ${{ !cancelled() && env.FORK == 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: screenshots
-          path: screens-out/
+      - name: Fail if a theme job failed
+        if: always()
+        run: test "$THEMES" = success || { echo "::error::A theme job ended as $THEMES. See e2e-light and e2e-dark."; exit 1; }
 
   pr:
     runs-on: ubuntu-24.04

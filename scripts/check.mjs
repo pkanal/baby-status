@@ -3,7 +3,7 @@
 //   node scripts/check.mjs          the fast checks: npm run check
 //   node scripts/check.mjs --sql    pgTAP tests (needs Docker and `npm run db:start`)
 //   node scripts/check.mjs --pr     PR checks (CI sets PR_BODY, PR_LABELS, PR_TITLE and BASE_REF)
-//   node scripts/check.mjs --e2e    Playwright on the built site, with time limits
+//   node scripts/check.mjs --e2e    Playwright on the built site, with time limits. E2E_PROJECT=light or dark runs one theme
 //   node scripts/check.mjs --all    the fast checks, pgTAP and Playwright
 import { spawn } from 'node:child_process'
 import { appendFileSync, readFileSync, readdirSync, mkdtempSync } from 'node:fs'
