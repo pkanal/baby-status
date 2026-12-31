@@ -23,6 +23,8 @@ const status: Status = {
   updateBody: '',
   updateAt: '',
   photo: null,
+  details: null,
+  place: null,
 }
 const check = { changeId: 4, notesChangedAt: status.notesChangedAt, closed: false }
 
@@ -81,6 +83,11 @@ describe('newsText', () => {
     const photo = { ...posted, notesChangedAt: '2030-01-01T11:00:00Z', photo: { path: 'a.jpg', alt: 'Asleep' } }
     expect(newsText(posted, photo, true)).toBeNull()
     expect(newsText(photo, { ...posted, notesChangedAt: '2030-01-01T12:00:00Z' }, true)).toBeNull()
+  })
+
+  it('gives nothing for new baby details', () => {
+    const details = { name: 'Robin', weightOz: 116, bornOn: null, bornAt: null, sun: null, moon: null, rising: null }
+    expect(newsText(posted, { ...posted, notesChangedAt: '2030-01-01T11:00:00Z', details }, true)).toBeNull()
   })
 
   it('gives nothing when an admin hides the newest update, with or without an older one', () => {

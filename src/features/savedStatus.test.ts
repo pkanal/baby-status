@@ -23,6 +23,8 @@ const status: Status = {
   updateBody: 'Still going, all good.',
   updateAt: '2030-01-01T09:40:00Z',
   photo: { path: 'a.jpg', alt: 'Asleep in a soft hat' },
+  details: { name: 'Robin', weightOz: 116, bornOn: '2030-06-03', bornAt: null, sun: 'Gemini', moon: 'Cancer', rising: null },
+  place: { name: 'Toronto', lat: 43.65, lng: -79.38, timeZone: 'America/Toronto' },
 }
 
 function memory(): Store & { items: Map<string, string> } {
@@ -86,6 +88,15 @@ describe('saved status', () => {
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, JSON.stringify({ ...status, photo: null }))
     expect(loadSaved(store)).toEqual({ ...status, photo: null })
+    // A status saved before the baby details has no such fields, so the page loads a new one.
+    const { details: _details, ...noDetails } = status
+    const { place: _place, ...noPlace } = status
+    for (const bad of [noDetails, noPlace, { ...status, details: { name: 'Robin' } }, { ...status, place: { ...status.place, lat: '43.65' } }]) {
+      store.setItem(savedKey, JSON.stringify(bad))
+      expect(loadSaved(store)).toBeNull()
+    }
+    store.setItem(savedKey, JSON.stringify({ ...status, details: null, place: null }))
+    expect(loadSaved(store)).toEqual({ ...status, details: null, place: null })
     store.setItem(savedKey, JSON.stringify({ ...status, notes: [{ id: 7 }] }))
     expect(loadSaved(store)).toBeNull()
     store.setItem(savedKey, JSON.stringify({ ...status, notes: [null] }))

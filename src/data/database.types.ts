@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "baby": {
                   Row: {
-                    "id": number,"photo_alt": string | null,"photo_path": string | null,"updated_at": string
+                    "born_at": string | null,"born_on": string | null,"id": number,"lat": number | null,"lng": number | null,"moon_sign": string | null,"name": string | null,"photo_alt": string | null,"photo_path": string | null,"place_name": string | null,"rising_sign": string | null,"sun_sign": string | null,"time_zone": string | null,"updated_at": string,"weight_oz": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: number,"photo_alt"?: string | null,"photo_path"?: string | null,"updated_at"?: string
+                    "born_at"?: string | null,"born_on"?: string | null,"id"?: number,"lat"?: number | null,"lng"?: number | null,"moon_sign"?: string | null,"name"?: string | null,"photo_alt"?: string | null,"photo_path"?: string | null,"place_name"?: string | null,"rising_sign"?: string | null,"sun_sign"?: string | null,"time_zone"?: string | null,"updated_at"?: string,"weight_oz"?: number | null
                   }
                   Update: {
-                    "id"?: number,"photo_alt"?: string | null,"photo_path"?: string | null,"updated_at"?: string
+                    "born_at"?: string | null,"born_on"?: string | null,"id"?: number,"lat"?: number | null,"lng"?: number | null,"moon_sign"?: string | null,"name"?: string | null,"photo_alt"?: string | null,"photo_path"?: string | null,"place_name"?: string | null,"rising_sign"?: string | null,"sun_sign"?: string | null,"time_zone"?: string | null,"updated_at"?: string,"weight_oz"?: number | null
                   }
                   Relationships: [
                     {
@@ -202,7 +202,7 @@ isOneToOne: false
                            },
 "get_status":
 { Args: Record<PropertyKey, never>; Returns: {
-              "arrived_at": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"photo_alt": string,"photo_path": string,"role": string,"stage": string,"stages": (string)[],"update_at": string,"update_body": string,"update_by": string,"you": string
+              "arrived_at": string,"baby_name": string,"born_at": string,"born_on": string,"change_id": number,"changed_at": string,"changed_by": string,"closed": boolean,"current_index": number,"due_date": string,"lat": number,"lng": number,"moon_sign": string,"note": string,"note_count": number,"notes": Json,"notes_changed_at": string,"page_name": string,"photo_alt": string,"photo_path": string,"place_name": string,"rising_sign": string,"role": string,"stage": string,"stages": (string)[],"sun_sign": string,"time_zone": string,"update_at": string,"update_body": string,"update_by": string,"weight_oz": number,"you": string
             }[]
                            },
 "hide_note":
@@ -253,6 +253,9 @@ isOneToOne: false
 "remove_push_subscription":
 { Args: { "endpoint": string }; Returns: undefined
                            },
+"save_details":
+{ Args: { "born_at"?: string,"born_on"?: string,"lat"?: number,"lng"?: number,"moon_sign"?: string,"name"?: string,"place_name"?: string,"rising_sign"?: string,"sun_sign"?: string,"time_zone"?: string,"weight_oz"?: number }; Returns: undefined
+                           },
 "save_photo":
 { Args: { "alt": string,"path": string }; Returns: string
                            },
@@ -260,7 +263,7 @@ isOneToOne: false
 { Args: { "auth": string,"endpoint": string,"p256dh": string }; Returns: undefined
                            },
 "save_settings":
-{ Args: { "due_date"?: string,"name": string }; Returns: undefined
+{ Args: { "due_date"?: string,"lat"?: number,"lng"?: number,"name": string,"place_name"?: string,"time_zone"?: string }; Returns: undefined
                            },
 "save_stages":
 { Args: { "stages": (string)[] }; Returns: undefined

@@ -9,7 +9,7 @@
 -- returns false where the others raise no_access, are not listed.
 
 insert into function_roles (fn, min_role) values
-  ('save_settings(text,date)', 'helper'),
+  ('save_settings(text,date,text,numeric,numeric,text)', 'helper'),
   ('save_stages(text[])', 'helper'),
   ('finish_setup()', 'parent'),
   ('check_status()', 'guest'),
@@ -30,4 +30,5 @@ insert into function_roles (fn, min_role) values
   ('save_push_subscription(text,text,text)', 'guest'),
   ('remove_push_subscription(text)', 'guest'),
   ('save_photo(text,text)', 'helper'),
-  ('remove_photo()', 'helper');
+  ('remove_photo()', 'helper'),
+  ('save_details(text,integer,date,time without time zone,text,text,text,text,numeric,numeric,text)', 'helper');

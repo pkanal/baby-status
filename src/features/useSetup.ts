@@ -90,7 +90,7 @@ export function useSetup() {
   const savePage = useCallback(
     (name: string, dueDate: string) => {
       write(
-        () => saveSettings(name, dueDate),
+        () => saveSettings(name, dueDate, null),
         () => {
           setSettings({ name, dueDate })
           setStep('stages')

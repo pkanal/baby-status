@@ -3,6 +3,16 @@ import { fixtureNames } from './names'
 /** The photo columns of get_status, for a page with no photo. */
 const noPhoto: { photo_path: string | null; photo_alt: string | null } = { photo_path: null, photo_alt: null }
 
+type Text = string | null
+/** The detail and place columns of get_status, before the birth and with no place from setup. */
+const noDetails: {
+  baby_name: Text; weight_oz: number | null; born_on: Text; born_at: Text; sun_sign: Text; moon_sign: Text; rising_sign: Text
+  place_name: Text; lat: number | null; lng: number | null; time_zone: Text
+} = {
+  baby_name: null, weight_oz: null, born_on: null, born_at: null, sun_sign: null, moon_sign: null, rising_sign: null,
+  place_name: null, lat: null, lng: null, time_zone: null,
+}
+
 /** The status fixtures, with times counted back from `now`, the fixed clock of e2e/harness.ts. */
 export function statusFixtures(now: Date) {
   const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
@@ -37,6 +47,7 @@ export function statusFixtures(now: Date) {
     update_body: 'Bags are packed. We will post here when things start!',
     update_at: minutesAgo(2 * 60),
     ...noPhoto,
+    ...noDetails,
   }
   /** The next move, to "Labor started", with a note. */
   const labor = { ...waiting, change_id: 2, current_index: 1, stage: 'Labor started', note: 'It’s starting! Heading out soon.' }
@@ -87,6 +98,10 @@ export function saved(row: StatusRow): Record<string, string> {
     updateBody: row.update_body,
     updateAt: row.update_at,
     photo: row.photo_path === null ? null : { path: row.photo_path, alt: row.photo_alt },
+    details: row.baby_name === null ? null : {
+      name: row.baby_name, weightOz: row.weight_oz, bornOn: row.born_on, bornAt: row.born_at, sun: row.sun_sign, moon: row.moon_sign, rising: row.rising_sign,
+    },
+    place: row.place_name === null ? null : { name: row.place_name, lat: row.lat, lng: row.lng, timeZone: row.time_zone },
   }
   return { 'baby-status-status': JSON.stringify(status) }
 }

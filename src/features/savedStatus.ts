@@ -19,6 +19,15 @@ function isPhoto(value: unknown): value is Status['photo'] {
   return value === null || ['path', 'alt'].every((name) => typeof Reflect.get(value, name) === 'string')
 }
 
+/** True for null, and for an object where each text field is text or null and each number field is a number or null. */
+function isNullable(value: unknown, texts: string[], numbers: string[]): boolean {
+  if (typeof value !== 'object') return false
+  const all = (names: string[], type: string) => value === null || names.every((name) => [type, 'null'].includes(kindOf(Reflect.get(value, name))))
+  return all(texts, 'string') && all(numbers, 'number')
+}
+
+const kindOf = (value: unknown): string => (value === null ? 'null' : typeof value)
+
 function isStatus(value: unknown): value is Status {
   if (typeof value !== 'object' || value === null) return false
   const field = (name: string): unknown => Reflect.get(value, name)
@@ -32,6 +41,8 @@ function isStatus(value: unknown): value is Status {
     Array.isArray(notes) &&
     notes.every(isNote) &&
     isPhoto(field('photo')) &&
+    isNullable(field('details'), ['name', 'bornOn', 'bornAt', 'sun', 'moon', 'rising'], ['weightOz']) &&
+    isNullable(field('place'), ['name', 'timeZone'], ['lat', 'lng']) &&
     Array.isArray(stages) &&
     stages.every((s) => typeof s === 'string') &&
     textFields.every((name) => typeof field(name) === 'string')
