@@ -3,7 +3,6 @@ import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
 import { AdminNav, Callout, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
-import { AlertsPanel } from './shared/AlertsPanel'
 import { NotesBlock } from './shared/NotesBlock'
 
 // Guests never download the note field, the confirms or the dialog code. This keeps the main
@@ -13,6 +12,8 @@ const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ defau
 const BirthPhoto = lazy(() => import('./shared/BirthPhoto').then((m) => ({ default: m.BirthPhoto }), () => ({ default: () => null })))
 // The same for the name, the weight, the arrival and the signs.
 const BabyFacts = lazy(() => import('./shared/BabyFacts').then((m) => ({ default: m.BabyFacts }), () => ({ default: () => null })))
+// The alerts panel is at the end of the page, so the news never waits for it (F46).
+const AlertsPanel = lazy(() => import('./shared/AlertsPanel').then((m) => ({ default: m.AlertsPanel }), () => ({ default: () => null })))
 
 /**
  * #/ the stage, the newest notes and the phone alerts for every member. Parents also get the note field and the "Next
@@ -108,7 +109,11 @@ export function Status() {
         now={now}
         reload={reload}
       />
-      {!data.closed && <AlertsPanel reload={reload} />}
+      {!data.closed && (
+        <Suspense fallback={null}>
+          <AlertsPanel reload={reload} />
+        </Suspense>
+      )}
       <TextLink href={routes.install.href}>Add to home screen</TextLink>
     </Page>
   )

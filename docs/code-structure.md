@@ -79,7 +79,7 @@ Every folder below has at least one v1 file. Add a folder only for a file that n
 │   │   ├── shared/BirthPhoto.tsx  the birth photo under the stage card (lazy in Status, only with a photo)
 │   │   ├── shared/BabyFacts.tsx   the facts card and the signs (lazy in Status, only with details)
 │   │   ├── shared/NotesBlock.tsx  the newest 3 notes and the note form, used by Status
-│   │   ├── shared/AlertsPanel.tsx turn alerts on or off on this phone, used by Status
+│   │   ├── shared/AlertsPanel.tsx turn alerts on or off on this phone (lazy in Status)
 │   │   ├── shared/NoteList.tsx    notes with writer and time, used by NotesBlock, NotesLog and AdminNotes
 │   │   ├── shared/AdminNotes.tsx  the notes with tabs, "Hide" and "Show again", for admins (lazy in NotesLog)
 │   │   ├── shared/SignInSteps.tsx email, code and name steps, used by Setup, Join and SignIn
