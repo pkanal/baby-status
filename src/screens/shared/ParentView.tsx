@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import { routes } from '@/app/routes'
 import { lastUpdated, moveTarget, type Move, type StageUpdate } from '@/features/moveStage'
 import { usePostUpdate } from '@/features/usePostUpdate'
-import { Button, ConfirmDialog, ErrorBox, Heading, notify, Panel, Text, TextAreaField } from '@/ui'
+import { Button, ConfirmDialog, ErrorBox, notify, Panel, Text, TextAreaField } from '@/ui'
 
 type ParentViewProps = {
   /** `current` counts from 0. */
-  data: { stages: string[]; current: number; changedBy: string; photo: object | null }
+  data: { stages: string[]; current: number; changedBy: string; photo: object | null; details: object | null }
   /** "20 min ago", for the "Last updated" line. */
   ago: string
   note: string
@@ -23,7 +23,7 @@ type ParentViewProps = {
 /**
  * The parent view under the stage list: the note field, "Next stage" and "Back", each with a
  * confirm, "Post update" to send the note alone, and the "Last updated" line. At the last stage,
- * it has the way to the photo and "Close the page", and no "Next stage". Status loads it with lazy(), so guests never download it.
+ * it has the way to the baby details and "Close the page", and no "Next stage". Status loads it with lazy(), so guests never download it.
  */
 export function ParentView({ data, ago, note, setNote, move, moving, moveError, moved, close, reload }: ParentViewProps) {
   const update = usePostUpdate({ text: note, setText: setNote, reload })
@@ -62,7 +62,6 @@ export function ParentView({ data, ago, note, setNote, move, moving, moveError, 
       Back to: {back}
     </Button>
   )
-  const photoText = data.photo === null ? 'Add a photo' : 'Change the photo'
   const noteField = (
     <>
       <TextAreaField
@@ -92,27 +91,18 @@ export function ParentView({ data, ago, note, setNote, move, moving, moveError, 
     <>
       {next === undefined ? (
         <>
-          <Panel>
-            <Heading level="section">{photoText}</Heading>
-            <Text>Guests see it on the page after you save.</Text>
-            <Button pending={busy} onClick={() => (window.location.hash = routes.details.href)}>
-              {photoText}
-            </Button>
-          </Panel>
+          <Button pending={busy} onClick={() => (window.location.hash = routes.details.href)}>
+            {data.photo === null && data.details === null ? 'Add baby details' : 'Edit details'}
+          </Button>
           <Panel>
             {moveError !== null && <ErrorBox text={moveError} />}
-            <Text variant="lead">This is the last stage. Guests see the news now.</Text>
             {noteField}
             {updateAction}
-            {backAction}
           </Panel>
-          <Panel>
-            <Heading level="section">Close the page</Heading>
-            <Text>When the news is out, you can close the page. Nobody new can join after that.</Text>
-            <Button variant="neutral" pending={busy} onClick={() => setAsking('close')}>
-              Close the page
-            </Button>
-          </Panel>
+          {backAction}
+          <Button variant="neutral" pending={busy} onClick={() => setAsking('close')}>
+            Close the page
+          </Button>
         </>
       ) : (
         <Panel>

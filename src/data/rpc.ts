@@ -70,6 +70,7 @@ const isReply: { [N in RpcName]: (body: unknown) => body is Functions[N]['Return
       changed_by: 'string',
       you: 'string',
       role: 'string',
+      // Nothing shows it now. get_status keeps it, because an open page of the old app checks for it.
       arrived_at: 'string',
       closed: 'boolean',
       notes: 'notes',

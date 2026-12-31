@@ -5,7 +5,7 @@ const calls: string[] = []
 const [text, at] = ['', '2030-01-01T10:00:00Z']
 const status: Status = {
   changeId: 2, notesChangedAt: at, pageName: 'Baby Bean', dueDate: text, stages: ['Waiting', 'Baby is here!'], current: 1,
-  stage: 'Baby is here!', note: text, changedAt: at, changedBy: text, you: text, role: 'parent', arrivedAt: at, closed: false,
+  stage: 'Baby is here!', note: text, changedAt: at, changedBy: text, you: text, role: 'parent', closed: false,
   notes: [], noteCount: 0, updateBy: text, updateBody: text, updateAt: text, photo: null, details: null, place: null,
 }
 

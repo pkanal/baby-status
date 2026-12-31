@@ -96,12 +96,11 @@ export const states = {
         shows: 'filled',
         ready: 'Everyone now sees: At the hospital',
       },
-      'last-stage': { rpc: { get_status: { body: [born] } }, storage: savedSession, shows: 'filled', ready: 'Baby Bean arrived on' },
       'parent-last-stage': {
         rpc: parentBornRpc,
         storage: savedSession,
         shows: 'filled',
-        ready: 'This is the last stage. Guests see the news now.',
+        ready: 'Add baby details',
         // "Close the page" is also a part of "Yes, close the page", so the F37 check uses "Back".
         dialog: 'Back to: At the hospital',
       },

@@ -91,14 +91,14 @@ test.describe('parent updates', () => {
     await expect(page.getByLabel('Short note (optional)')).toHaveValue(body)
   })
 
-  test('Done when: at the last stage, a parent posts an update and the arrival time stays', async ({ page }) => {
+  test('Done when: at the last stage, a parent posts an update and the stage time stays', async ({ page }) => {
     const born = { ...statusFixtures(fixedTime).born, role: 'parent' }
     const updated = { ...born, update_body: body, update_at: fixedTime.toISOString() }
     const posted = home.states['update-posted']
     await openState(page, home.hash, { ...posted, storage: { ...posted.storage, ...saved(born) }, rpc: { ...posted.rpc, check_status: { body: checkOf(born) }, get_status: { body: [updated] } } })
     await expect(page.getByText('Update posted')).toBeVisible()
     await expect(page.getByText(`“${body}”`)).toBeVisible()
-    await expect(page.getByText(/^Baby Bean arrived on .*:50/)).toBeVisible()
+    await expect(page.getByText('updated 10 min ago')).toBeVisible()
   })
 
   test('Done when: a guest, a helper and a parent on a closed page see no "Post update"', async ({ page }) => {

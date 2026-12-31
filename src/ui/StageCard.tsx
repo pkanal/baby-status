@@ -24,8 +24,8 @@ type StageCardProps = {
   stage: string
   updated: string
   by?: string
-  /** For the last stage: an emoji in place of the "news" line, and a line under the stage. */
-  celebrate?: { emoji: string; line: string }
+  /** For the last stage: an emoji in place of the "news" line, and an optional line under the stage. */
+  celebrate?: { emoji: string; line?: string }
 }
 
 /** The current stage, when it changed and who changed it. */
@@ -40,7 +40,7 @@ export function StageCard({ pageName, stage, updated, by, celebrate }: StageCard
           <Emoji size="xl">{celebrate.emoji}</Emoji>
         )}
         <Heading level="display">{stage}</Heading>
-        {celebrate !== undefined && <p className="text-xl">{celebrate.line}</p>}
+        {celebrate?.line !== undefined && <p className="text-xl">{celebrate.line}</p>}
         <div className={meta({ look })}>
           <Tag>{updated}</Tag>
           {by !== undefined && <span className="text-base">by {by}</span>}

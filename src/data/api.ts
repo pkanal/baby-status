@@ -19,7 +19,8 @@ const placeArgs = (place: Place | null) =>
   ({ place_name: place?.name ?? '', lat: place?.lat ?? undefined, lng: place?.lng ?? undefined, time_zone: place?.timeZone ?? undefined })
 
 /** Saves the page name, the due date and the birth place. An empty due date and a null place save none. */
-export const saveSettings = (name: string, dueDate: string, place: Place | null): Promise<void> => rpc('save_settings', { name, due_date: dueDate === '' ? undefined : dueDate, ...placeArgs(place) })
+export const saveSettings = (name: string, dueDate: string, place: Place | null): Promise<void> =>
+  rpc('save_settings', { name, due_date: dueDate === '' ? undefined : dueDate, ...placeArgs(place) })
 
 /** Replaces the stage list with these labels, in order. */
 export const saveStages = (stages: string[]): Promise<void> => rpc('save_stages', { stages })
@@ -44,8 +45,7 @@ export type Details = {
 
 /**
  * The full status. Empty strings stand for no due date, no note and no name. `current` counts
- * from 0. `arrivedAt` is the ISO time of the move to the last stage, empty before it. `notes`
- * holds the newest 3 notes and `noteCount` counts all. `updateBody` is the newest parent update.
+ * from 0. `notes` holds the newest 3 notes and `noteCount` counts all. `updateBody` is the newest parent update.
  * `details` is null before any detail is saved. `place` is null for none, and always for a guest.
  */
 export type Status = {
@@ -54,7 +54,7 @@ export type Status = {
   stages: string[]; current: number; stage: string
   note: string; changedAt: string; changedBy: string
   you: string; role: string
-  arrivedAt: string; closed: boolean
+  closed: boolean
   notes: Note[]; noteCount: number
   updateBy: string; updateBody: string; updateAt: string
   photo: Photo | null; details: Details | null; place: Place | null
@@ -80,7 +80,7 @@ export async function getStatus(): Promise<Status> {
     stages: row.stages, current: row.current_index, stage: row.stage,
     note: row.note, changedAt: row.changed_at, changedBy: row.changed_by,
     you: row.you, role: row.role,
-    arrivedAt: row.arrived_at, closed: row.closed,
+    closed: row.closed,
     notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
     noteCount: row.note_count,
     updateBy: row.update_by, updateBody: row.update_body, updateAt: row.update_at,

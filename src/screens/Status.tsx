@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect } from 'react'
 import { adminMenu, routes } from '@/app/routes'
 import { canMoveStage, moveTarget } from '@/features/moveStage'
 import { useStatus } from '@/features/useStatus'
-import { AdminNav, Callout, Emoji, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
+import { AdminNav, Callout, ErrorBox, Loading, Notice, notify, Page, StageCard, StageList, StageNote, TextLink } from '@/ui'
 import { AlertsPanel } from './shared/AlertsPanel'
 import { NotesBlock } from './shared/NotesBlock'
 
@@ -11,6 +11,8 @@ import { NotesBlock } from './shared/NotesBlock'
 const ParentView = lazy(() => import('./shared/ParentView').then((m) => ({ default: m.ParentView })))
 // Only a page with a photo loads the photo code. If that fails, the page shows no photo and stays up.
 const BirthPhoto = lazy(() => import('./shared/BirthPhoto').then((m) => ({ default: m.BirthPhoto }), () => ({ default: () => null })))
+// The same for the name, the weight, the arrival and the signs.
+const BabyFacts = lazy(() => import('./shared/BabyFacts').then((m) => ({ default: m.BabyFacts }), () => ({ default: () => null })))
 
 /**
  * #/ the stage, the newest notes and the phone alerts for every member. Parents also get the note field and the "Next
@@ -18,7 +20,7 @@ const BirthPhoto = lazy(() => import('./shared/BirthPhoto').then((m) => ({ defau
  * closed". On a new copy with no parent yet, it sends people to setup.
  */
 export function Status() {
-  const { data, loading, error, removed, toSetup, signedOut, update, newest, updated, arrived, now, reload, retry, ...moves } = useStatus()
+  const { data, loading, error, removed, toSetup, signedOut, update, newest, updated, now, reload, retry, ...moves } = useStatus()
 
   useEffect(() => {
     if (toSetup) window.location.hash = routes.setup.href
@@ -60,9 +62,10 @@ export function Status() {
 
   // After close, a parent sees what everyone sees: no admin menu, no panels and no buttons.
   const parent = canMoveStage(data.role) && !data.closed
-  // At the last stage, everyone sees the celebrate card with the arrival time.
+  // At the last stage, everyone sees the celebrate card, with the name once a parent saved it.
+  const babyName = data.details?.name ?? null
   const last = moveTarget(data.stages, data.current, 'next') === undefined
-  const celebrate = last ? { emoji: '🎉', line: arrived } : undefined
+  const celebrate = last ? { emoji: '🎉', line: babyName === null ? undefined : `Meet ${babyName}!` } : undefined
   // Before the last stage, a parent sees no note of their own move, only an update.
   const note = !parent || last || newest?.kind === 'update' ? newest : null
   const menu = parent ? <AdminNav pageName={data.pageName} you={data.you} items={adminMenu} active={routes.home.href} /> : undefined
@@ -78,17 +81,16 @@ export function Status() {
         by={parent && data.changedBy !== '' ? data.changedBy : undefined}
         celebrate={celebrate}
       />
+      {data.closed && <Callout title="This page is closed" />}
       {last && data.photo !== null && (
         <Suspense fallback={null}>
           <BirthPhoto {...data.photo} checked={now} />
         </Suspense>
       )}
-      {data.closed && (
-        <Callout title="This page is closed">
-          Thanks for following along with {data.pageName}!
-          <br />
-          <Emoji>💙</Emoji>
-        </Callout>
+      {last && data.details !== null && (
+        <Suspense fallback={null}>
+          <BabyFacts details={data.details} name={babyName ?? data.pageName} />
+        </Suspense>
       )}
       {note !== null && <StageNote by={note.by} text={note.text} />}
       <StageList stages={data.stages} current={data.current} />

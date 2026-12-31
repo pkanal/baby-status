@@ -90,7 +90,6 @@ export function saved(row: StatusRow): Record<string, string> {
     changedBy: row.changed_by,
     you: row.you,
     role: row.role,
-    arrivedAt: row.arrived_at,
     closed: row.closed,
     notes: row.notes.map((n) => ({ id: n.id, by: n.by, body: n.body, createdAt: n.created_at, kind: n.kind })),
     noteCount: row.note_count,

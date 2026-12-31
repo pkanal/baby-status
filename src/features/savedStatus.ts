@@ -6,7 +6,7 @@ export const savedKey = 'baby-status-status'
 /** The part of local storage that the saved status uses, so tests can pass a plain object. */
 export type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-const textFields = ['notesChangedAt', 'pageName', 'dueDate', 'stage', 'note', 'changedAt', 'changedBy', 'you', 'role', 'arrivedAt', 'updateBy', 'updateBody', 'updateAt'] as const
+const textFields = ['notesChangedAt', 'pageName', 'dueDate', 'stage', 'note', 'changedAt', 'changedBy', 'you', 'role', 'updateBy', 'updateBody', 'updateAt'] as const
 
 function isNote(value: unknown): value is Note {
   if (typeof value !== 'object' || value === null) return false

@@ -15,7 +15,6 @@ const status: Status = {
   changedBy: 'Robin Example',
   you: 'Sam Sample',
   role: 'guest',
-  arrivedAt: '',
   closed: false,
   notes: [{ id: 7, by: 'Aunt Sam', body: 'Sending big hugs.', createdAt: '2030-01-01T09:45:00Z', kind: 'note' }],
   noteCount: 1,

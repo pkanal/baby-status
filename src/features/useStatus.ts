@@ -3,7 +3,6 @@ import { checkEmail, checkStatus, closePage, getStatus, moveStage, setupOpen, ty
 import { accessToken, endSession, sessionEmail } from '@/data/auth'
 import { errorText } from '@/data/errors'
 import { AppError } from '@/data/rpc'
-import { arrivedLine } from './arrivedAt'
 import { moveTarget, type Move, type StageUpdate } from './moveStage'
 import { newestNote } from './newestNote'
 import { afterNoAccess, errorView, needsFull, newsText, refreshMs } from './refresh'
@@ -182,7 +181,6 @@ export function useStatus() {
     newest: data === null ? null : newestNote(data),
     updated: data === null ? '' : timeAgo(data.changedAt, now),
     ago: data === null ? '' : ago(data.changedAt, now),
-    arrived: data === null ? '' : arrivedLine(data.pageName, data.arrivedAt),
     now,
     reload,
     retry,
